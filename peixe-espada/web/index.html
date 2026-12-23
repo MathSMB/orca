@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="peixe" content="__SENHA__" data-previa="__PREVIA__">
+<title>Peixe-espada</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<aside id="lado">
+  <header>
+    <svg viewBox="0 0 64 24" aria-hidden="true"><path d="M0 12h24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 12c4-6 11-8 18-8 7 0 12 3 15 7l7-6-3 7 3 7-7-6c-3 4-8 7-15 7-7 0-14-2-18-8z" fill="currentColor"/><circle cx="34" cy="10.5" r="1.4" fill="var(--fundo)"/></svg>
+    <div><strong>Peixe-espada</strong><span id="projeto"></span></div>
+  </header>
+  <form id="nova">
+    <textarea id="pedido" rows="2" placeholder="O que vamos construir?" aria-label="Novo pedido"></textarea>
+    <button>Criar camada</button>
+  </form>
+  <h2>Camadas <span id="contagem"></span></h2>
+  <ol id="camadas"></ol>
+  <p id="vazio">Cada pedido vira uma camada do mesmo app. Você liga, desliga e só aceita o que gostar.</p>
+  <footer id="base"></footer>
+</aside>
+
+<main>
+  <div id="barra">
+    <button id="apontar" aria-pressed="false" title="Clique em algo no app e diga o que mudar">Apontar e falar</button>
+    <span id="resumo"></span>
+    <button id="recarregar" class="leve">Recarregar</button>
+    <a id="abrir" class="leve" target="_blank" rel="noopener">Abrir fora</a>
+  </div>
+  <div id="palco">
+    <iframe id="previa" title="Seu app com as camadas ligadas"></iframe>
+    <form id="balao" hidden>
+      <div id="dono"></div>
+      <textarea id="fala" rows="2" placeholder="O que mudar aqui?" aria-label="O que mudar aqui"></textarea>
+      <div class="acoes"><button type="button" class="leve" id="desistir">Cancelar</button><button>Enviar</button></div>
+    </form>
+  </div>
+</main>
+
+<section id="detalhe" hidden>
+  <header>
+    <i id="cor"></i><strong id="titulo"></strong>
+    <button id="fechar" class="leve" aria-label="Fechar">×</button>
+  </header>
+  <nav><button data-aba="conversa" aria-pressed="true">Conversa</button><button data-aba="mudancas" aria-pressed="false">Mudanças</button></nav>
+  <div id="conversa"></div>
+  <div id="mudancas" hidden></div>
+  <form id="continuar"><textarea id="mais" rows="2" placeholder="Continuar esta camada…" aria-label="Continuar esta camada"></textarea><button>Enviar</button></form>
+  <div class="acoes" id="decisao">
+    <button id="parar" class="leve">Parar agente</button>
+    <button id="descartar" class="leve perigo">Descartar</button>
+    <button id="aceitar">Aceitar camada</button>
+  </div>
+</section>
+<div id="aviso" role="status" hidden></div>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

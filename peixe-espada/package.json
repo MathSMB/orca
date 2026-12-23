@@ -1,0 +1,14 @@
+{
+  "name": "peixe-espada",
+  "version": "0.0.1",
+  "private": true,
+  "description": "IDE que mostra o seu produto tomando forma: cada tarefa de IA é uma camada do mesmo app",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "peixe-espada": "src/cli.mjs" },
+  "scripts": {
+    "demo": "node demo/abrir-demo.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "engines": { "node": ">=22" }
+}

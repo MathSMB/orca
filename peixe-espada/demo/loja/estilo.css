@@ -1,0 +1,11 @@
+body { margin: 0; font-family: Georgia, serif; background: #f6f1e7; color: #1c3442; }
+.topo { background: #14506b; color: #fff; padding: 28px 40px; }
+.topo h1 { margin: 0; font-size: 34px; }
+.topo p { margin: 4px 0 0; opacity: .85; }
+
+.vitrine { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; padding: 28px 40px; }
+.produto { background: #fff; border-radius: 12px; padding: 18px; }
+.produto b { display: block; font-size: 38px; }
+.produto h3 { margin: 8px 0 2px; }
+
+.rodape { padding: 20px 40px; opacity: .7; }
