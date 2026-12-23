@@ -5,7 +5,7 @@ A IDE que mostra o seu **produto** tomando forma, e não só os agentes trabalha
 Cada pedido à IA vira uma **camada** do mesmo app. Você vê todas juntas, liga e desliga cada uma,
 aponta para algo na tela e fala o que mudar. O pedido vai para a camada responsável.
 
-> **Rumo atual:** uma IDE muito parecida com o Orca; a lista está em [docs/ISSUES.md](docs/ISSUES.md).
+> **Rumo atual:** uma IDE muito parecida com o Orca; o plano está em [docs/PLANO.md](docs/PLANO.md).
 > O que segue abaixo é o protótipo das camadas, guardado para depois.
 
 > Primeira versão, experimental. Testada no Linux, com site estático e com Vite + React.
