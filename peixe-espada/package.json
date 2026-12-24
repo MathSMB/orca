@@ -8,7 +8,9 @@
   "type": "module",
   "main": "out/main/index.js",
   "packageManager": "pnpm@12.18.0",
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
@@ -21,19 +23,49 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-virtual": "^3.15.4",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-search": "^0.16.0",
+    "@xterm/addon-serialize": "^0.14.0",
+    "@xterm/addon-unicode11": "^0.9.0",
+    "@xterm/addon-web-links": "^0.12.0",
+    "@xterm/addon-webgl": "^0.19.0",
+    "@xterm/headless": "^6.0.0",
+    "@xterm/xterm": "^6.0.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
     "electron": "45.8.1",
     "electron-builder": "26.18.0",
     "electron-vite": "6.0.0",
+    "i18next": "^27.2.16",
+    "lucide-react": "^1.96.0",
+    "monaco-editor": "^0.58.0",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
+    "radix-ui": "^1.9.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-i18next": "^18.0.4",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
     "typescript": "7.1.2",
     "vite": "8.4.4",
-    "vitest": "5.1.2"
-  }
+    "vitest": "5.1.2",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
+  },
+  "dependencies": {
+    "@vscode/ripgrep": "^1.18.0",
+    "node-pty": "1.1.0"
+  },
+  "repository": "github:MathSMB/peixe-espada"
 }

@@ -1,8 +1,14 @@
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'electron-vite'
 
 export default defineConfig({
-  main: { build: { rollupOptions: { input: { index: 'src/sistema/index.ts' } } } },
+  main: {
+    build: {
+      externalizeDeps: true,
+      rollupOptions: { input: { index: 'src/sistema/index.ts' } }
+    }
+  },
   preload: {
     build: {
       rollupOptions: {
@@ -15,6 +21,6 @@ export default defineConfig({
   renderer: {
     root: 'src/tela',
     build: { rollupOptions: { input: 'src/tela/index.html' } },
-    plugins: [react()]
+    plugins: [react(), tailwindcss()]
   }
 })

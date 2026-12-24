@@ -2,6 +2,14 @@ appId: dev.peixe-espada.app
 productName: Peixe-espada
 files:
   - out/**
+  # O Windows usa os binários prontos que vêm no pacote; o compilado aqui é do sistema de quem empacota.
+  - '!node_modules/node-pty/build/**'
+  - '!node_modules/node-pty/{deps,src,third_party}/**'
+  - '!node_modules/node-pty/prebuilds/darwin-*/**'
+  - '!**/*.pdb'
+asarUnpack:
+  - node_modules/node-pty/**
+  - node_modules/@vscode/ripgrep*/**
 npmRebuild: false
 win:
   artifactName: peixe-espada-windows.zip
