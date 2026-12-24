@@ -1,0 +1,47 @@
+# Provisório: o Peixe-espada ainda mora nesta branch. Sai daqui quando for para o repositório dele.
+name: peixe-espada
+
+on:
+  push:
+    branches: [claude/intelligent-wozniak-18o7vh]
+    paths: ['peixe-espada/**', '.github/workflows/peixe-espada.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: peixe-espada
+  cancel-in-progress: true
+
+jobs:
+  conferir:
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: peixe-espada
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: peixe-espada
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: peixe-espada/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm tipos
+      - run: pnpm test
+      - run: ${{ runner.os == 'Linux' && 'xvfb-run -a pnpm e2e' || 'pnpm e2e' }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fotos-${{ matrix.sistema }}
+          path: peixe-espada/fotos/
+          if-no-files-found: ignore
