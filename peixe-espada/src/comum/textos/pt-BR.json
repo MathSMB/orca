@@ -1,0 +1,16 @@
+{
+  "fechar.titulo": "Há algo rodando",
+  "fechar.detalhe_one": "Um terminal ainda está trabalhando. Se fechar, o que está rodando nele para.",
+  "fechar.detalhe_other": "{{count}} terminais ainda estão trabalhando. Se fechar, o que está rodando neles para.",
+  "fechar.sim": "Fechar mesmo assim",
+  "cancelar": "Cancelar",
+  "terminal.fim": "O programa terminou (código {{codigo}}). Aperte Enter para abrir outro.",
+  "terminal.falhou": "Não consegui abrir o terminal",
+  "tema": "Tema",
+  "tema.sistema": "Igual ao sistema",
+  "tema.claro": "Claro",
+  "tema.escuro": "Escuro",
+  "idioma": "Idioma",
+  "idioma.sistema": "Igual ao sistema",
+  "link.recusado": "Esse endereço não pode ser aberto: {{endereco}}"
+}

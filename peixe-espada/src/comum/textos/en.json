@@ -1,0 +1,16 @@
+{
+  "fechar.titulo": "Something is still running",
+  "fechar.detalhe_one": "One terminal is still working. If you close, whatever it is running will stop.",
+  "fechar.detalhe_other": "{{count}} terminals are still working. If you close, whatever they are running will stop.",
+  "fechar.sim": "Close anyway",
+  "cancelar": "Cancel",
+  "terminal.fim": "The program ended (code {{codigo}}). Press Enter to start another one.",
+  "terminal.falhou": "Could not open the terminal",
+  "tema": "Theme",
+  "tema.sistema": "Match system",
+  "tema.claro": "Light",
+  "tema.escuro": "Dark",
+  "idioma": "Language",
+  "idioma.sistema": "Match system",
+  "link.recusado": "This address cannot be opened: {{endereco}}"
+}

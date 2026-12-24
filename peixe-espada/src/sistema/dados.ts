@@ -1,0 +1,45 @@
+import { DatabaseSync } from 'node:sqlite'
+import { esquemaConfig, type Config } from '../comum/contrato'
+
+/** Cada item leva o banco de uma versão à seguinte. Nunca edite um já publicado: acrescente. */
+const migracoes = [`CREATE TABLE valores (chave TEXT PRIMARY KEY, valor TEXT NOT NULL) STRICT;`]
+
+export class Dados {
+  protected readonly banco: DatabaseSync
+
+  constructor(arquivo: string) {
+    this.banco = new DatabaseSync(arquivo)
+    this.banco.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;')
+    const { user_version } = this.banco.prepare('PRAGMA user_version').get() as {
+      user_version: number
+    }
+    migracoes.slice(user_version).forEach((sql, i) => {
+      this.banco.exec(`BEGIN; ${sql} PRAGMA user_version = ${user_version + i + 1}; COMMIT;`)
+    })
+  }
+
+  ler(chave: string): unknown {
+    const linha = this.banco.prepare('SELECT valor FROM valores WHERE chave = ?').get(chave)
+    try {
+      return linha ? JSON.parse(linha.valor as string) : undefined
+    } catch {
+      return undefined
+    }
+  }
+
+  gravar(chave: string, valor: unknown): void {
+    this.banco
+      .prepare('INSERT INTO valores VALUES (?, ?) ON CONFLICT DO UPDATE SET valor = excluded.valor')
+      .run(chave, JSON.stringify(valor))
+  }
+
+  config(): Config {
+    const guardada = this.ler('config')
+    const lida = esquemaConfig.safeParse(guardada ?? {})
+    return lida.success ? lida.data : esquemaConfig.parse({})
+  }
+
+  fechar(): void {
+    this.banco.close()
+  }
+}
