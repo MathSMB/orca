@@ -1,4 +1,4 @@
-import { rodar, rodarBruto, type OpcoesDeRodar } from './programas'
+import { rodar, rodarBruto, type OpcoesDeRodar } from '../base/programas'
 
 const ajustes = ['-c', 'core.quotepath=off', '-c', 'core.longpaths=true', '-c', 'color.ui=false']
 const ambiente = { GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C.UTF-8', LANGUAGE: 'en' }

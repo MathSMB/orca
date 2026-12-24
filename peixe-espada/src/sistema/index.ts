@@ -1,18 +1,33 @@
-import { app, BrowserWindow, clipboard, dialog, Menu, nativeTheme, session, shell } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  clipboard,
+  dialog,
+  Menu,
+  nativeTheme,
+  Notification,
+  session,
+  shell
+} from 'electron'
 import { release } from 'node:os'
 import { join } from 'node:path'
 import { ErroDoApp, esquemaConfig, type Config } from '../comum/contrato'
 import { criarTextos, escolherIdioma } from '../comum/textos'
+import { agentes } from '../comum/agentes'
+import { Agentes } from '../hospedeiro/agentes'
 import { Terminais } from '../hospedeiro/terminais'
 import { lerArea } from './area'
 import { Dados } from './dados'
 import { criarJanela } from './janela'
 import { enderecoPermitido } from './links'
 import { criarAvisar, ligarPonte } from './ponte'
-import { carregarPathDoMac } from './programas'
+import { acharPrograma, carregarPathDoMac, esquecerProgramas } from '../base/programas'
+import { conversasDoClaude } from './conversas'
 import { Projetos } from './projetos'
 import { abrirRegistro, registrar } from './registro'
 
+// O Windows só mostra notificações de apps com identidade.
+app.setAppUserModelId('dev.peixe-espada.app')
 if (process.env.PEIXE_DADOS) {
   app.setPath('userData', process.env.PEIXE_DADOS)
 }
@@ -23,7 +38,7 @@ const avisar = criarAvisar(tela)
 
 const temas = { sistema: 'system', claro: 'light', escuro: 'dark' } as const
 
-function iniciar(): void {
+async function iniciar(): Promise<void> {
   // O corretor ortográfico pede dicionários ao Google assim que a sessão nasce.
   session.defaultSession.setSpellCheckerLanguages([])
   session.defaultSession.setSpellCheckerEnabled(false)
@@ -31,7 +46,12 @@ function iniciar(): void {
   abrirRegistro(pasta)
   registrar('info', 'inicio', `${app.getVersion()} ${process.platform}`)
   const dados = new Dados(join(pasta, 'peixe-espada.db'))
+  const agentesVivos = new Agentes(pasta, (id, situacao) =>
+    avisar('agente:situacao', { id, situacao })
+  )
+  await agentesVivos.ligar()
   const terminais = new Terminais(
+    agentesVivos,
     (id, texto) => avisar('terminal:dados', { id, texto }),
     (id, codigo) => avisar('terminal:fim', { id, codigo })
   )
@@ -58,6 +78,7 @@ function iniciar(): void {
       layouts: Object.fromEntries(
         projetos.lista().tarefas.map(({ id }) => [id, dados.ler(`layout:${id}`)])
       ),
+      situacoes: agentesVivos.todas(),
       config: dados.config(),
       idioma: idiomaAtual(),
       plataforma: process.platform,
@@ -123,6 +144,24 @@ function iniciar(): void {
         }
       })
     },
+    'agente:instalados': () => {
+      esquecerProgramas()
+      return agentes.filter((a) => acharPrograma(a.programa)).map((a) => a.id)
+    },
+    'agente:conversas': ({ tarefaId }) => conversasDoClaude(projetos.pasta(tarefaId)),
+    avisar: ({ titulo, texto, terminalId }) => {
+      if (!janela || janela.isFocused() || !dados.config().avisos) {
+        return
+      }
+      janela.flashFrame(true)
+      const nota = new Notification({ title: titulo, body: texto })
+      nota.on('click', () => {
+        janela?.show()
+        janela?.focus()
+        avisar('terminal:mostrar', { id: terminalId })
+      })
+      nota.show()
+    },
     'terminal:escrever': ({ id, texto }) => terminais.escrever(id, texto),
     'terminal:tamanho': ({ id, colunas, linhas }) => terminais.tamanho(id, colunas, linhas),
     'terminal:recebi': ({ id, quantos }) => terminais.recebi(id, quantos),
@@ -179,6 +218,7 @@ function iniciar(): void {
         nova.close()
       })
     })
+    nova.on('focus', () => nova.flashFrame(false))
     nova.on('closed', () => {
       janela = null
     })

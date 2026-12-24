@@ -4,7 +4,9 @@ import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import * as pty from 'node-pty'
+import { acharAgente } from '../comum/agentes'
 import { ErroDoApp, type TerminalAberto } from '../comum/contrato'
+import type { Agentes, Comando } from './agentes'
 import { escolherShell } from './shell'
 import { Vazao } from './vazao'
 
@@ -13,9 +15,12 @@ export interface AbrirTerminal {
   colunas: number
   linhas: number
   /** A tarefa a que pertence. */
-  dono?: string
-  pasta?: string
+  dono?: string | undefined
+  pasta?: string | undefined
   env?: Record<string, string>
+  agente?: string | undefined
+  pedido?: string | undefined
+  sessao?: string | undefined
 }
 
 interface Vivo {
@@ -27,6 +32,7 @@ interface Vivo {
   fotografo: SerializeAddon
   fila: string
   agendado: NodeJS.Timeout | null
+  encerrando: boolean
 }
 
 type AoReceber = (id: string, texto: string) => void
@@ -60,6 +66,7 @@ export class Terminais {
   private temTela = true
 
   constructor(
+    private readonly agentes: Agentes,
     private readonly aoReceber: AoReceber,
     private readonly aoTerminar: AoTerminar
   ) {}
@@ -70,24 +77,9 @@ export class Terminais {
     if (existente) {
       return this.reanexar(pedido, existente)
     }
-    const shell = escolherShell({
-      plataforma: process.platform,
-      env: process.env,
-      existe: existsSync
-    })
-    const pasta = pedido.pasta && existsSync(pedido.pasta) ? pedido.pasta : homedir()
-    let processo: pty.IPty
-    try {
-      processo = pty.spawn(shell.caminho, shell.args, {
-        name: 'xterm-256color',
-        cols: pedido.colunas,
-        rows: pedido.linhas,
-        cwd: pasta,
-        env: ambiente(pedido.env)
-      })
-    } catch (erro) {
-      throw new ErroDoApp('shell-nao-abriu', `${shell.caminho}: ${(erro as Error).message}`)
-    }
+    const comando = pedido.agente
+      ? this.agentes.preparar(pedido.id, pedido.agente, pedido)
+      : undefined
     const espelho = new TelaInvisivel({
       cols: pedido.colunas,
       rows: pedido.linhas,
@@ -96,32 +88,88 @@ export class Terminais {
     })
     const fotografo = new SerializeAddon()
     espelho.loadAddon(fotografo)
+    espelho.onBell(() => this.agentes.tocou(pedido.id))
+    // OSC 9 é o pedido de notificação que alguns agentes usam no lugar da campainha.
+    espelho.parser.registerOscHandler(9, (texto) => {
+      if (!/^4;/.test(texto)) {
+        this.agentes.tocou(pedido.id)
+      }
+      return false
+    })
+    const { processo, nome } = iniciar(pedido, comando)
     const vivo: Vivo = {
       dono: pedido.dono,
       processo,
-      shell: shell.nome,
+      shell: comando ? acharAgente(pedido.agente)!.nome : nome,
       vazao: new Vazao(
-        () => processo.pause(),
-        () => processo.resume()
+        () => vivo.processo.pause(),
+        () => vivo.processo.resume()
       ),
       espelho,
       fotografo,
       fila: '',
-      agendado: null
+      agendado: null,
+      encerrando: false
     }
     this.vivos.set(pedido.id, vivo)
-    processo.onData((texto) => {
+    this.acompanhar(pedido, vivo, !!comando)
+    if (comando) {
+      this.agentes.abriu(pedido.id, pedido.agente!, pedido.sessao)
+      if (comando.colar) {
+        this.colarQuandoPronto(vivo, comando.colar)
+      }
+    }
+    return { shell: vivo.shell, tela: '' }
+  }
+
+  private acompanhar(pedido: AbrirTerminal, vivo: Vivo, comAgente: boolean): void {
+    vivo.processo.onData((texto) => {
       vivo.fila += texto
       // Juntar por alguns milissegundos troca milhares de mensagens pequenas por poucas grandes.
       vivo.agendado ??= setTimeout(() => this.despachar(pedido.id, vivo), 4)
     })
-    processo.onExit(({ exitCode }) => {
+    vivo.processo.onExit(({ exitCode }) => {
       this.despachar(pedido.id, vivo)
+      if (comAgente) {
+        this.agentes.saiu(pedido.id)
+        if (!vivo.encerrando && this.virarShell(pedido, vivo)) {
+          return
+        }
+      }
       this.vivos.delete(pedido.id)
-      espelho.dispose()
+      vivo.espelho.dispose()
       this.aoTerminar(pedido.id, exitCode)
     })
-    return { shell: shell.nome, tela: '' }
+  }
+
+  /** Quando o agente sai, o mesmo terminal continua com o shell, na mesma pasta. */
+  private virarShell(pedido: AbrirTerminal, vivo: Vivo): boolean {
+    try {
+      const { cols, rows } = vivo.processo
+      const { processo, nome } = iniciar({ ...pedido, colunas: cols, linhas: rows })
+      vivo.processo = processo
+      vivo.shell = nome
+      // Desfaz o que o agente ligou: mouse, colagem marcada, teclado estendido, cursor escondido.
+      vivo.fila +=
+        '\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?2004l\x1b[<u\x1b[?25h\x1b[0m\r\n'
+      this.acompanhar(pedido, vivo, false)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  private colarQuandoPronto(vivo: Vivo, texto: string): void {
+    const inicio = Date.now()
+    const conferir = setInterval(() => {
+      if (vivo.espelho.modes.bracketedPasteMode) {
+        clearInterval(conferir)
+        setTimeout(() => vivo.processo.write(`\x1b[200~${texto}\x1b[201~`), 300)
+        setTimeout(() => vivo.processo.write('\r'), 700)
+      } else if (Date.now() - inicio > 60_000 || vivo.encerrando) {
+        clearInterval(conferir)
+      }
+    }, 100)
   }
 
   private despachar(id: string, vivo: Vivo): void {
@@ -152,6 +200,7 @@ export class Terminais {
 
   escrever(id: string, texto: string): void {
     this.vivos.get(id)?.processo.write(texto)
+    this.agentes.digitou(id, texto)
   }
 
   tamanho(id: string, colunas: number, linhas: number): void {
@@ -179,6 +228,7 @@ export class Terminais {
     if (!vivo) {
       return
     }
+    vivo.encerrando = true
     const { processo } = vivo
     processo.kill()
     if (process.platform !== 'win32') {
@@ -214,10 +264,31 @@ export class Terminais {
     const respostas = await Promise.all(
       ids.map(async (id) => {
         const vivo = this.vivos.get(id)
-        return vivo && (await temFilhos(vivo.processo.pid)) ? id : null
+        return vivo && (this.agentes.tem(id) || (await temFilhos(vivo.processo.pid))) ? id : null
       })
     )
     return respostas.filter((id) => id !== null)
+  }
+}
+
+function iniciar(pedido: AbrirTerminal, comando?: Comando): { processo: pty.IPty; nome: string } {
+  const shell = escolherShell({
+    plataforma: process.platform,
+    env: process.env,
+    existe: existsSync
+  })
+  const programa = comando?.programa ?? shell.caminho
+  try {
+    const processo = pty.spawn(programa, comando?.args ?? shell.args, {
+      name: 'xterm-256color',
+      cols: pedido.colunas,
+      rows: pedido.linhas,
+      cwd: pedido.pasta && existsSync(pedido.pasta) ? pedido.pasta : homedir(),
+      env: ambiente({ ...pedido.env, ...comando?.env })
+    })
+    return { processo, nome: shell.nome }
+  } catch (erro) {
+    throw new ErroDoApp('shell-nao-abriu', `${programa}: ${(erro as Error).message}`)
   }
 }
 
