@@ -2,10 +2,30 @@ import { DatabaseSync } from 'node:sqlite'
 import { esquemaConfig, type Config } from '../comum/contrato'
 
 /** Cada item leva o banco de uma versão à seguinte. Nunca edite um já publicado: acrescente. */
-const migracoes = [`CREATE TABLE valores (chave TEXT PRIMARY KEY, valor TEXT NOT NULL) STRICT;`]
+const migracoes = [
+  `CREATE TABLE valores (chave TEXT PRIMARY KEY, valor TEXT NOT NULL) STRICT;`,
+  `CREATE TABLE projetos (
+     id TEXT PRIMARY KEY,
+     nome TEXT NOT NULL,
+     caminho TEXT NOT NULL UNIQUE,
+     git INTEGER NOT NULL,
+     preparar TEXT NOT NULL DEFAULT ''
+   ) STRICT;
+   CREATE TABLE tarefas (
+     id TEXT PRIMARY KEY,
+     projeto_id TEXT NOT NULL REFERENCES projetos(id) ON DELETE CASCADE,
+     nome TEXT NOT NULL,
+     ramo TEXT,
+     base TEXT,
+     caminho TEXT NOT NULL,
+     principal INTEGER NOT NULL DEFAULT 0,
+     fixada INTEGER NOT NULL DEFAULT 0,
+     criada_em INTEGER NOT NULL
+   ) STRICT;`
+]
 
 export class Dados {
-  protected readonly banco: DatabaseSync
+  readonly banco: DatabaseSync
 
   constructor(arquivo: string) {
     this.banco = new DatabaseSync(arquivo)
@@ -31,6 +51,10 @@ export class Dados {
     this.banco
       .prepare('INSERT INTO valores VALUES (?, ?) ON CONFLICT DO UPDATE SET valor = excluded.valor')
       .run(chave, JSON.stringify(valor))
+  }
+
+  apagar(chave: string): void {
+    this.banco.prepare('DELETE FROM valores WHERE chave = ?').run(chave)
   }
 
   config(): Config {
