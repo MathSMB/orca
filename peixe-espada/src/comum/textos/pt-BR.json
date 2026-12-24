@@ -78,5 +78,20 @@
   "erro.pasta-ausente": "Esta pasta não existe mais: {{detalhe}}",
   "erro.endereco-invalido": "Esse endereço não serve. Use um que comece com https:// ou git@.",
   "erro.dono-diferente": "Esta pasta pertence a outro usuário, e o Git se recusa a usá-la: {{detalhe}}",
-  "erro.copia-desconhecida": "O Git não reconhece esta pasta como cópia do projeto, então não apaguei nada: {{detalhe}}"
+  "erro.copia-desconhecida": "O Git não reconhece esta pasta como cópia do projeto, então não apaguei nada: {{detalhe}}",
+  "agente.aberto": "{{agente}} aberto",
+  "agente.trabalhando": "{{agente}} trabalhando",
+  "agente.esperando": "{{agente}} precisa de você",
+  "agente.pronto": "{{agente}} terminou",
+  "agente.continuar": "Continuar conversa",
+  "agente.nenhuma": "Nenhuma conversa nesta pasta",
+  "agente.instalar": "Instalar o Claude Code",
+  "agentes_one": "{{count}} agente",
+  "agentes_other": "{{count}} agentes",
+  "tarefa.pedido": "O que o agente deve fazer? (opcional)",
+  "tarefa.pedido.dica": "Ex.: deixe o botão Comprar verde",
+  "tarefa.agente": "Agente",
+  "tarefa.semAgente": "Só o terminal",
+  "erro.agente-ausente": "O {{detalhe}} não está instalado no seu computador.",
+  "erro.shell-nao-abriu": "O programa não abriu: {{detalhe}}"
 }

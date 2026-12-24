@@ -27,6 +27,8 @@ test('V1: terminal digita, cola, segura muita saída e avisa ao fechar', async (
   await rodar(tela, windows ? 'Start-Sleep 60' : 'sleep 60')
   await tela.waitForTimeout(800)
   await tela.keyboard.press('Control+c')
+  // O PowerShell descarta o que foi digitado enquanto ele se recupera da interrupção.
+  await tela.waitForTimeout(1000)
   await rodar(tela, 'echo voltei')
   await esperarNoTerminal(tela, /^voltei$/m)
 

@@ -3,6 +3,7 @@ import { Unicode11Addon } from '@xterm/addon-unicode11'
 import { WebLinksAddon } from '@xterm/addon-web-links'
 import { WebglAddon } from '@xterm/addon-webgl'
 import { Terminal, type ITheme } from '@xterm/xterm'
+import { todasAsAbas } from '../../comum/layout'
 import { toast } from 'sonner'
 import { app, useApp } from '../estado'
 import { ouvir, pedir } from './sistema'
@@ -73,7 +74,7 @@ export class TerminalNaTela {
   constructor(
     readonly id: string,
     private readonly tarefaId: string,
-    private inicial = ''
+    private readonly comeco: Comeco = {}
   ) {
     const { plataforma, windows, config } = app()
     this.elemento.className = 'h-full w-full overflow-hidden'
@@ -163,7 +164,8 @@ export class TerminalNaTela {
         id: this.id,
         tarefaId: this.tarefaId,
         colunas: cols,
-        linhas: rows
+        linhas: rows,
+        ...this.paraOAgente()
       })
       if (aberto.tela) {
         this.term.write(aberto.tela)
@@ -171,10 +173,12 @@ export class TerminalNaTela {
       this.estado = 'aberto'
       this.shell = aberto.shell
       app().definirShell(this.id, aberto.shell)
-      if (this.inicial) {
-        this.digitar(`${this.inicial}\r`)
-        this.inicial = ''
+      if (this.comeco.inicial) {
+        this.digitar(`${this.comeco.inicial}\r`)
       }
+      // Só vale na primeira vez: reabrir este terminal não repete o pedido.
+      this.comeco.inicial = undefined
+      this.comeco.pedido = undefined
       if (this.term.cols !== cols || this.term.rows !== rows) {
         void pedir('terminal:tamanho', {
           id: this.id,
@@ -186,6 +190,16 @@ export class TerminalNaTela {
       this.estado = 'terminado'
       this.term.write(`\x1b[31m${t('terminal.falhou')}\x1b[0m\r\n${(erro as Error).message}`)
     }
+  }
+
+  private paraOAgente(): { agente?: string; sessao?: string; pedido?: string } {
+    const aba = todasAsAbas(app().layouts[this.tarefaId]!).find((a) => a.id === this.id)
+    if (aba?.tipo !== 'terminal' || !aba.agente) {
+      return {}
+    }
+    const { agente, sessao } = aba
+    const { pedido } = this.comeco
+    return { agente, ...(sessao ? { sessao } : {}), ...(pedido ? { pedido } : {}) }
   }
 
   private digitar(texto: string): void {
@@ -202,7 +216,7 @@ export class TerminalNaTela {
   private aoTeclar(evento: KeyboardEvent): boolean {
     const { plataforma } = app()
     const acao = decidirTecla(evento, plataforma === 'darwin', this.term.hasSelection())
-    if (!acao || acao === 'nova-linha') {
+    if (!acao || (acao === 'nova-linha' && !app().situacoes[this.id])) {
       return true
     }
     evento.preventDefault()
@@ -212,6 +226,8 @@ export class TerminalNaTela {
         this.term.clearSelection()
       } else if (acao === 'colar') {
         void this.colar()
+      } else if (acao === 'nova-linha') {
+        this.digitar('\x1b\r')
       } else {
         // O terminal do Windows entende \b como "apagar palavra"; os outros, Ctrl+W.
         this.digitar(plataforma === 'win32' ? '\b' : '\x17')
@@ -276,14 +292,18 @@ function abrirLink(endereco: string): void {
 
 const todos = new Map<string, TerminalNaTela>()
 
-/** Texto que o terminal digita sozinho assim que abrir. */
-export const comandosIniciais = new Map<string, string>()
+export interface Comeco {
+  inicial?: string | undefined
+  pedido?: string | undefined
+}
+/** O que cada terminal novo deve fazer assim que abrir. */
+export const comecos = new Map<string, Comeco>()
 
 export function pegarTerminal(id: string, tarefaId: string): TerminalNaTela {
   let terminal = todos.get(id)
   if (!terminal) {
-    terminal = new TerminalNaTela(id, tarefaId, comandosIniciais.get(id))
-    comandosIniciais.delete(id)
+    terminal = new TerminalNaTela(id, tarefaId, comecos.get(id))
+    comecos.delete(id)
     todos.set(id, terminal)
   }
   return terminal

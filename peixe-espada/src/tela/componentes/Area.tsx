@@ -1,6 +1,16 @@
-import { Columns2, FileCode2, FileDiff, Globe, Plus, Rows2, SquareTerminal, X } from 'lucide-react'
+import {
+  Columns2,
+  FileCode2,
+  FileDiff,
+  Globe,
+  Rows2,
+  Sparkles,
+  SquareTerminal,
+  X
+} from 'lucide-react'
 import { useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { acharAgente } from '../../comum/agentes'
 import {
   abaVisivel,
   ativarAba,
@@ -17,6 +27,8 @@ import {
 } from '../../comum/layout'
 import { app, useApp, useLayoutAtivo } from '../estado'
 import { atalhoDe, mostrarAtalho } from '../lib/comandos'
+import { MenuDeNovaAba } from './NovaAba'
+import { Sinal } from './Sinal'
 import { PainelTerminal } from './PainelTerminal'
 import {
   Alca,
@@ -54,6 +66,8 @@ function IconeDaAba({ aba }: { aba: Aba }) {
 function OrelhaDaAba({ aba, visivel, grupo }: { aba: Aba; visivel: boolean; grupo: Grupo }) {
   const { t } = useTranslation()
   const nome = useApp((e) => nomeDaAba(aba, e.shells, t('aba.terminal')))
+  const situacao = useApp((e) => e.situacoes[aba.id])
+  const naoLido = useApp((e) => e.naoLidos[aba.id])
   const [renomeando, setRenomeando] = useState(false)
   const { mudarLayout, fecharAba } = app()
   const renomear = (titulo: string) => {
@@ -119,7 +133,7 @@ function OrelhaDaAba({ aba, visivel, grupo }: { aba: Aba; visivel: boolean; grup
           visivel && 'bg-ativo text-texto hover:bg-ativo'
         )}
       >
-        <IconeDaAba aba={aba} />
+        {situacao ? <Sinal estado={situacao.estado} /> : <IconeDaAba aba={aba} />}
         {renomeando ? (
           <input
             autoFocus
@@ -139,7 +153,11 @@ function OrelhaDaAba({ aba, visivel, grupo }: { aba: Aba; visivel: boolean; grup
           />
         ) : (
           <span
-            className={cx('min-w-0 flex-1 truncate', 'previa' in aba && aba.previa && 'italic')}
+            className={cx(
+              'min-w-0 flex-1 truncate',
+              naoLido && 'font-semibold text-texto',
+              'previa' in aba && aba.previa && 'italic'
+            )}
           >
             {nome}
           </span>
@@ -222,12 +240,7 @@ function PainelDeGrupo({ grupo, tarefaId }: { grupo: Grupo; tarefaId: string }) 
             <OrelhaDaAba key={aba.id} aba={aba} grupo={grupo} visivel={aba === visivel} />
           ))}
         </div>
-        <BotaoIcone
-          nome={`${t('aba.novoTerminal')} (${mostrarAtalho(atalhoDe('novo-terminal'))})`}
-          onClick={() => abrirTerminal({ grupoId: grupo.id })}
-        >
-          <Plus />
-        </BotaoIcone>
+        <MenuDeNovaAba grupoId={grupo.id} />
         <span className="flex-1" />
         <BotaoIcone
           nome={`${t('aba.dividirLado')} (${mostrarAtalho(atalhoDe('dividir-lado'))})`}
@@ -289,13 +302,22 @@ function Conteudo({ aba, tarefaId }: { aba: Aba; tarefaId: string }): ReactNode 
 
 function GrupoVazio() {
   const { t } = useTranslation()
+  const instalados = useApp((e) => e.instalados)
   return (
     <div className="m-auto flex flex-col items-center gap-3 text-fraco">
       <p>{t('vazio.tarefa')}</p>
-      <Botao tom="discreto" onClick={() => app().abrirTerminal()}>
-        <SquareTerminal />
-        {t('aba.novoTerminal')}
-      </Botao>
+      <div className="flex gap-2">
+        {instalados.slice(0, 2).map((id) => (
+          <Botao key={id} onClick={() => app().abrirTerminal({ agente: id })}>
+            <Sparkles />
+            {acharAgente(id)!.nome}
+          </Botao>
+        ))}
+        <Botao tom="discreto" onClick={() => app().abrirTerminal()}>
+          <SquareTerminal />
+          {t('aba.novoTerminal')}
+        </Botao>
+      </div>
     </div>
   )
 }

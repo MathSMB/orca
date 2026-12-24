@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { Situacao } from './agentes'
 
 /** Tudo o que a tela pode pedir ao sistema. O que não está aqui não existe. */
 
@@ -12,6 +13,9 @@ export const esquemaConfig = z.object({
   fonteTerminal: z.number().int().min(8).max(32).default(13),
   esquerdaAberta: z.boolean().default(true),
   esquerdaLargura: z.number().int().min(180).max(480).default(256),
+  /** Notificações do sistema quando um agente termina ou precisa do usuário. */
+  avisos: z.boolean().default(true),
+  agentePreferido: z.string().max(40).default('claude'),
   direitaAberta: z.boolean().default(false),
   direitaLargura: z.number().int().min(220).max(640).default(300),
   direitaAba: z.enum(['arquivos', 'busca', 'git', 'github']).default('arquivos')
@@ -46,7 +50,22 @@ export const pedidos = {
   'tarefa:risco': z.strictObject({ id }),
   'tarefa:apagar': z.strictObject({ id }),
   'pasta:mostrar': z.strictObject({ tarefaId: id }),
-  'terminal:abrir': z.strictObject({ id, tarefaId: id, colunas, linhas }),
+  'terminal:abrir': z.strictObject({
+    id,
+    tarefaId: id,
+    colunas,
+    linhas,
+    agente: z.string().max(40).optional(),
+    pedido: z.string().max(100_000).optional(),
+    sessao: z.string().max(64).optional()
+  }),
+  'agente:instalados': z.undefined(),
+  'agente:conversas': z.strictObject({ tarefaId: id }),
+  avisar: z.strictObject({
+    titulo: z.string().max(200),
+    texto: z.string().max(400),
+    terminalId: id
+  }),
   'terminal:escrever': z.strictObject({ id, texto: z.string().max(5_000_000) }),
   'terminal:tamanho': z.strictObject({ id, colunas, linhas }),
   'terminal:recebi': z.strictObject({ id, quantos: z.number().int().positive() }),
@@ -94,12 +113,20 @@ export interface RiscoDeApagar {
 export interface Inicio extends Lista {
   tarefaAtiva: string | null
   layouts: Record<string, unknown>
+  situacoes: Record<string, Situacao>
   config: Config
   idioma: 'pt-BR' | 'en'
   plataforma: string
   /** Número da compilação do Windows; o terminal se ajusta a ele. Zero nos outros sistemas. */
   windows: number
   versao: string
+}
+
+/** Uma conversa antiga do Claude Code nesta pasta. */
+export interface Conversa {
+  id: string
+  titulo: string
+  quando: number
 }
 
 export interface TerminalAberto {
@@ -125,6 +152,9 @@ export interface Respostas {
   'tarefa:apagar': Lista
   'pasta:mostrar': void
   'terminal:abrir': TerminalAberto
+  'agente:instalados': string[]
+  'agente:conversas': Conversa[]
+  avisar: void
   'terminal:escrever': void
   'terminal:tamanho': void
   'terminal:recebi': void
@@ -138,9 +168,9 @@ export interface Respostas {
 export interface Avisos {
   'terminal:dados': { id: string; texto: string }
   'terminal:fim': { id: string; codigo: number }
+  'agente:situacao': { id: string; situacao: Situacao | null }
+  'terminal:mostrar': { id: string }
 }
-
-export const nomesDosAvisos = ['terminal:dados', 'terminal:fim'] as const satisfies (keyof Avisos)[]
 
 export type Pedido = keyof typeof pedidos
 export type DadosDo<P extends Pedido> = z.input<(typeof pedidos)[P]>

@@ -60,6 +60,7 @@ export async function abrirComProjeto(
 export async function criarTarefa(tela: Page, nome: string): Promise<void> {
   await tela.keyboard.press('ControlOrMeta+n')
   await tela.getByLabel('Nome').fill(nome)
+  await tela.getByRole('combobox', { name: /^Agente/ }).selectOption('')
   await tela.getByRole('button', { name: 'Criar tarefa' }).click()
   await tela.getByRole('dialog').waitFor({ state: 'detached' })
 }

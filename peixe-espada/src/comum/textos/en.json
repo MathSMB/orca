@@ -78,5 +78,20 @@
   "erro.pasta-ausente": "This folder no longer exists: {{detalhe}}",
   "erro.endereco-invalido": "That address won't work. Use one starting with https:// or git@.",
   "erro.dono-diferente": "This folder belongs to another user and Git refuses to use it: {{detalhe}}",
-  "erro.copia-desconhecida": "Git doesn't recognize this folder as a copy of the project, so nothing was deleted: {{detalhe}}"
+  "erro.copia-desconhecida": "Git doesn't recognize this folder as a copy of the project, so nothing was deleted: {{detalhe}}",
+  "agente.aberto": "{{agente}} open",
+  "agente.trabalhando": "{{agente}} working",
+  "agente.esperando": "{{agente}} needs you",
+  "agente.pronto": "{{agente}} finished",
+  "agente.continuar": "Continue conversation",
+  "agente.nenhuma": "No conversations in this folder",
+  "agente.instalar": "Install Claude Code",
+  "agentes_one": "{{count}} agent",
+  "agentes_other": "{{count}} agents",
+  "tarefa.pedido": "What should the agent do? (optional)",
+  "tarefa.pedido.dica": "E.g.: make the Buy button green",
+  "tarefa.agente": "Agent",
+  "tarefa.semAgente": "Terminal only",
+  "erro.agente-ausente": "{{detalhe}} is not installed on your computer.",
+  "erro.shell-nao-abriu": "The program did not open: {{detalhe}}"
 }

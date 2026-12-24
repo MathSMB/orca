@@ -1,5 +1,6 @@
 import { toast } from 'sonner'
 import { create } from 'zustand'
+import type { Situacao } from '../comum/agentes'
 import { ErroDoApp, esquemaConfig, type Config, type Inicio, type Lista } from '../comum/contrato'
 import {
   abrirAba,
@@ -17,7 +18,7 @@ import {
   type Layout
 } from '../comum/layout'
 import { pedir } from './lib/sistema'
-import { comandosIniciais, esquecerTerminal } from './lib/terminais'
+import { comecos, esquecerTerminal } from './lib/terminais'
 import { mudarIdioma, t, textos } from './lib/textos'
 
 export type Dialogo =
@@ -27,18 +28,33 @@ export type Dialogo =
   | { tipo: 'clonar' }
   | { tipo: 'projeto'; id: string }
 
+export interface AbrirNaTela {
+  grupoId?: string
+  borda?: Borda
+  /** Texto digitado assim que o shell abrir. */
+  inicial?: string
+  agente?: string
+  pedido?: string
+  sessao?: string
+}
+
 interface EstadoDoApp extends Omit<Inicio, 'layouts' | 'tarefaAtiva'> {
   ativa: string | null
   layouts: Record<string, Layout>
   shells: Record<string, string>
   dialogo: Dialogo | null
+  instalados: string[]
+  /** Terminais que chamaram e ainda não foram vistos. */
+  naoLidos: Record<string, true>
+  definirSituacao(id: string, situacao: Situacao | null): void
+  marcarNaoLido(id: string, naoLido: boolean): void
   definirShell(id: string, shell: string): void
   mudarConfig(mudanca: Partial<Config>): Promise<void>
   receberLista(lista: Lista): void
   ativar(tarefaId: string | null): void
-  ativarNova(tarefaId: string): void
+  ativarNova(tarefaId: string, agente?: string, pedido?: string): void
   mudarLayout(mudar: (layout: Layout) => Layout, tarefaId?: string): void
-  abrirTerminal(onde?: { grupoId?: string; borda?: Borda; inicial?: string }): void
+  abrirTerminal(onde?: AbrirNaTela): void
   fecharAba(abaId: string): void
   reabrirAba(): void
   abrirDialogo(dialogo: Dialogo | null): void
@@ -72,8 +88,26 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
   layouts: {},
   shells: {},
   dialogo: null,
+  situacoes: {},
+  instalados: [],
+  naoLidos: {},
 
   definirShell: (id, shell) => set((e) => ({ shells: { ...e.shells, [id]: shell } })),
+
+  definirSituacao: (id, situacao) =>
+    set((e) => {
+      const { [id]: _, ...outras } = e.situacoes
+      return { situacoes: situacao ? { ...outras, [id]: situacao } : outras }
+    }),
+
+  marcarNaoLido(id, naoLido) {
+    if (!!get().naoLidos[id] !== naoLido) {
+      set((e) => {
+        const { [id]: _, ...outros } = e.naoLidos
+        return { naoLidos: naoLido ? { ...outros, [id]: true } : outros }
+      })
+    }
+  },
 
   async mudarConfig(mudanca) {
     set((e) => ({ config: { ...e.config, ...mudanca } }))
@@ -114,13 +148,18 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
   },
 
   /** Tarefa recém-criada: o primeiro terminal roda a preparação do projeto. */
-  ativarNova(tarefaId) {
+  ativarNova(tarefaId, agente, pedido) {
     const { projetoId } = get().tarefas.find((x) => x.id === tarefaId)!
     const preparar = get()
       .projetos.find((p) => p.id === projetoId)!
       .preparar.trim()
     set((e) => ({ ativa: tarefaId, layouts: { ...e.layouts, [tarefaId]: layoutVazio() } }))
-    get().abrirTerminal({ inicial: preparar.replaceAll(/\r?\n/g, '\r') })
+    if (preparar || !agente) {
+      get().abrirTerminal({ inicial: preparar.replaceAll(/\r?\n/g, '\r') })
+    }
+    if (agente) {
+      get().abrirTerminal({ agente, ...(pedido ? { pedido } : {}) })
+    }
     get().ativar(tarefaId)
   },
 
@@ -136,11 +175,14 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
     }
   },
 
-  abrirTerminal({ grupoId, borda, inicial } = {}) {
-    const aba: Aba = { tipo: 'terminal', id: novoId() }
-    if (inicial) {
-      comandosIniciais.set(aba.id, inicial)
+  abrirTerminal({ grupoId, borda, inicial, agente, pedido, sessao } = {}) {
+    const aba: Aba = {
+      tipo: 'terminal',
+      id: novoId(),
+      ...(agente ? { agente } : {}),
+      ...(sessao ? { sessao } : {})
     }
+    comecos.set(aba.id, { inicial, pedido })
     get().mudarLayout((l) =>
       borda
         ? dividir(l, grupoId ?? grupoComFoco(l).id, borda, aba)
@@ -199,6 +241,7 @@ export async function iniciarEstado(): Promise<void> {
   const lidos = Object.entries(layouts)
     .filter(([, guardado]) => guardado)
     .map(([id, guardado]) => [id, lerLayout(guardado)] as const)
+  void pedir('agente:instalados').then((instalados) => useApp.setState({ instalados }))
   useApp.setState({ ...inicio, layouts: Object.fromEntries(lidos) })
   const existe = inicio.tarefas.some((x) => x.id === tarefaAtiva)
   app().ativar(existe ? tarefaAtiva : (inicio.tarefas[0]?.id ?? null))

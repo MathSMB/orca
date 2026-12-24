@@ -16,9 +16,12 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Projeto, Tarefa } from '../../comum/contrato'
+import { todasAsAbas } from '../../comum/layout'
 import { app, mostrarErro, useApp } from '../estado'
+import { descrever, maisUrgente } from '../lib/agentes'
 import { atalhoDe, mostrarAtalho } from '../lib/comandos'
 import { pedir } from '../lib/sistema'
+import { Sinal } from './Sinal'
 import {
   BotaoIcone,
   classeCampo,
@@ -47,6 +50,12 @@ export async function abrirPasta(): Promise<void> {
 function Cartao({ tarefa }: { tarefa: Tarefa }) {
   const { t } = useTranslation()
   const ativa = useApp((e) => e.ativa === tarefa.id)
+  const layout = useApp((e) => e.layouts[tarefa.id])
+  const situacoes = useApp((e) => e.situacoes)
+  const naoLidos = useApp((e) => e.naoLidos)
+  const terminais = layout ? todasAsAbas(layout) : []
+  const situacao = maisUrgente(terminais.flatMap((a) => situacoes[a.id] ?? []))
+  const naoLido = terminais.some((a) => naoLidos[a.id])
   const { ativar, abrirDialogo, receberLista } = app()
   const mudar = (fixada: boolean) =>
     pedir('tarefa:mudar', { id: tarefa.id, fixada }).then(receberLista, mostrarErro)
@@ -99,14 +108,17 @@ function Cartao({ tarefa }: { tarefa: Tarefa }) {
         )}
       >
         <span className="flex w-full items-center gap-2">
-          <span className="min-w-0 flex-1 truncate font-medium">
+          {situacao && <Sinal estado={situacao.estado} />}
+          <span className={cx('min-w-0 flex-1 truncate font-medium', naoLido && 'font-bold')}>
             {tarefa.principal ? t('tarefa.principal') : tarefa.nome}
           </span>
           {tarefa.fixada && <Pin className="size-3 text-fraco" />}
         </span>
         <span className="flex w-full items-center gap-1 text-xs text-fraco">
           {tarefa.existe ? (
-            <span className="truncate">{tarefa.ramo ?? tarefa.nome}</span>
+            <span className="truncate" title={situacao?.fazendo}>
+              {situacao ? descrever(situacao) : (tarefa.ramo ?? tarefa.nome)}
+            </span>
           ) : (
             t('tarefa.ausente')
           )}

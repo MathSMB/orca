@@ -8,6 +8,7 @@ const classe = 'flex h-5 items-center gap-1.5 rounded px-1.5 hover:bg-passar [&_
 export function BarraDeStatus() {
   const { t } = useTranslation()
   const tarefa = useApp((e) => e.tarefas.find((x) => x.id === e.ativa))
+  const quantos = useApp((e) => Object.keys(e.situacoes).length)
   const config = useApp((e) => e.config)
   const mudar = useApp((e) => e.mudarConfig)
   return (
@@ -19,6 +20,7 @@ export function BarraDeStatus() {
         </span>
       )}
       <span className="flex-1" />
+      {quantos > 0 && <span className="px-1.5">{t('agentes', { count: quantos })}</span>}
       <Menu
         gatilho={
           <button type="button" className={classe}>

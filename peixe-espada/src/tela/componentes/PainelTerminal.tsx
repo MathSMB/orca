@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useLayoutAtivo } from '../estado'
+import { app, useLayoutAtivo } from '../estado'
 import { abaVisivel, grupoComFoco } from '../../comum/layout'
 import { pegarTerminal } from '../lib/terminais'
 
@@ -15,7 +15,13 @@ export function PainelTerminal({ id, tarefaId }: { id: string; tarefaId: string 
   useEffect(() => {
     if (comFoco) {
       pegarTerminal(id, tarefaId).focar()
+      // Olhar conta como lido, inclusive ao voltar de outro programa para cá.
+      const ler = () => app().marcarNaoLido(id, false)
+      ler()
+      window.addEventListener('focus', ler)
+      return () => window.removeEventListener('focus', ler)
     }
+    return undefined
   }, [comFoco, id, tarefaId])
   return (
     <div

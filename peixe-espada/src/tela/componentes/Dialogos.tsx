@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { acharAgente } from '../../comum/agentes'
 import type { Projeto, RiscoDeApagar, Tarefa } from '../../comum/contrato'
 import { app, mostrarErro, useApp } from '../estado'
 import { pedir } from '../lib/sistema'
@@ -46,12 +47,22 @@ function Rodape(p: { fazer: string; ocupado?: boolean; bloqueado?: boolean; peri
   )
 }
 
+/** As primeiras palavras do pedido já dizem do que se trata. */
+const nomeDoPedido = (pedido: string): string =>
+  pedido.trim().split('\n')[0]!.split(/\s+/).slice(0, 6).join(' ').slice(0, 60)
+
 function NovaTarefa({ projetoId }: { projetoId?: string }) {
   const { t } = useTranslation()
   const projetos = useApp((e) => e.projetos).filter((p) => p.git)
   const [escolhido, setEscolhido] = useState(
     projetos.find((p) => p.id === projetoId)?.id ?? projetos[0]?.id ?? ''
   )
+  const instalados = useApp((e) => e.instalados)
+  const preferido = useApp((e) => e.config.agentePreferido)
+  const [agente, setAgente] = useState(
+    instalados.includes(preferido) ? preferido : (instalados[0] ?? '')
+  )
+  const [pedido, setPedido] = useState('')
   const [nome, setNome] = useState('')
   const [base, setBase] = useState('')
   const [lidos, setLidos] = useState<{ de: string; todos: string[] }>()
@@ -67,32 +78,64 @@ function NovaTarefa({ projetoId }: { projetoId?: string }) {
     }
   }, [escolhido])
 
+  const podeCriar = !!escolhido && !ocupado && !!(nome.trim() || nomeDoPedido(pedido))
   const criar = () =>
     tentar(async () => {
       const { tarefaId, ...lista } = await pedir('tarefa:criar', {
         projetoId: escolhido,
-        nome,
+        nome: nome.trim() || nomeDoPedido(pedido),
         ...(base ? { base } : {})
       })
       app().receberLista(lista)
-      app().ativarNova(tarefaId)
+      app().ativarNova(tarefaId, agente, pedido)
+      if (agente && agente !== preferido) {
+        void app().mudarConfig({ agentePreferido: agente })
+      }
       fechar()
     })
 
   return (
     <Janela titulo={t('tarefa.nova')} descricao={t('tarefa.explica')} aoFechar={fechar}>
       <form className="flex flex-col gap-3" onSubmit={aoEnviar(() => void criar())}>
+        <Campo rotulo={t('tarefa.pedido')}>
+          <textarea
+            autoFocus
+            value={pedido}
+            disabled={!agente}
+            onChange={(e) => setPedido(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && podeCriar) {
+                void criar()
+              }
+            }}
+            placeholder={t('tarefa.pedido.dica')}
+            className={cx(classeCampo, 'h-24 resize-none py-2')}
+          />
+        </Campo>
         <Campo rotulo={t('nome')}>
           <input
-            autoFocus
             maxLength={80}
             value={nome}
             onChange={(e) => setNome(e.target.value)}
-            placeholder={t('tarefa.nome.dica')}
+            placeholder={nomeDoPedido(pedido) || t('tarefa.nome.dica')}
             className={classeCampo}
           />
         </Campo>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-3">
+          <Campo rotulo={t('tarefa.agente')}>
+            <select
+              value={agente}
+              onChange={(e) => setAgente(e.target.value)}
+              className={classeCampo}
+            >
+              {instalados.map((id) => (
+                <option key={id} value={id}>
+                  {acharAgente(id)?.nome}
+                </option>
+              ))}
+              <option value="">{t('tarefa.semAgente')}</option>
+            </select>
+          </Campo>
           <Campo rotulo={t('tarefa.projeto')}>
             <select
               value={escolhido}
@@ -122,7 +165,7 @@ function NovaTarefa({ projetoId }: { projetoId?: string }) {
         <Rodape
           fazer={t(ocupado ? 'tarefa.criando' : 'tarefa.criar')}
           ocupado={ocupado}
-          bloqueado={!nome.trim() || !escolhido}
+          bloqueado={!podeCriar}
         />
       </form>
     </Janela>

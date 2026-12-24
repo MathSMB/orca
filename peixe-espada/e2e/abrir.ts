@@ -26,6 +26,7 @@ export async function abrir(
     }
   })
   const tela = await app.firstWindow()
+  tela.setDefaultTimeout(10_000)
   const erros: string[] = []
   tela.on('pageerror', (erro) => {
     console.log('erro na tela:', erro.message)

@@ -12,7 +12,9 @@ export const esquemaAba = z.discriminatedUnion('tipo', [
     tipo: z.literal('terminal'),
     id,
     titulo: z.string().optional(),
-    agente: z.string().optional()
+    agente: z.string().optional(),
+    /** Conversa a retomar se o agente não estiver mais aberto. */
+    sessao: z.string().optional()
   }),
   z.object({
     tipo: z.literal('arquivo'),
