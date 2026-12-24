@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test'
-import { abrir, esperarNoTerminal, esperarShell, fotografar, lerTerminal, rodar } from './abrir'
+import { abrir, esperarNoTerminal, fotografar, lerTerminal, rodar } from './abrir'
+import { abrirComProjeto } from './projeto'
 
 const windows = process.platform === 'win32'
 
 test('V1: terminal digita, cola, segura muita saída e avisa ao fechar', async () => {
-  const { app, tela } = await abrir()
+  const { app, tela } = await abrirComProjeto()
   await expect(tela).toHaveTitle('Peixe-espada')
   expect(await tela.evaluate(() => 'require' in window || 'process' in window)).toBe(false)
 
-  await esperarShell(tela)
   await rodar(tela, 'echo a$(1+1)b'.replace('$(1+1)', windows ? '$(1+1)' : '$((1+1))'))
   await esperarNoTerminal(tela, 'a2b')
 
@@ -61,7 +61,6 @@ test('V1: terminal digita, cola, segura muita saída e avisa ao fechar', async (
 
 test('V1: idioma e tema mudam na hora e ficam guardados', async () => {
   const primeiro = await abrir()
-  await esperarShell(primeiro.tela)
   await primeiro.tela.getByRole('button', { name: 'Tema' }).click()
   await primeiro.tela.getByRole('menuitemradio', { name: 'Claro' }).click()
   await primeiro.tela.getByRole('button', { name: 'Idioma' }).click()

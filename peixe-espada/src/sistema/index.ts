@@ -9,6 +9,8 @@ import { Dados } from './dados'
 import { criarJanela } from './janela'
 import { enderecoPermitido } from './links'
 import { criarAvisar, ligarPonte } from './ponte'
+import { carregarPathDoMac } from './programas'
+import { Projetos } from './projetos'
 import { abrirRegistro, registrar } from './registro'
 
 if (process.env.PEIXE_DADOS) {
@@ -37,8 +39,25 @@ function iniciar(): void {
   const textos = criarTextos(idiomaAtual())
   nativeTheme.themeSource = temas[dados.config().tema]
 
+  const projetos = new Projetos(
+    dados,
+    process.env.PEIXE_TAREFAS ?? join(app.getPath('home'), 'peixe-espada')
+  )
+  const escolherPasta = async (titulo: string) => {
+    const { filePaths } = await dialog.showOpenDialog(janela!, {
+      title: titulo,
+      properties: ['openDirectory', 'createDirectory']
+    })
+    return filePaths[0] ?? null
+  }
+
   ligarPonte(tela, {
     'app:inicio': () => ({
+      ...projetos.lista(),
+      tarefaAtiva: (dados.ler('tarefaAtiva') as string | undefined) ?? null,
+      layouts: Object.fromEntries(
+        projetos.lista().tarefas.map(({ id }) => [id, dados.ler(`layout:${id}`)])
+      ),
       config: dados.config(),
       idioma: idiomaAtual(),
       plataforma: process.platform,
@@ -52,7 +71,58 @@ function iniciar(): void {
       void textos.changeLanguage(idiomaAtual())
       return { config, idioma: idiomaAtual() }
     },
-    'terminal:abrir': (pedido) => terminais.abrir(pedido),
+    'layout:gravar': ({ tarefaId, layout }) => {
+      projetos.tarefa(tarefaId)
+      dados.gravar(`layout:${tarefaId}`, layout)
+    },
+    'tarefa:ativar': ({ id }) => dados.gravar('tarefaAtiva', id),
+    'projeto:escolher': () => escolherPasta(textos.t('projeto.abrirPasta')),
+    'projeto:adicionar': async ({ caminho }) => ({
+      tarefaId: await projetos.adicionar(caminho),
+      ...projetos.lista()
+    }),
+    'projeto:clonar': async ({ endereco }) => {
+      const destino = await escolherPasta(textos.t('projeto.clonar.titulo'))
+      return destino
+        ? { tarefaId: await projetos.clonar(endereco.trim(), destino), ...projetos.lista() }
+        : null
+    },
+    'projeto:mudar': ({ id, ...mudanca }) => {
+      projetos.mudarProjeto(id, mudanca)
+      return projetos.lista()
+    },
+    'projeto:remover': ({ id }) => {
+      projetos.removerProjeto(id)
+      return projetos.lista()
+    },
+    'projeto:ramos': ({ id }) => projetos.ramos(id),
+    'tarefa:criar': async ({ projetoId, nome, base }) => {
+      const tarefaId = await projetos.criar(projetoId, nome, base)
+      return { tarefaId, ...projetos.lista() }
+    },
+    'tarefa:mudar': ({ id, ...mudanca }) => {
+      projetos.mudarTarefa(id, mudanca)
+      return projetos.lista()
+    },
+    'tarefa:risco': ({ id }) => projetos.risco(id),
+    'tarefa:apagar': async ({ id }) => {
+      await terminais.encerrarDe(id)
+      await projetos.apagar(id)
+      return projetos.lista()
+    },
+    'pasta:mostrar': async ({ tarefaId }) => void (await shell.openPath(projetos.pasta(tarefaId))),
+    'terminal:abrir': ({ tarefaId, ...pedido }) => {
+      const tarefa = projetos.tarefa(tarefaId)
+      return terminais.abrir({
+        ...pedido,
+        dono: tarefaId,
+        pasta: projetos.pasta(tarefaId),
+        env: {
+          PEIXE_TAREFA: tarefa.nome,
+          PEIXE_PROJETO: projetos.projeto(tarefa.projetoId).caminho
+        }
+      })
+    },
     'terminal:escrever': ({ id, texto }) => terminais.escrever(id, texto),
     'terminal:tamanho': ({ id, colunas, linhas }) => terminais.tamanho(id, colunas, linhas),
     'terminal:recebi': ({ id, quantos }) => terminais.recebi(id, quantos),
@@ -137,7 +207,7 @@ if (app.requestSingleInstanceLock()) {
       ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }])
       : null
   )
-  void app.whenReady().then(iniciar)
+  void app.whenReady().then(carregarPathDoMac).then(iniciar)
   app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') {
       app.quit()

@@ -27,7 +27,10 @@ export async function abrir(
   })
   const tela = await app.firstWindow()
   const erros: string[] = []
-  tela.on('pageerror', (erro) => erros.push(erro.message))
+  tela.on('pageerror', (erro) => {
+    console.log('erro na tela:', erro.message)
+    erros.push(erro.message)
+  })
   await tela.waitForLoadState('domcontentloaded')
   // A janela só aparece depois do primeiro desenho; antes disso não há o que fotografar.
   const janela = await app.browserWindow(tela)
@@ -42,13 +45,14 @@ export async function fotografar(tela: Page, nome: string): Promise<void> {
 }
 
 /** O texto do terminal visível, com as linhas quebradas pela largura já reunidas. */
-export const lerTerminal = (tela: Page): Promise<string> =>
-  tela.evaluate(() => {
-    const dono = document.querySelector('[data-terminal] > div') as unknown as {
+export const lerTerminal = (tela: Page, qual = '[data-foco=true]'): Promise<string> =>
+  tela.evaluate((seletor) => {
+    const dono = (document.querySelector(`${seletor} > div`) ??
+      document.querySelector('[data-terminal] > div')) as unknown as {
       lerTexto?: () => string
     } | null
     return dono?.lerTexto?.() ?? ''
-  })
+  }, qual)
 
 export async function rodar(tela: Page, comando: string): Promise<void> {
   await tela.keyboard.type(comando)

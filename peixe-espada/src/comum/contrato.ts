@@ -9,14 +9,44 @@ const linhas = z.number().int().min(1).max(1000)
 export const esquemaConfig = z.object({
   idioma: z.enum(['sistema', 'pt-BR', 'en']).default('sistema'),
   tema: z.enum(['sistema', 'claro', 'escuro']).default('sistema'),
-  fonteTerminal: z.number().int().min(8).max(32).default(13)
+  fonteTerminal: z.number().int().min(8).max(32).default(13),
+  esquerdaAberta: z.boolean().default(true),
+  esquerdaLargura: z.number().int().min(180).max(480).default(256),
+  direitaAberta: z.boolean().default(false),
+  direitaLargura: z.number().int().min(220).max(640).default(300),
+  direitaAba: z.enum(['arquivos', 'busca', 'git', 'github']).default('arquivos')
 })
 export type Config = z.infer<typeof esquemaConfig>
 
 export const pedidos = {
   'app:inicio': z.undefined(),
   'config:gravar': esquemaConfig.partial(),
-  'terminal:abrir': z.strictObject({ id, colunas, linhas }),
+  'layout:gravar': z.strictObject({ tarefaId: id, layout: z.unknown() }),
+  'tarefa:ativar': z.strictObject({ id }),
+  'projeto:escolher': z.undefined(),
+  'projeto:adicionar': z.strictObject({ caminho: z.string().min(1).max(4096) }),
+  'projeto:clonar': z.strictObject({ endereco: z.string().min(1).max(2048) }),
+  'projeto:mudar': z.strictObject({
+    id,
+    nome: z.string().trim().min(1).max(80).optional(),
+    preparar: z.string().max(4000).optional()
+  }),
+  'projeto:remover': z.strictObject({ id }),
+  'projeto:ramos': z.strictObject({ id }),
+  'tarefa:criar': z.strictObject({
+    projetoId: id,
+    nome: z.string().trim().min(1).max(80),
+    base: z.string().max(250).optional()
+  }),
+  'tarefa:mudar': z.strictObject({
+    id,
+    nome: z.string().trim().min(1).max(80).optional(),
+    fixada: z.boolean().optional()
+  }),
+  'tarefa:risco': z.strictObject({ id }),
+  'tarefa:apagar': z.strictObject({ id }),
+  'pasta:mostrar': z.strictObject({ tarefaId: id }),
+  'terminal:abrir': z.strictObject({ id, tarefaId: id, colunas, linhas }),
   'terminal:escrever': z.strictObject({ id, texto: z.string().max(5_000_000) }),
   'terminal:tamanho': z.strictObject({ id, colunas, linhas }),
   'terminal:recebi': z.strictObject({ id, quantos: z.number().int().positive() }),
@@ -26,7 +56,44 @@ export const pedidos = {
   'area:gravar': z.strictObject({ texto: z.string() })
 }
 
-export interface Inicio {
+export interface Projeto {
+  id: string
+  nome: string
+  caminho: string
+  git: boolean
+  /** Comandos que rodam no primeiro terminal de cada tarefa nova. */
+  preparar: string
+}
+
+export interface Tarefa {
+  id: string
+  projetoId: string
+  nome: string
+  ramo: string | null
+  base: string | null
+  caminho: string
+  /** A própria pasta do projeto, e não uma cópia de trabalho. */
+  principal: boolean
+  fixada: boolean
+  criadaEm: number
+  existe: boolean
+}
+
+export interface Lista {
+  projetos: Projeto[]
+  tarefas: Tarefa[]
+}
+
+export interface RiscoDeApagar {
+  /** Arquivos que não estão em nenhum commit: estes se perdem. */
+  semCommit: number
+  /** Commits que só existem nesta branch; ela fica guardada no projeto. */
+  commitsProprios: number
+}
+
+export interface Inicio extends Lista {
+  tarefaAtiva: string | null
+  layouts: Record<string, unknown>
   config: Config
   idioma: 'pt-BR' | 'en'
   plataforma: string
@@ -44,6 +111,19 @@ export interface TerminalAberto {
 export interface Respostas {
   'app:inicio': Inicio
   'config:gravar': { config: Config; idioma: 'pt-BR' | 'en' }
+  'layout:gravar': void
+  'tarefa:ativar': void
+  'projeto:escolher': string | null
+  'projeto:adicionar': Lista & { tarefaId: string }
+  'projeto:clonar': (Lista & { tarefaId: string }) | null
+  'projeto:mudar': Lista
+  'projeto:remover': Lista
+  'projeto:ramos': { atual: string | null; todos: string[] }
+  'tarefa:criar': Lista & { tarefaId: string }
+  'tarefa:mudar': Lista
+  'tarefa:risco': RiscoDeApagar
+  'tarefa:apagar': Lista
+  'pasta:mostrar': void
   'terminal:abrir': TerminalAberto
   'terminal:escrever': void
   'terminal:tamanho': void

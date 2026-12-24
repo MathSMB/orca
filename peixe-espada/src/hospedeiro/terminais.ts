@@ -12,11 +12,14 @@ export interface AbrirTerminal {
   id: string
   colunas: number
   linhas: number
+  /** A tarefa a que pertence. */
+  dono?: string
   pasta?: string
   env?: Record<string, string>
 }
 
 interface Vivo {
+  dono: string | undefined
   processo: pty.IPty
   shell: string
   vazao: Vazao
@@ -38,6 +41,10 @@ function ambiente(extra: Record<string, string> = {}): Record<string, string> {
     if (valor !== undefined && !/^(ELECTRON_|NODE_OPTIONS$|CLAUDECODE$|CLAUDE_CODE_)/.test(nome)) {
       limpo[nome] = valor
     }
+  }
+  // App aberto pelo ícone no Mac não tem idioma definido, e o shell quebraria os acentos.
+  if (process.platform !== 'win32' && !limpo.LC_ALL && !limpo.LC_CTYPE && !limpo.LANG) {
+    limpo.LC_CTYPE = process.platform === 'darwin' ? 'UTF-8' : 'C.UTF-8'
   }
   return {
     ...limpo,
@@ -90,6 +97,7 @@ export class Terminais {
     const fotografo = new SerializeAddon()
     espelho.loadAddon(fotografo)
     const vivo: Vivo = {
+      dono: pedido.dono,
       processo,
       shell: shell.nome,
       vazao: new Vazao(
@@ -179,6 +187,15 @@ export class Terminais {
           processo.kill('SIGKILL')
         }
       }, 2000).unref()
+    }
+  }
+
+  /** Encerra os terminais de uma tarefa e espera que soltem a pasta, por até três segundos. */
+  async encerrarDe(dono: string): Promise<void> {
+    const ids = this.abertos().filter((id) => this.vivos.get(id)?.dono === dono)
+    ids.forEach((id) => this.encerrar(id))
+    for (let i = 0; i < 60 && ids.some((id) => this.vivos.has(id)); i++) {
+      await new Promise((pronto) => setTimeout(pronto, 50))
     }
   }
 

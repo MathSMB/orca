@@ -3,7 +3,8 @@ import { Unicode11Addon } from '@xterm/addon-unicode11'
 import { WebLinksAddon } from '@xterm/addon-web-links'
 import { WebglAddon } from '@xterm/addon-webgl'
 import { Terminal, type ITheme } from '@xterm/xterm'
-import { useApp } from '../estado'
+import { toast } from 'sonner'
+import { app, useApp } from '../estado'
 import { ouvir, pedir } from './sistema'
 import { decidirTecla } from './teclas'
 import { t } from './textos'
@@ -65,11 +66,16 @@ export class TerminalNaTela {
   private readonly term: Terminal
   private readonly ajuste = new FitAddon()
   private placaDeVideo: WebglAddon | null = null
+  private shell = ''
   private estado: 'novo' | 'abrindo' | 'aberto' | 'terminado' = 'novo'
   private readonly observador = new ResizeObserver(() => this.ajustar())
 
-  constructor(readonly id: string) {
-    const { plataforma, windows, config } = useApp.getState()
+  constructor(
+    readonly id: string,
+    private readonly tarefaId: string,
+    private inicial = ''
+  ) {
+    const { plataforma, windows, config } = app()
     this.elemento.className = 'h-full w-full overflow-hidden'
     this.term = new Terminal({
       allowProposedApi: true,
@@ -153,12 +159,22 @@ export class TerminalNaTela {
     this.estado = 'abrindo'
     try {
       const { cols, rows } = this.term
-      const aberto = await pedir('terminal:abrir', { id: this.id, colunas: cols, linhas: rows })
+      const aberto = await pedir('terminal:abrir', {
+        id: this.id,
+        tarefaId: this.tarefaId,
+        colunas: cols,
+        linhas: rows
+      })
       if (aberto.tela) {
         this.term.write(aberto.tela)
       }
       this.estado = 'aberto'
-      useApp.getState().definirShell(aberto.shell)
+      this.shell = aberto.shell
+      app().definirShell(this.id, aberto.shell)
+      if (this.inicial) {
+        this.digitar(`${this.inicial}\r`)
+        this.inicial = ''
+      }
       if (this.term.cols !== cols || this.term.rows !== rows) {
         void pedir('terminal:tamanho', {
           id: this.id,
@@ -184,7 +200,7 @@ export class TerminalNaTela {
   }
 
   private aoTeclar(evento: KeyboardEvent): boolean {
-    const { plataforma } = useApp.getState()
+    const { plataforma } = app()
     const acao = decidirTecla(evento, plataforma === 'darwin', this.term.hasSelection())
     if (!acao || acao === 'nova-linha') {
       return true
@@ -206,7 +222,11 @@ export class TerminalNaTela {
 
   private async colar(): Promise<void> {
     const texto = await pedir('area:ler')
-    if (texto) {
+    // O PowerShell não reconhece colagem marcada e rodaria linha por linha; com Ctrl+V, ele mesmo
+    // lê a área de transferência e espera o Enter.
+    if (/\n/.test(texto) && /PowerShell/.test(this.shell) && !this.term.modes.bracketedPasteMode) {
+      this.digitar('\x16')
+    } else if (texto) {
       this.term.paste(texto)
     }
   }
@@ -251,17 +271,19 @@ export class TerminalNaTela {
 }
 
 function abrirLink(endereco: string): void {
-  pedir('link:abrir', { endereco }).catch(() =>
-    useApp.getState().avisarErro(t('link.recusado', { endereco }))
-  )
+  pedir('link:abrir', { endereco }).catch(() => toast.error(t('link.recusado', { endereco })))
 }
 
 const todos = new Map<string, TerminalNaTela>()
 
-export function pegarTerminal(id: string): TerminalNaTela {
+/** Texto que o terminal digita sozinho assim que abrir. */
+export const comandosIniciais = new Map<string, string>()
+
+export function pegarTerminal(id: string, tarefaId: string): TerminalNaTela {
   let terminal = todos.get(id)
   if (!terminal) {
-    terminal = new TerminalNaTela(id)
+    terminal = new TerminalNaTela(id, tarefaId, comandosIniciais.get(id))
+    comandosIniciais.delete(id)
     todos.set(id, terminal)
   }
   return terminal
@@ -272,11 +294,21 @@ export function esquecerTerminal(id: string): void {
   todos.delete(id)
 }
 
-ouvir('terminal:dados', ({ id, texto }) => todos.get(id)?.receber(texto))
-ouvir('terminal:fim', ({ id, codigo }) => todos.get(id)?.terminou(codigo))
-noEscuro.addEventListener('change', () => todos.forEach((terminal) => terminal.mudarTema()))
-useApp.subscribe((agora, antes) => {
-  if (agora.config.fonteTerminal !== antes.config.fonteTerminal) {
-    todos.forEach((terminal) => terminal.mudarFonte(agora.config.fonteTerminal))
-  }
-})
+/** Fora da carga do módulo porque depende do estado, que também depende deste arquivo. */
+export function ligarTerminais(): void {
+  ouvir('terminal:dados', ({ id, texto }) => todos.get(id)?.receber(texto))
+  ouvir('terminal:fim', ({ id, codigo }) => {
+    // Saiu por vontade própria (`exit`): a aba cumpriu seu papel.
+    if (codigo === 0) {
+      app().fecharAba(id)
+    } else {
+      todos.get(id)?.terminou(codigo)
+    }
+  })
+  noEscuro.addEventListener('change', () => todos.forEach((terminal) => terminal.mudarTema()))
+  useApp.subscribe((agora, antes) => {
+    if (agora.config.fonteTerminal !== antes.config.fonteTerminal) {
+      todos.forEach((terminal) => terminal.mudarFonte(agora.config.fonteTerminal))
+    }
+  })
+}

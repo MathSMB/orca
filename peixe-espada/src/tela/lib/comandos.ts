@@ -1,0 +1,179 @@
+import { abaVisivel, ativarAba, grupoComFoco } from '../../comum/layout'
+import { abaComFoco, app } from '../estado'
+
+export interface Comando {
+  id: string
+  /** Chave do texto que aparece na paleta. */
+  nome: string
+  /** `Mod` é Cmd no Mac e Ctrl nos outros. A segunda opção vale fora do Mac. */
+  atalho?: string | [mac: string, outros: string]
+  fazer: () => void
+}
+
+function andarNasAbas(passo: number): void {
+  app().mudarLayout((l) => {
+    const grupo = grupoComFoco(l)
+    const atual = abaVisivel(grupo)
+    const seguinte = atual && grupo.abas.at((grupo.abas.indexOf(atual) + passo) % grupo.abas.length)
+    return seguinte ? ativarAba(l, seguinte.id) : l
+  })
+}
+
+/** Na mesma ordem em que aparecem na barra. */
+export function tarefasEmOrdem() {
+  const { projetos, tarefas } = app()
+  return projetos.flatMap((p) => {
+    const dele = tarefas.filter((x) => x.projetoId === p.id)
+    return [...dele.filter((x) => x.fixada), ...dele.filter((x) => !x.fixada)]
+  })
+}
+
+function andarNasTarefas(passo: number): void {
+  const lista = tarefasEmOrdem()
+  const atual = lista.findIndex((x) => x.id === app().ativa)
+  const seguinte = lista.at((atual + passo) % lista.length)
+  if (seguinte) {
+    app().ativar(seguinte.id)
+  }
+}
+
+const mudarFonte = (passo: number) => () => {
+  const fonteTerminal = Math.min(32, Math.max(8, app().config.fonteTerminal + passo))
+  void app().mudarConfig({ fonteTerminal })
+}
+
+export const comandos: Comando[] = [
+  {
+    id: 'nova-tarefa',
+    nome: 'tarefa.nova',
+    atalho: 'Mod+N',
+    fazer: () => {
+      const { ativa, tarefas, abrirDialogo } = app()
+      const projetoId = tarefas.find((x) => x.id === ativa)?.projetoId
+      abrirDialogo({ tipo: 'nova-tarefa', ...(projetoId ? { projetoId } : {}) })
+    }
+  },
+  // Fora do Mac, Ctrl+T e Ctrl+W já têm uso dentro do terminal.
+  {
+    id: 'novo-terminal',
+    nome: 'aba.novoTerminal',
+    atalho: ['Mod+T', 'Ctrl+Shift+T'],
+    fazer: () => app().abrirTerminal()
+  },
+  {
+    id: 'fechar-aba',
+    nome: 'aba.fechar',
+    atalho: ['Mod+W', 'Ctrl+Shift+W'],
+    fazer: () => {
+      const aba = abaComFoco()
+      if (aba) {
+        app().fecharAba(aba.id)
+      }
+    }
+  },
+  {
+    id: 'reabrir-aba',
+    nome: 'aba.reabrir',
+    atalho: ['Mod+Shift+T', 'Ctrl+Alt+T'],
+    fazer: () => app().reabrirAba()
+  },
+  {
+    id: 'dividir-lado',
+    nome: 'aba.dividirLado',
+    atalho: ['Mod+D', 'Ctrl+Shift+D'],
+    fazer: () => app().abrirTerminal({ borda: 'direita' })
+  },
+  {
+    id: 'dividir-baixo',
+    nome: 'aba.dividirBaixo',
+    atalho: ['Mod+Shift+D', 'Ctrl+Alt+D'],
+    fazer: () => app().abrirTerminal({ borda: 'baixo' })
+  },
+  { id: 'aba-seguinte', nome: 'aba.seguinte', atalho: 'Ctrl+Tab', fazer: () => andarNasAbas(1) },
+  {
+    id: 'aba-anterior',
+    nome: 'aba.anterior',
+    atalho: 'Ctrl+Shift+Tab',
+    fazer: () => andarNasAbas(-1)
+  },
+  {
+    id: 'tarefa-seguinte',
+    nome: 'tarefa.seguinte',
+    atalho: 'Mod+Shift+ArrowDown',
+    fazer: () => andarNasTarefas(1)
+  },
+  {
+    id: 'tarefa-anterior',
+    nome: 'tarefa.anterior',
+    atalho: 'Mod+Shift+ArrowUp',
+    fazer: () => andarNasTarefas(-1)
+  },
+  {
+    id: 'barra-esquerda',
+    nome: 'barra.esquerda',
+    atalho: 'Mod+B',
+    fazer: () => void app().mudarConfig({ esquerdaAberta: !app().config.esquerdaAberta })
+  },
+  { id: 'fonte-maior', nome: 'fonte.maior', atalho: 'Mod+=', fazer: mudarFonte(1) },
+  { id: 'fonte-menor', nome: 'fonte.menor', atalho: 'Mod+-', fazer: mudarFonte(-1) }
+]
+
+/** O atalho em vigor, já com `Mod` trocado: "Ctrl+Shift+T". */
+export function atalhoDe(id: string): string {
+  const mac = app().plataforma === 'darwin'
+  const padrao = comandos.find((c) => c.id === id)?.atalho
+  const escolhido = Array.isArray(padrao) ? padrao[mac ? 0 : 1] : padrao
+  return (escolhido ?? '').replace('Mod', mac ? 'Meta' : 'Ctrl')
+}
+
+export function mostrarAtalho(atalho: string): string {
+  const setas = atalho.replace('ArrowDown', '↓').replace('ArrowUp', '↑')
+  return app().plataforma === 'darwin'
+    ? setas
+        .replace('Meta', '⌘')
+        .replace('Shift', '⇧')
+        .replace('Alt', '⌥')
+        .replace('Ctrl', '⌃')
+        .replaceAll('+', '')
+    : setas
+}
+
+export function teclaDoEvento(e: KeyboardEvent): string {
+  const partes = [
+    e.ctrlKey && 'Ctrl',
+    e.metaKey && 'Meta',
+    e.altKey && 'Alt',
+    e.shiftKey && 'Shift'
+  ]
+  // Com Shift ou Alt, `key` muda (`+`, `†`); o código físico não.
+  const fisica = /^(?:Key|Digit)(\w)$/.exec(e.code)?.[1]
+  const tecla = fisica ?? { Equal: '=', Minus: '-', Comma: ',' }[e.code] ?? e.key
+  return [...partes.filter(Boolean), tecla].join('+')
+}
+
+export function ligarAtalhos(): void {
+  window.addEventListener(
+    'keydown',
+    (evento) => {
+      if (evento.isComposing || app().dialogo) {
+        return
+      }
+      const tecla = teclaDoEvento(evento)
+      const numero = /^(?:Ctrl|Meta)\+([1-9])$/.exec(tecla)?.[1]
+      const tarefa = numero && tarefasEmOrdem()[Number(numero) - 1]
+      const comando = comandos.find((c) => c.atalho && atalhoDe(c.id) === tecla)
+      if (!tarefa && !comando) {
+        return
+      }
+      evento.preventDefault()
+      evento.stopPropagation()
+      if (tarefa) {
+        app().ativar(tarefa.id)
+      } else {
+        comando!.fazer()
+      }
+    },
+    // Antes do terminal, que ficaria com a tecla.
+    { capture: true }
+  )
+}
