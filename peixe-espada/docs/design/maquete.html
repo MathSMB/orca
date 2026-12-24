@@ -1,0 +1,54 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Peixe-espada: maquete</title>
+<!-- Maquete para decidir o visual; não é o app. ?tela=v1|v6 &tema=claro|escuro -->
+<style>
+@font-face{font-family:Geist;src:url(Geist-Variable.woff2);font-weight:100 900}
+@font-face{font-family:GeistMono;src:url(GeistMono-Latin.woff2);font-weight:100 900}
+:root{--fundo:#0a0a0a;--moldura:#171717;--editor:#0a0a0a;--texto:#f0f0f0;--fraco:#acacac;--ativo:rgb(255 255 255/.08);--linha:rgb(255 255 255/.08);--ok:#86efac;--espera:#eab308;--add:#81b88b;--del:#e08f8f;--addf:rgb(129 184 139/.13);--delf:rgb(224 143 143/.13);--azul:#7ab7ff;--botao:#e5e5e5;--botaot:#171717}
+[data-tema=claro]{--fundo:#fff;--moldura:#f5f5f5;--editor:#fff;--texto:#0a0a0a;--fraco:#696969;--ativo:rgb(0 0 0/.06);--linha:#e5e5e5;--ok:#147638;--espera:#ca8a04;--add:#587c0c;--del:#ad0707;--addf:rgb(88 124 12/.1);--delf:rgb(173 7 7/.08);--azul:#0060b0;--botao:#171717;--botaot:#fff}
+*{box-sizing:border-box}body{margin:0;height:100vh;background:var(--moldura);color:var(--texto);font:13px/1.45 Geist,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.l{display:flex;align-items:center;gap:8px}.e{flex:1;min-width:0}.f{color:var(--fraco)}.m{font-family:GeistMono,monospace}
+.topo{height:36px;padding:0 0 0 12px;flex:none}.topo .jan{display:flex;align-self:stretch;color:var(--fraco)}.jan span{width:44px;display:grid;place-items:center}.jan svg{width:12px;height:12px}
+.pe{height:26px;padding:0 12px;font-size:12px;color:var(--fraco);flex:none;gap:16px}
+.meio{flex:1;display:flex;min-height:0}
+.cart{flex:1;min-width:0;background:var(--fundo);border:1px solid var(--linha);border-radius:10px;display:flex;overflow:hidden}
+.term{padding:14px 16px;font:13px/1.55 GeistMono,monospace;white-space:pre;overflow:hidden;flex:1;min-height:0}
+.cur{display:inline-block;width:8px;height:16px;background:var(--texto);vertical-align:-3px}
+.g{color:var(--ok)}.a{color:var(--espera)}.b{color:var(--azul)}
+.lado{width:256px;flex:none;padding:4px 10px;display:flex;flex-direction:column;gap:2px}
+.proj{font-size:12px;font-weight:600;padding:12px 8px 4px;gap:6px}.proj svg{width:14px;height:14px}
+.tar{border-radius:8px;padding:7px 8px;display:grid;grid-template-columns:14px 1fr auto;column-gap:8px}.tar.on{background:var(--ativo)}
+.tar b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tar small{grid-column:2/4;color:var(--fraco);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tar time{color:var(--fraco);font-size:12px}
+.pt{width:8px;height:8px;border-radius:50%;margin:6px 0 0 2px;background:var(--fraco);opacity:.5}.pt.w{background:none;border:2px solid var(--texto);border-right-color:transparent;opacity:1;width:11px;height:11px;margin:4px 0 0}.pt.p{background:var(--espera);opacity:1}.pt.k{background:var(--ok);opacity:1}
+.busca{height:30px;border:1px solid var(--linha);border-radius:8px;padding:0 9px;color:var(--fraco);margin-bottom:2px}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}.col+.col{border-left:1px solid var(--linha)}
+.abas{height:38px;padding:0 6px;gap:4px;border-bottom:1px solid var(--linha);flex:none;color:var(--fraco)}
+.aba{height:26px;padding:0 10px;border-radius:7px;gap:6px;white-space:nowrap}.aba.on{background:var(--ativo);color:var(--texto)}.aba svg{width:14px;height:14px}
+.dif{font:12.5px/21px GeistMono,monospace;white-space:pre;overflow:hidden;flex:1}.dif div{padding-left:8px}.dif i{font-style:normal;color:var(--fraco);display:inline-block;width:30px;text-align:right;margin-right:14px}.dif .mais{background:var(--addf)}.dif .menos{background:var(--delf)}
+.nota{margin:8px 14px 8px 52px;border:1px solid var(--linha);border-radius:10px;padding:10px 12px;font:13px/1.45 Geist;white-space:normal;background:var(--moldura)}
+.bt{height:28px;border-radius:7px;padding:0 11px;background:var(--botao);color:var(--botaot);font-weight:500;display:inline-flex;align-items:center;justify-content:center}
+.dir{width:264px;flex:none;display:flex;flex-direction:column;padding:0 10px 10px}.ics{height:38px;gap:2px;color:var(--fraco)}.ics span{width:30px;height:28px;display:grid;place-items:center;border-radius:7px}.ics .on{background:var(--ativo);color:var(--texto)}
+.arq{height:26px;padding:0 8px;border-radius:6px;gap:7px}.arq.on{background:var(--ativo)}.arq .m{font-size:12px}
+.tit{font-size:12px;font-weight:600;padding:12px 8px 4px}.msg{border:1px solid var(--linha);border-radius:8px;padding:8px 10px;min-height:58px;margin-bottom:8px;background:var(--fundo)}
+</style><body><script>
+const q=new URLSearchParams(location.search);document.documentElement.dataset.tema=q.get('tema')||'escuro'
+const D={term:'M4 17l6-6-6-6M12 19h8',arq:'M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9zM14 3v6h6',mais:'M12 5v14M5 12h14',lupa:'M11 18a7 7 0 100-14 7 7 0 000 14M20 20l-4-4',git:'M6 9v6M6 9a3 3 0 100-6 3 3 0 000 6M6 21a3 3 0 100-6 3 3 0 000 6M18 9a3 3 0 100-6 3 3 0 000 6M18 9a9 9 0 01-9 9',pasta:'M3 6a2 2 0 012-2h4l2 3h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z',ok:'M4 12l5 5L20 6',sol:'M12 16a4 4 0 100-8 4 4 0 000 8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',min:'M4 12h16',max:'M5 5h14v14H5z',x:'M5 5l14 14M19 5L5 19',peixe:'M1 11l9-1c2-3 7-4 10 0l3-3v8l-3-2c-3 3-8 3-10-1zM15 8l1-4 2 4M12 10.5h.01'}
+const i=n=>`<svg viewBox="0 0 24 24"><path d="${D[n]}"/></svg>`
+const topo=t=>`<div class="l topo">${i('peixe')}<span class="e f">${t}</span><div class="jan"><span>${i('min')}</span><span>${i('max')}</span><span>${i('x')}</span></div></div>`
+const claude=(p,r)=>`<span class="f">PS</span> C:\\projetos\\loja> claude\n\n<span class="f">╭──────────────────────────────────────╮
+│</span> Claude Code                          <span class="f">│
+│ C:\\projetos\\loja                     │
+╰──────────────────────────────────────╯</span>\n\n<span class="f">></span> ${p}\n\n${r}`
+const v1=()=>topo('Peixe-espada')+`<div class="meio" style="padding:0 8px"><div class="cart"><div class="term">${claude('deixe o botão Comprar verde','<span class="g">●</span> Vou ajustar a cor do botão.\n\n<span class="g">●</span> Editou <span class="b">src/Botao.tsx</span>\n  <span class="f">1 linha adicionada, 1 removida</span>\n\n<span class="g">●</span> Pronto. O botão agora usa o verde do tema.\n\n<span class="f">></span> <span class="cur"></span>')}</div></div></div><div class="l pe"><span class="l" style="gap:6px">${i('term')}PowerShell 7</span><span class="e"></span><span>Português</span>${i('sol')}</div>`
+const T=(c,n,s,h,on)=>`<div class="tar ${on||''}"><span class="pt ${c}"></span><b>${n}</b><time>${h}</time><small>${s}</small></div>`
+const L=(c,n,t)=>`<div class="${c}"><i>${n}</i>${t}</div>`
+const F=(p,n,s,c,on)=>`<div class="l arq ${on||''}"><span class="e">${n} <span class="f">${p}</span></span><span class="m" style="color:var(--${c})">${s}</span></div>`
+const v6=()=>topo('loja / botao-comprar')+`<div class="meio"><div class="lado"><div class="l busca">${i('lupa')}<span class="e">Buscar</span><span>Ctrl K</span></div>
+<div class="l proj">${i('pasta')}<span class="e">loja</span>${i('mais')}</div>${T('p','Botão Comprar','Claude precisa de você','agora','on')}${T('w','Cupom de desconto','Claude trabalhando','4 min')}${T('k','Corrigir frete','Pronto para revisar','12 min')}
+<div class="l proj">${i('pasta')}<span class="e">site</span>${i('mais')}</div>${T('w','Página de contato','Codex trabalhando','1 min')}${T('','Atualizar dependências','Parada','ontem')}</div>
+<div class="cart"><div class="col"><div class="l abas"><span class="l aba on">${i('term')}Claude</span><span class="l aba">${i('term')}PowerShell</span>${i('mais')}</div><div class="term">${claude('deixe o botão Comprar verde','<span class="g">●</span> Editou <span class="b">src/Botao.tsx</span>\n\n<span class="a">●</span> Posso rodar <span class="b">npm test</span>?\n\n  <span class="b">› 1. Sim</span>\n    2. Sim, e não perguntar mais\n    3. Não')}</div></div>
+<div class="col"><div class="l abas"><span class="l aba on">${i('arq')}Botao.tsx</span></div><div class="dif" style="padding-top:10px">${L('',8,'export function Botao({ texto }) {')}${L('',9,'  return (')}${L('',10,'    &lt;button')}${L('menos',11,"      className=\"cinza\"")}${L('mais',11,"      className=\"verde\"")}${L('mais',12,'      type="button"')}<div class="nota"><b style="font-weight:500">Linha 11</b><br>Use a cor do tema, não um nome fixo.<div class="l" style="margin-top:9px;padding:0"><span class="bt">Enviar ao Claude</span><span class="f">Cancelar</span></div></div>${L('',13,'    >')}${L('',14,'      {texto}')}${L('',15,'    &lt;/button>')}${L('',16,'  )')}${L('',17,'}')}</div></div></div>
+<div class="dir"><div class="l ics"><span>${i('pasta')}</span><span>${i('lupa')}</span><span class="on">${i('git')}</span><span>${i('ok')}</span></div><div class="msg f">Mensagem do commit</div><span class="bt">Commitar 2 arquivos</span><div class="tit">Preparados</div>${F('src','Botao.tsx','M','add','on')}${F('src','tema.css','M','add')}<div class="tit">Mudanças</div>${F('test','Botao.test.tsx','A','add')}${F('src','antigo.css','D','del')}</div></div>
+<div class="l pe"><span class="l" style="gap:6px">${i('git')}botao-comprar</span><span class="e"></span><span>Claude: 38% da sessão</span><span>3 agentes</span>${i('sol')}</div>`
+document.body.innerHTML=(q.get('tela')==='v6'?v6:v1)()
+</script>
