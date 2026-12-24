@@ -261,7 +261,7 @@ As datas mostram quando cada coisa nasceu no Orca.
 
 ## V12 · O nosso diferencial
 A base já será nossa, e você terá usado o app todo dia. A escolha sai do que mais fizer falta. O
-protótipo das camadas e do "apontar e falar" está guardado em `src/`.
+protótipo das camadas e do "apontar e falar" está guardado em [`prototipo/`](../prototipo/README.md).
 
 ## Fica para depois
 
