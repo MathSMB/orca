@@ -96,7 +96,7 @@ Se só o shell estiver aberto, fecha. Se houver outro programa, pergunta. **Se n
 pergunta também.** Ao confirmar, encerra o programa e os filhos dele.
 
 ## Design
-Segue a [análise do visual do Orca](../PLANO.md): cinza neutro, cor só para estado, fonte Geist,
+Segue o [guia de estilo do Orca](https://github.com/MathSMB/orca/blob/main/docs/STYLEGUIDE.md): cinza neutro, cor só para estado, fonte Geist,
 ícones Lucide.
 
 ```text
