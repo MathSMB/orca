@@ -4,7 +4,12 @@ Uma IDE de código aberto para trabalhar com agentes de IA, construída do zero 
 aprender. O ponto de partida é o [Orca](https://github.com/stablyai/orca): mesma ideia, mesma base
 técnica, uma versão por vez.
 
-**Estado:** V1 em definição. Ainda não há app para instalar.
+**Estado:** V1 em construção. Por enquanto, o app abre uma janela vazia.
+
+```bash
+pnpm install
+pnpm dev
+```
 
 | Leia | Para quê |
 | --- | --- |

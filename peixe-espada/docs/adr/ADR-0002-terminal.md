@@ -1,6 +1,6 @@
 # ADR-0002 · xterm.js e node-pty
 
-**Status:** Proposta, aguardando a [RFC-0001](../rfc/RFC-0001-v1-janela-com-terminal.md) · **Data:** 24/12/2026
+**Status:** Aceita com a [RFC-0001](../rfc/RFC-0001-v1-janela-com-terminal.md) · **Data:** 24/12/2026
 
 ## Contexto
 O terminal é a base do app. O Orca começou com o `restty` em 16/03/2026 e passou para o xterm.js em

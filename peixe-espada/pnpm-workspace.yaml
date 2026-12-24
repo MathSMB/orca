@@ -1,0 +1,7 @@
+# Só estes pacotes podem rodar scripts ao instalar.
+allowBuilds:
+  electron: true
+  # Só serve para instaladores do tipo Squirrel, que não usamos.
+  electron-winstaller: false
+  esbuild: true
+  node-pty: true

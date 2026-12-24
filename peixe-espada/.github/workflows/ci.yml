@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  conferir:
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.sistema }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm tipos
+      - run: pnpm estilo
+      - run: pnpm test
+      - name: Abrir o app de verdade
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a pnpm e2e' || 'pnpm e2e' }}
+      - name: Guardar as fotos da janela
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fotos-${{ matrix.sistema }}
+          path: fotos/
+          if-no-files-found: ignore
+      - name: Gerar o zip para Windows
+        if: runner.os == 'Windows'
+        run: pnpm zip:windows
+      - if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: peixe-espada-windows
+          path: dist/peixe-espada-windows.zip

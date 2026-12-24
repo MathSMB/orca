@@ -1,6 +1,6 @@
 # ADR-0001 · Electron, React e TypeScript
 
-**Status:** Proposta, aguardando a [RFC-0001](../rfc/RFC-0001-v1-janela-com-terminal.md) · **Data:** 24/12/2026
+**Status:** Aceita com a [RFC-0001](../rfc/RFC-0001-v1-janela-com-terminal.md) · **Data:** 24/12/2026
 
 ## Contexto
 Queremos aprender construindo algo parecido com o Orca, que usa Electron, como o VS Code e o Cursor.

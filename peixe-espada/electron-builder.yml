@@ -1,0 +1,7 @@
+appId: dev.peixe-espada.app
+productName: Peixe-espada
+files:
+  - out/**
+npmRebuild: false
+win:
+  artifactName: peixe-espada-windows.zip

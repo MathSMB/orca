@@ -1,6 +1,6 @@
 # PRD-0001 · V1: uma janela com um terminal
 
-**Status:** Em revisão · **Data:** 24/12/2026 · **RFC:** [RFC-0001](../rfc/RFC-0001-v1-janela-com-terminal.md)
+**Status:** Aprovado · **Data:** 24/12/2026 · **RFC:** [RFC-0001](../rfc/RFC-0001-v1-janela-com-terminal.md)
 
 ## Problema
 Queremos aprender a construir uma IDE para agentes parecida com o Orca. Tudo nela depende de um

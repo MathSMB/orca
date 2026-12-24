@@ -1,6 +1,6 @@
 # ADR-0003 · Licença MIT
 
-**Status:** Proposta, aguardando a [RFC-0001](../rfc/RFC-0001-v1-janela-com-terminal.md) · **Data:** 24/12/2026
+**Status:** Aceita com a [RFC-0001](../rfc/RFC-0001-v1-janela-com-terminal.md) · **Data:** 24/12/2026
 
 ## Contexto
 O projeto é aberto, para aprender e ajudar a comunidade, e parte de ideias do Orca, que é MIT.

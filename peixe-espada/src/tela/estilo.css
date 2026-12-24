@@ -1,0 +1,31 @@
+:root {
+  --fundo: #0a0a0a;
+  --texto: #f0f0f0;
+  --fraco: #acacac;
+  --linha: rgb(255 255 255 / 0.07);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font:
+    13px/1.5 system-ui,
+    sans-serif;
+}
+
+.app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.vazio {
+  margin: auto;
+  color: var(--fraco);
+}

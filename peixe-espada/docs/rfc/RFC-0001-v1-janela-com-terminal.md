@@ -1,6 +1,6 @@
 # RFC-0001 · V1: janela com terminal
 
-**Status:** Em revisão · **Autor:** Matheus · **Data:** 24/12/2026
+**Status:** Aprovada · **Autor:** Matheus · **Data:** 24/12/2026
 **Prazo previsto:** 10 dias
 **Links:** [PRD-0001](../prd/PRD-0001-v1-terminal.md) · [ADR-0001](../adr/ADR-0001-electron.md) ·
 [ADR-0002](../adr/ADR-0002-terminal.md) · [ADR-0003](../adr/ADR-0003-licenca-mit.md)
@@ -176,8 +176,9 @@ Cada linha é uma issue e um PR, com a explicação do que foi feito e um exerc�
 | Saber o que está rodando no Windows é impreciso | Na dúvida, pergunta |
 
 ## Perguntas em aberto
-1. Que versão do Windows você usa? O terminal exige o Windows 10 de 2018 (1809) ou mais novo.
-2. Você já tem o Claude Code instalado no Windows direto, ou usa pelo WSL? O WSL está fora da V1.
+Nenhuma. Respondidas em 24/12/2026: o autor usa Windows 11 e o app Claude Desktop. Para rodar o
+Claude dentro do nosso terminal, é preciso instalar também o Claude Code de linha de comando.
 
 ## Histórico
 - 24/12/2026: primeira versão.
+- 24/12/2026: aprovada por Matheus.

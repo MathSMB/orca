@@ -1,0 +1,39 @@
+{
+  "name": "peixe-espada",
+  "version": "0.1.0",
+  "private": true,
+  "description": "IDE de código aberto para trabalhar com agentes de IA",
+  "license": "MIT",
+  "author": "Matheus",
+  "type": "module",
+  "main": "out/main/index.js",
+  "packageManager": "pnpm@12.18.0",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "tipos": "tsc -p tsconfig.sistema.json && tsc -p tsconfig.tela.json",
+    "estilo": "oxlint src test e2e && oxfmt --check src test e2e",
+    "formatar": "oxfmt src test e2e",
+    "test": "vitest run --passWithNoTests",
+    "e2e": "electron-vite build && playwright test",
+    "zip:windows": "electron-vite build && electron-builder --win zip --x64 --publish never"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "electron": "45.8.1",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}
