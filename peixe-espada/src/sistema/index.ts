@@ -27,6 +27,8 @@ import { criarAvisar, ligarPonte } from './ponte'
 import { acharPrograma, carregarPathDoMac, esquecerProgramas } from '../base/programas'
 import { conversasDoClaude } from './conversas'
 import { Projetos } from './projetos'
+import { escreverMensagem } from './mensagem'
+import * as mudancas from './mudancas'
 import { reservarProtocolo, servirTela } from './protocolo'
 import { abrirRegistro, registrar } from './registro'
 
@@ -217,6 +219,36 @@ async function iniciar(): Promise<void> {
       }
     },
     'busca:texto': ({ tarefaId, busca }) => buscar(projetos.pasta(tarefaId), busca),
+    'git:estado': ({ tarefaId }) => mudancas.estado(projetos.pasta(tarefaId)),
+    'git:base': ({ tarefaId }) =>
+      mudancas.desdeABase(projetos.pasta(tarefaId), projetos.tarefa(tarefaId).base),
+    'git:comparar': ({ tarefaId, caminho, contra, antigo }) =>
+      mudancas.comparar(
+        projetos.pasta(tarefaId),
+        caminho,
+        contra,
+        projetos.tarefa(tarefaId).base,
+        antigo
+      ),
+    'git:preparar': async ({ tarefaId, caminhos }) =>
+      void (await mudancas.preparar(projetos.pasta(tarefaId), caminhos)),
+    'git:despreparar': async ({ tarefaId, caminhos }) =>
+      void (await mudancas.despreparar(projetos.pasta(tarefaId), caminhos)),
+    'git:descartar': ({ tarefaId, caminhos }) =>
+      mudancas.descartar(projetos.pasta(tarefaId), caminhos, (c) => shell.trashItem(c)),
+    'git:commitar': ({ tarefaId, mensagem }) =>
+      mudancas.commitar(projetos.pasta(tarefaId), mensagem),
+    'git:escrever-mensagem': async ({ tarefaId }) => {
+      const onde = projetos.pasta(tarefaId)
+      return escreverMensagem(onde, await mudancas.resumo(onde))
+    },
+    'git:enviar': ({ tarefaId }) => mudancas.enviar(projetos.pasta(tarefaId)),
+    'git:puxar': ({ tarefaId }) => mudancas.puxar(projetos.pasta(tarefaId)),
+    'git:resolver': ({ tarefaId, caminho, lado }) =>
+      mudancas.resolver(projetos.pasta(tarefaId), caminho, lado),
+    'git:abortar': ({ tarefaId }) => mudancas.abortar(projetos.pasta(tarefaId)),
+    'git:historico': ({ tarefaId, pular }) => mudancas.historico(projetos.pasta(tarefaId), pular),
+    'git:commit': ({ tarefaId, hash }) => mudancas.arquivosDoCommit(projetos.pasta(tarefaId), hash),
     'link:abrir': async ({ endereco }) => {
       const permitido = enderecoPermitido(endereco)
       if (!permitido) {

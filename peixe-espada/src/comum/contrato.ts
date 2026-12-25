@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { Situacao } from './agentes'
+import type { Commit, EstadoDoGit, Mudanca } from './mudancas'
 
 /** Tudo o que a tela pode pedir ao sistema. O que não está aqui não existe. */
 
@@ -7,6 +8,7 @@ const id = z.string().regex(/^[\w-]{1,64}$/)
 const colunas = z.number().int().min(2).max(1000)
 /** Sempre relativo à pasta da tarefa. */
 const caminho = z.string().max(4096)
+const caminhos = z.array(caminho.min(1)).min(1).max(20_000)
 const linhas = z.number().int().min(1).max(1000)
 
 export const esquemaConfig = z.object({
@@ -52,6 +54,17 @@ export interface Rascunho {
   texto: string
   versao: string | null
 }
+
+export type Comparacao =
+  | { tipo: 'binario' }
+  | {
+      tipo: 'texto'
+      antes: string
+      /** `null` quando o arquivo foi apagado. */
+      depois: string | null
+      /** O lado direito é o arquivo do disco, então pode ser editado. */
+      noDisco: boolean
+    }
 
 export type Lido =
   | { tipo: 'texto'; texto: string; versao: string; somenteLeitura: boolean }
@@ -132,6 +145,29 @@ export const pedidos = {
       .nullable()
   }),
   'busca:texto': z.strictObject({ tarefaId: id, busca: esquemaBusca }),
+  'git:estado': z.strictObject({ tarefaId: id }),
+  'git:base': z.strictObject({ tarefaId: id }),
+  'git:comparar': z.strictObject({
+    tarefaId: id,
+    caminho,
+    antigo: caminho.optional(),
+    contra: z.enum(['indice', 'ultimo', 'base'])
+  }),
+  'git:preparar': z.strictObject({ tarefaId: id, caminhos }),
+  'git:despreparar': z.strictObject({ tarefaId: id, caminhos }),
+  'git:descartar': z.strictObject({ tarefaId: id, caminhos }),
+  'git:commitar': z.strictObject({ tarefaId: id, mensagem: z.string().trim().min(1).max(20_000) }),
+  'git:escrever-mensagem': z.strictObject({ tarefaId: id }),
+  'git:enviar': z.strictObject({ tarefaId: id }),
+  'git:puxar': z.strictObject({ tarefaId: id }),
+  'git:resolver': z.strictObject({
+    tarefaId: id,
+    caminho,
+    lado: z.enum(['meu', 'deles', 'editado'])
+  }),
+  'git:abortar': z.strictObject({ tarefaId: id }),
+  'git:historico': z.strictObject({ tarefaId: id, pular: z.number().int().min(0) }),
+  'git:commit': z.strictObject({ tarefaId: id, hash: z.string().regex(/^[0-9a-f]{7,64}$/) }),
   'link:abrir': z.strictObject({ endereco: z.string().max(4096) }),
   'area:ler': z.undefined(),
   'area:gravar': z.strictObject({ texto: z.string() })
@@ -234,6 +270,21 @@ export interface Respostas {
   'arquivo:observar': void
   'rascunho:gravar': void
   'busca:texto': { achados: Achado[]; mais: boolean }
+  'git:estado': EstadoDoGit
+  /** Tudo o que a tarefa mudou desde que se separou da branch original. */
+  'git:base': Mudanca[]
+  'git:comparar': Comparacao
+  'git:preparar': void
+  'git:despreparar': void
+  'git:descartar': void
+  'git:commitar': void
+  'git:escrever-mensagem': string
+  'git:enviar': void
+  'git:puxar': void
+  'git:resolver': void
+  'git:abortar': void
+  'git:historico': Commit[]
+  'git:commit': Mudanca[]
   'link:abrir': boolean
   'area:ler': string
   'area:gravar': void

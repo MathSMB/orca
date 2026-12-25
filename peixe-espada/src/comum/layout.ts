@@ -28,6 +28,8 @@ export const esquemaAba = z.discriminatedUnion('tipo', [
     id,
     caminho: z.string(),
     contra: z.enum(['indice', 'ultimo', 'base']),
+    /** O nome de antes, quando o arquivo foi renomeado. */
+    antigo: z.string().optional(),
     previa: z.boolean().optional()
   }),
   z.object({ tipo: z.literal('navegador'), id, endereco: z.string() })
