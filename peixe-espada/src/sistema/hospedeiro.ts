@@ -1,5 +1,6 @@
+import { app } from 'electron'
 import { spawn } from 'node:child_process'
-import { existsSync, fstatSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { connect, type Socket } from 'node:net'
 import { join } from 'node:path'
 import type { Situacao } from '../comum/agentes'
@@ -14,20 +15,15 @@ import {
 } from '../hospedeiro/protocolo'
 import { registrar } from './registro'
 
-/** Alguém lê o que o app escreve: um terminal de desenvolvimento, a CI. */
-function saidaLigada(): boolean {
-  try {
-    return fstatSync(1).isFIFO() || fstatSync(1).isFile()
-  } catch {
-    return false
-  }
-}
+/** Aberto por um terminal de desenvolvimento ou por um teste, que esperam o app soltar a saída. */
+const abertoPorFerramenta = (): boolean =>
+  !app.isPackaged || app.commandLine.hasSwitch('remote-debugging-port')
 
 function semHeranca(args: string[]): string[] {
   if (process.platform !== 'win32') {
     return existsSync('/bin/bash') ? [...SEM_HERANCA, ...args] : args
   }
-  if (!saidaLigada()) {
+  if (!abertoPorFerramenta()) {
     return args
   }
   // No Windows, só abrir pelo sistema evita a herança; custa meio segundo, então é só neste caso.

@@ -47,6 +47,10 @@ if (process.env.PEIXE_DADOS) {
 }
 
 let janela: BrowserWindow | null = null
+let saindo = false
+app.on('before-quit', () => {
+  saindo = true
+})
 const tela = () => janela?.webContents
 const avisar = criarAvisar(tela)
 
@@ -158,7 +162,10 @@ async function iniciar(): Promise<void> {
       projetos.mudarProjeto(id, mudanca)
       return projetos.lista()
     },
-    'projeto:remover': ({ id }) => {
+    'projeto:remover': async ({ id }) => {
+      const dele = projetos.lista().tarefas.filter((x) => x.projetoId === id)
+      await Promise.all(dele.map((x) => hospedeiro.pedir('encerrarDe', { dono: x.id })))
+      observador.parar()
       projetos.removerProjeto(id)
       return projetos.lista()
     },
@@ -388,7 +395,12 @@ async function iniciar(): Promise<void> {
           if (podeFechar) {
             liberado = true
             nova.close()
+            // No Mac, fechar a janela não sai do app; Cmd+Q precisa sair.
+            if (saindo) {
+              app.quit()
+            }
           }
+          saindo = false
         })
     })
     nova.on('focus', () => nova.flashFrame(false))

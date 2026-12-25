@@ -23,8 +23,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sistema: [windows-latest, ubuntu-latest, macos-latest]
+        sistema: [windows-latest, ubuntu-latest]
         parte: ['1/3', '2/3', '3/3']
+        include:
+          - { sistema: macos-latest, parte: 1/1 }
     runs-on: ${{ matrix.sistema }}
     timeout-minutes: 12
     steps:

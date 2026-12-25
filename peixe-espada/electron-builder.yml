@@ -14,6 +14,7 @@ asarUnpack:
   - '**/node_modules/@vscode/ripgrep*/**'
 npmRebuild: false
 win:
+  artifactName: peixe-espada-windows.${ext}
   target:
     - target: nsis
       arch: x64
@@ -24,5 +25,3 @@ nsis:
   perMachine: false
   allowToChangeInstallationDirectory: true
   artifactName: Peixe-espada-Instalador.exe
-zip:
-  artifactName: peixe-espada-windows.zip
