@@ -1,5 +1,5 @@
 import { _electron, expect, type ElectronApplication, type Page } from '@playwright/test'
-import { mkdirSync, mkdtempSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -48,7 +48,12 @@ export async function abrir(
     dialog.showMessageBox = (() =>
       Promise.resolve({ response: 0, checkboxChecked: false })) as never
   })
-  app.on('close', () => expect(erros).toEqual([]))
+  app.on('close', () => {
+    if (erros.length > 0) {
+      console.log(readFileSync(join(dados, 'registro.log'), 'utf8').slice(-1500))
+    }
+    expect(erros).toEqual([])
+  })
   return { app, tela, dados }
 }
 

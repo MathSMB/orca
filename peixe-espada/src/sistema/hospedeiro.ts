@@ -139,6 +139,11 @@ export class Hospedeiro {
       env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }
     })
     processo.on('error', (erro) => registrar('erro', 'hospedeiro', erro))
+    processo.on('exit', (codigo) => {
+      if (codigo) {
+        registrar('erro', 'hospedeiro', `saiu com ${codigo}`)
+      }
+    })
     processo.unref()
     registrar('info', 'hospedeiro', `nasceu ${processo.pid}`)
   }
