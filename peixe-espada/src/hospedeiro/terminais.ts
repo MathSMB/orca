@@ -1,7 +1,8 @@
 import { SerializeAddon } from '@xterm/addon-serialize'
 import { Terminal as TelaInvisivel } from '@xterm/headless'
-import { execFile } from 'node:child_process'
+import { execFile, fork } from 'node:child_process'
 import { existsSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import * as pty from 'node-pty'
 import { acharAgente } from '../comum/agentes'
@@ -314,27 +315,40 @@ function iniciar(pedido: AbrirTerminal, comando?: Comando): { processo: pty.IPty
 }
 
 function temFilhos(pid: number): Promise<boolean> {
-  const [programa, args] =
-    process.platform === 'win32'
-      ? [
-          `${process.env.SystemRoot ?? 'C:\\Windows'}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`,
-          [
-            '-NoProfile',
-            '-NonInteractive',
-            '-Command',
-            // O conhost acompanha todo terminal do Windows e não é trabalho do usuário.
-            `@(Get-CimInstance Win32_Process -Filter "ParentProcessId=${pid}" | Where-Object Name -ne 'conhost.exe').Count`
-          ]
-        ]
-      : ['pgrep', ['-P', String(pid)]]
+  return process.platform === 'win32' ? temFilhosNoWindows(pid) : temFilhosNoUnix(pid)
+}
+
+function temFilhosNoUnix(pid: number): Promise<boolean> {
   return new Promise((responder) => {
-    execFile(programa as string, args as string[], { timeout: 4000 }, (erro, saida) => {
-      if (process.platform === 'win32') {
-        responder(erro ? true : saida.trim() !== '0')
-      } else {
-        // O pgrep sai com 1 quando não encontra nada; outro código é falha.
-        responder(erro ? erro.code !== 1 : saida.trim() !== '')
-      }
-    })
+    execFile('pgrep', ['-P', String(pid)], { timeout: 4000 }, (erro, saida) =>
+      // O pgrep sai com 1 quando não encontra nada; outro código é falha.
+      responder(erro ? erro.code !== 1 : saida.trim() !== '')
+    )
+  })
+}
+
+/**
+ * Pergunta ao Windows quais programas usam este terminal, com o auxiliar que vem no node-pty.
+ * Consultar pelo PowerShell levaria segundos.
+ */
+function temFilhosNoWindows(pid: number): Promise<boolean> {
+  return new Promise((responder) => {
+    const auxiliar = fork(
+      createRequire(import.meta.url).resolve('node-pty/lib/conpty_console_list_agent.js'),
+      [String(pid)],
+      { silent: true, windowsHide: true }
+    )
+    const prazo = setTimeout(() => terminar(true), 4000)
+    const terminar = (ocupado: boolean) => {
+      clearTimeout(prazo)
+      responder(ocupado)
+      auxiliar.kill()
+    }
+    auxiliar.on('message', (m: { consoleProcessList?: number[] }) =>
+      // A lista traz também o shell e o próprio auxiliar.
+      terminar((m.consoleProcessList ?? [0]).some((p) => p !== pid && p !== auxiliar.pid))
+    )
+    auxiliar.on('error', () => terminar(true))
+    auxiliar.on('exit', () => terminar(true))
   })
 }

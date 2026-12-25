@@ -28,8 +28,14 @@ test('V6: revisa, comenta para o agente, prepara e commita', async () => {
   await tela.waitForTimeout(500)
   const caixa = (await linha.boundingBox())!
   const editor = (await comparacao.locator('.modified').first().boundingBox())!
-  await tela.mouse.move(editor.x + 12, caixa.y + 8, { steps: 3 })
-  await tela.mouse.click(editor.x + 12, caixa.y + 8)
+  const abrirComentario = () =>
+    // Ao voltar para a aba, o editor leva um instante para aceitar cliques.
+    expect(async () => {
+      await tela.mouse.move(editor.x + 12, caixa.y + 8, { steps: 3 })
+      await tela.mouse.click(editor.x + 12, caixa.y + 8)
+      await expect(tela.getByLabel('Comentário')).toBeVisible({ timeout: 800 })
+    }).toPass()
+  await abrirComentario()
   await tela.getByLabel('Comentário').fill('Use a cor do tema')
   await fotografar(tela, 'v6-comentario')
   await tela.getByRole('button', { name: 'Enviar ao agente' }).click()
@@ -38,8 +44,7 @@ test('V6: revisa, comenta para o agente, prepara e commita', async () => {
 
   // O segundo comentário vai para o agente que já está aberto.
   await tela.getByRole('tab', { name: 'Botao.tsx' }).click()
-  await tela.mouse.move(editor.x + 12, caixa.y + 8, { steps: 3 })
-  await tela.mouse.click(editor.x + 12, caixa.y + 8)
+  await abrirComentario()
   await tela.getByLabel('Comentário').fill('E um segundo')
   await tela.keyboard.press('ControlOrMeta+Enter')
   await esperarNoTerminal(tela, /RECEBI .*E um segundo/)

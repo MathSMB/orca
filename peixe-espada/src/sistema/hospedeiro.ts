@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, fstatSync, readFileSync, rmSync } from 'node:fs'
 import { connect, type Socket } from 'node:net'
 import { join } from 'node:path'
 import type { Situacao } from '../comum/agentes'
@@ -13,6 +13,34 @@ import {
   type Servicos
 } from '../hospedeiro/protocolo'
 import { registrar } from './registro'
+
+/** Alguém lê o que o app escreve: um terminal de desenvolvimento, a CI. */
+function saidaLigada(): boolean {
+  try {
+    return fstatSync(1).isFIFO() || fstatSync(1).isFile()
+  } catch {
+    return false
+  }
+}
+
+function semHeranca(args: string[]): string[] {
+  if (process.platform !== 'win32') {
+    return existsSync('/bin/bash') ? [...SEM_HERANCA, ...args] : args
+  }
+  if (!saidaLigada()) {
+    return args
+  }
+  // No Windows, só abrir pelo sistema evita a herança; custa meio segundo, então é só neste caso.
+  const [programa, ...resto] = args.map((a) => a.replaceAll("'", "''"))
+  const lista = resto.map((a) => `"${a}"`).join(' ')
+  return [
+    `${process.env.SystemRoot ?? 'C:\\Windows'}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`,
+    '-NoProfile',
+    '-NonInteractive',
+    '-Command',
+    `Start-Process -WindowStyle Hidden -FilePath '${programa}' -ArgumentList '${lista}'`
+  ]
+}
 
 /**
  * No Linux e no Mac, o processo novo herdaria os arquivos e canais abertos do Electron, e o
@@ -93,7 +121,7 @@ export class Hospedeiro {
       rmSync(join(this.pasta, 'hospedeiro.json'), { force: true })
     }
     this.nascer()
-    for (let i = 0; i < 200; i++) {
+    for (let i = 0; i < 400; i++) {
       await new Promise((pronto) => setTimeout(pronto, 50))
       const novo = this.lerEndereco()
       if (novo) {
@@ -106,7 +134,7 @@ export class Hospedeiro {
   private nascer(): void {
     // O próprio Electron, em modo Node: não depende de nada instalado no computador.
     const args = [process.execPath, join(import.meta.dirname, 'hospedeiro.js'), this.pasta]
-    const [programa, ...resto] = existsSync('/bin/bash') ? [...SEM_HERANCA, ...args] : args
+    const [programa, ...resto] = semHeranca(args)
     const processo = spawn(programa!, resto, {
       cwd: this.pasta,
       detached: true,

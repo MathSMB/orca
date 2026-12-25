@@ -12,7 +12,7 @@ test('V7: o agente sobrevive a fechar e até a matar o app', async () => {
   const env = claudeDeMentira()
   const { app, tela, dados } = await abrirComProjeto(undefined, env)
   await tela.getByRole('button', { name: 'Nova aba' }).click()
-  await tela.getByRole('menuitem', { name: 'Claude' }).click()
+  await tela.getByRole('menuitem', { name: 'Claude', exact: true }).click()
   await esperarNoTerminal(tela, 'PRONTO')
   await expect(tela.locator('[aria-current=true]')).toContainText('Claude trabalhando')
   const { pid } = JSON.parse(readFileSync(join(dados, 'hospedeiro.json'), 'utf8')) as {
