@@ -40,6 +40,7 @@ interface Vivo {
   /** Escondido há um tempo: a saída fica só no espelho, e a tela pede uma foto ao voltar. */
   guardado: boolean
   servidores: Set<string>
+  lendoServidor: boolean
 }
 
 type AoReceber = (id: string, texto: string) => void
@@ -119,7 +120,8 @@ export class Terminais {
       agendado: null,
       encerrando: false,
       guardado: false,
-      servidores: new Set()
+      servidores: new Set(),
+      lendoServidor: false
     }
     this.vivos.set(pedido.id, vivo)
     this.acompanhar(pedido, vivo, !!comando)
@@ -202,14 +204,30 @@ export class Terminais {
     }
   }
 
-  /** Um programa anunciou um servidor local; conta uma vez por endereço. */
+  /**
+   * Um programa anunciou um servidor local; conta uma vez por endereço. Lê a tela pronta, sem a linha
+   * do cursor: nela o endereço ainda pode estar sendo digitado, e a porta viria pela metade.
+   */
   private notarServidor(id: string, vivo: Vivo, texto: string): void {
-    for (const endereco of texto.includes('://') ? servidoresNoTexto(texto) : []) {
-      if (!vivo.servidores.has(endereco)) {
-        vivo.servidores.add(endereco)
-        this.aoServir(id, endereco)
-      }
+    if (vivo.lendoServidor || !texto.includes('://')) {
+      return
     }
+    vivo.lendoServidor = true
+    setTimeout(() => {
+      vivo.lendoServidor = false
+      const { active } = vivo.espelho.buffer
+      const cursor = active.baseY + active.cursorY
+      const linhas: string[] = []
+      for (let y = Math.max(0, cursor - 60); y < cursor; y++) {
+        linhas.push(active.getLine(y)?.translateToString(true) ?? '')
+      }
+      for (const endereco of servidoresNoTexto(linhas.join('\n'))) {
+        if (!vivo.servidores.has(endereco)) {
+          vivo.servidores.add(endereco)
+          this.aoServir(id, endereco)
+        }
+      }
+    }, 300)
   }
 
   guardar(id: string): void {

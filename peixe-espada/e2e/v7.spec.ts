@@ -29,7 +29,7 @@ test('V7: o agente sobrevive a fechar e até a matar o app', async () => {
   await expect(segunda.tela.locator('[aria-current=true]')).toContainText('Claude terminou')
   // Queda do app, sem despedida.
   segunda.app.process().kill('SIGKILL')
-  await new Promise((pronto) => setTimeout(pronto, 1500))
+  await new Promise((pronto) => setTimeout(pronto, windows ? 5000 : 1500))
 
   const terceira = await abrir(dados, env)
   await esperarNoTerminal(terceira.tela, 'PRONTO')

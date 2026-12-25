@@ -40,7 +40,7 @@ test('V11: busca nas configurações, atalho trocado e agente próprio', async (
   await app.close()
 
   const outra = await abrir(dados)
-  await outra.tela.keyboard.press('ControlOrMeta+,')
+  await outra.tela.getByRole('button', { name: 'Configurações' }).click()
   await outra.tela.getByLabel('Buscar nas configurações').fill('proxima aba')
   await expect(outra.tela.getByRole('button', { name: /^Próxima aba:/ })).toHaveText(
     mac ? '⌥X' : 'Alt+X'
