@@ -13,12 +13,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  conferir:
+  app:
+    name: app ${{ matrix.sistema }} ${{ matrix.parte }}
     strategy:
       fail-fast: false
       matrix:
-        sistema: [windows-latest, ubuntu-latest, macos-latest]
+        sistema: [windows-latest, ubuntu-latest]
+        parte: ['1/3', '2/3', '3/3']
+        include:
+          - { sistema: macos-latest, parte: 1/1 }
     runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,30 +32,38 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm tipos
       - run: pnpm estilo
       - run: pnpm test
       - name: Abrir o app de verdade
-        run: ${{ runner.os == 'Linux' && 'xvfb-run -a pnpm e2e' || 'pnpm e2e' }}
-      - name: Guardar as fotos da janela
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}pnpm e2e --shard=${{ matrix.parte }}
+      - name: Guardar as fotos
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: fotos-${{ matrix.sistema }}
+          name: fotos-${{ matrix.sistema }}-${{ strategy.job-index }}
           path: fotos/
           if-no-files-found: ignore
-      - name: Gerar o instalador e o zip para Windows
-        if: runner.os == 'Windows'
-        run: pnpm empacotar:windows
+
+  instalador:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm empacotar:windows
       - name: O app empacotado abre e roda um terminal
-        if: runner.os == 'Windows'
         run: pnpm exec playwright test empacotado
         env:
           PEIXE_EMPACOTADO: dist/win-unpacked/Peixe-espada.exe
-      - if: runner.os == 'Windows'
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: peixe-espada-windows
           path: |

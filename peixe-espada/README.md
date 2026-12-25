@@ -27,6 +27,9 @@ pnpm dev
 Precisa de Node 24, pnpm e Git. Para os agentes, instale o [Claude Code](https://code.claude.com/docs/en/setup)
 de linha de comando; para o GitHub, o [`gh`](https://cli.github.com).
 
+**Para atualizar no Windows:** em Configurações → Sobre, use **Encerrar tudo** antes de trocar os arquivos. Se
+você escolheu "Deixar rodando", o processo dos terminais ainda estará usando o programa.
+
 ## Entender
 
 | Leia | Para quê |
