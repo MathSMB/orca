@@ -11,19 +11,23 @@ import {
 } from 'electron'
 import { release } from 'node:os'
 import { join } from 'node:path'
-import { ErroDoApp, esquemaConfig, type Config } from '../comum/contrato'
+import { ErroDoApp, esquemaConfig, type Config, type Rascunho } from '../comum/contrato'
 import { criarTextos, escolherIdioma } from '../comum/textos'
 import { agentes } from '../comum/agentes'
 import { Agentes } from '../hospedeiro/agentes'
 import { Terminais } from '../hospedeiro/terminais'
 import { lerArea } from './area'
 import { Dados } from './dados'
+import * as arquivos from './arquivos'
+import { buscar } from './busca'
+import { caminhoSeguro } from './caminhos'
 import { criarJanela } from './janela'
 import { enderecoPermitido } from './links'
 import { criarAvisar, ligarPonte } from './ponte'
 import { acharPrograma, carregarPathDoMac, esquecerProgramas } from '../base/programas'
 import { conversasDoClaude } from './conversas'
 import { Projetos } from './projetos'
+import { reservarProtocolo, servirTela } from './protocolo'
 import { abrirRegistro, registrar } from './registro'
 
 // O Windows só mostra notificações de apps com identidade.
@@ -42,6 +46,7 @@ async function iniciar(): Promise<void> {
   // O corretor ortográfico pede dicionários ao Google assim que a sessão nasce.
   session.defaultSession.setSpellCheckerLanguages([])
   session.defaultSession.setSpellCheckerEnabled(false)
+  servirTela()
   const pasta = app.getPath('userData')
   abrirRegistro(pasta)
   registrar('info', 'inicio', `${app.getVersion()} ${process.platform}`)
@@ -63,6 +68,17 @@ async function iniciar(): Promise<void> {
     dados,
     process.env.PEIXE_TAREFAS ?? join(app.getPath('home'), 'peixe-espada')
   )
+  let observada = ''
+  const observador = new arquivos.Observador((mudou) =>
+    avisar('arquivo:mudou', { tarefaId: observada, pasta: mudou })
+  )
+  const chaveDoRascunho = (tarefaId: string, caminho: string) => `rascunho:${tarefaId}:${caminho}`
+  const noDisco = (tarefaId: string, caminho: string) => {
+    if (!caminho) {
+      throw new ErroDoApp('fora-da-tarefa')
+    }
+    return caminhoSeguro(projetos.pasta(tarefaId), caminho)
+  }
   const escolherPasta = async (titulo: string) => {
     const { filePaths } = await dialog.showOpenDialog(janela!, {
       title: titulo,
@@ -128,6 +144,7 @@ async function iniciar(): Promise<void> {
     'tarefa:risco': ({ id }) => projetos.risco(id),
     'tarefa:apagar': async ({ id }) => {
       await terminais.encerrarDe(id)
+      observador.parar()
       await projetos.apagar(id)
       return projetos.lista()
     },
@@ -166,6 +183,40 @@ async function iniciar(): Promise<void> {
     'terminal:tamanho': ({ id, colunas, linhas }) => terminais.tamanho(id, colunas, linhas),
     'terminal:recebi': ({ id, quantos }) => terminais.recebi(id, quantos),
     'terminal:encerrar': ({ id }) => terminais.encerrar(id),
+    'arquivo:listar': ({ tarefaId, pasta: qual }) =>
+      arquivos.listar(projetos.pasta(tarefaId), qual),
+    'arquivo:ler': async ({ tarefaId, caminho }) => {
+      const lido = await arquivos.ler(projetos.pasta(tarefaId), caminho)
+      const rascunho = dados.ler(chaveDoRascunho(tarefaId, caminho)) as Rascunho | undefined
+      return rascunho ? { ...lido, rascunho } : lido
+    },
+    'arquivo:gravar': ({ tarefaId, caminho, texto, versao }) =>
+      arquivos.gravar(projetos.pasta(tarefaId), caminho, texto, versao),
+    'arquivo:criar': ({ tarefaId, caminho, pasta: ehPasta }) =>
+      arquivos.criar(projetos.pasta(tarefaId), caminho, ehPasta),
+    'arquivo:renomear': ({ tarefaId, de, para }) =>
+      arquivos.renomear(projetos.pasta(tarefaId), de, para),
+    'arquivo:apagar': ({ tarefaId, caminho }) => shell.trashItem(noDisco(tarefaId, caminho)),
+    'arquivo:mostrar': ({ tarefaId, caminho }) =>
+      shell.showItemInFolder(noDisco(tarefaId, caminho)),
+    'arquivo:todos': ({ tarefaId }) => {
+      const { projetoId } = projetos.tarefa(tarefaId)
+      return arquivos.todos(projetos.pasta(tarefaId), projetos.projeto(projetoId).git)
+    },
+    'arquivo:achar': ({ tarefaId, caminhos }) => arquivos.achar(projetos.pasta(tarefaId), caminhos),
+    'arquivo:observar': ({ tarefaId, pastas }) => {
+      observada = tarefaId
+      observador.observar(projetos.pasta(tarefaId), pastas)
+    },
+    'rascunho:gravar': ({ tarefaId, caminho, rascunho }) => {
+      projetos.tarefa(tarefaId)
+      if (rascunho) {
+        dados.gravar(chaveDoRascunho(tarefaId, caminho), rascunho)
+      } else {
+        dados.apagar(chaveDoRascunho(tarefaId, caminho))
+      }
+    },
+    'busca:texto': ({ tarefaId, busca }) => buscar(projetos.pasta(tarefaId), busca),
     'link:abrir': async ({ endereco }) => {
       const permitido = enderecoPermitido(endereco)
       if (!permitido) {
@@ -238,6 +289,8 @@ async function iniciar(): Promise<void> {
     janela?.focus()
   })
 }
+
+reservarProtocolo()
 
 // Dois apps gravando os mesmos dados se atropelariam.
 if (app.requestSingleInstanceLock()) {

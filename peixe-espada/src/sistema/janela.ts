@@ -1,5 +1,6 @@
 import { BrowserWindow, nativeTheme, screen, type Rectangle } from 'electron'
 import { join } from 'node:path'
+import { ENDERECO_DO_APP } from './protocolo'
 import type { Dados } from './dados'
 
 const ALTURA_DO_TOPO = 36
@@ -76,7 +77,7 @@ export function criarJanela(dados: Dados): BrowserWindow {
   if (enderecoDeDesenvolvimento) {
     void janela.loadURL(enderecoDeDesenvolvimento)
   } else {
-    void janela.loadFile(join(import.meta.dirname, '../renderer/index.html'))
+    void janela.loadURL(ENDERECO_DO_APP)
   }
   return janela
 }

@@ -5,6 +5,8 @@ import type { Situacao } from './agentes'
 
 const id = z.string().regex(/^[\w-]{1,64}$/)
 const colunas = z.number().int().min(2).max(1000)
+/** Sempre relativo à pasta da tarefa. */
+const caminho = z.string().max(4096)
 const linhas = z.number().int().min(1).max(1000)
 
 export const esquemaConfig = z.object({
@@ -21,6 +23,40 @@ export const esquemaConfig = z.object({
   direitaAba: z.enum(['arquivos', 'busca', 'git', 'github']).default('arquivos')
 })
 export type Config = z.infer<typeof esquemaConfig>
+
+export const esquemaBusca = z.strictObject({
+  texto: z.string().min(1).max(2000),
+  regex: z.boolean(),
+  maiusculas: z.boolean(),
+  palavra: z.boolean(),
+  /** Filtro de arquivos, como "*.ts" ou "!dist". */
+  em: z.string().max(300).optional()
+})
+export type Busca = z.infer<typeof esquemaBusca>
+
+export interface Achado {
+  caminho: string
+  linha: number
+  coluna: number
+  texto: string
+  /** Onde o texto buscado aparece: início e fim. */
+  trechos: [number, number][]
+}
+
+export interface Entrada {
+  nome: string
+  pasta: boolean
+}
+
+export interface Rascunho {
+  texto: string
+  versao: string | null
+}
+
+export type Lido =
+  | { tipo: 'texto'; texto: string; versao: string; somenteLeitura: boolean }
+  | { tipo: 'imagem'; endereco: string; tamanho: number }
+  | { tipo: 'outro'; tamanho: number }
 
 export const pedidos = {
   'app:inicio': z.undefined(),
@@ -70,6 +106,32 @@ export const pedidos = {
   'terminal:tamanho': z.strictObject({ id, colunas, linhas }),
   'terminal:recebi': z.strictObject({ id, quantos: z.number().int().positive() }),
   'terminal:encerrar': z.strictObject({ id }),
+  'arquivo:listar': z.strictObject({ tarefaId: id, pasta: caminho }),
+  'arquivo:ler': z.strictObject({ tarefaId: id, caminho }),
+  'arquivo:gravar': z.strictObject({
+    tarefaId: id,
+    caminho,
+    texto: z.string(),
+    versao: z.string().max(64).nullable()
+  }),
+  'arquivo:criar': z.strictObject({ tarefaId: id, caminho, pasta: z.boolean() }),
+  'arquivo:renomear': z.strictObject({ tarefaId: id, de: caminho, para: caminho }),
+  'arquivo:apagar': z.strictObject({ tarefaId: id, caminho }),
+  'arquivo:mostrar': z.strictObject({ tarefaId: id, caminho }),
+  'arquivo:todos': z.strictObject({ tarefaId: id }),
+  'arquivo:achar': z.strictObject({
+    tarefaId: id,
+    caminhos: z.array(z.string().max(1024)).max(50)
+  }),
+  'arquivo:observar': z.strictObject({ tarefaId: id, pastas: z.array(caminho).max(500) }),
+  'rascunho:gravar': z.strictObject({
+    tarefaId: id,
+    caminho,
+    rascunho: z
+      .strictObject({ texto: z.string(), versao: z.string().max(64).nullable() })
+      .nullable()
+  }),
+  'busca:texto': z.strictObject({ tarefaId: id, busca: esquemaBusca }),
   'link:abrir': z.strictObject({ endereco: z.string().max(4096) }),
   'area:ler': z.undefined(),
   'area:gravar': z.strictObject({ texto: z.string() })
@@ -159,6 +221,19 @@ export interface Respostas {
   'terminal:tamanho': void
   'terminal:recebi': void
   'terminal:encerrar': void
+  'arquivo:listar': Entrada[]
+  'arquivo:ler': Lido & { rascunho?: Rascunho }
+  'arquivo:gravar': string
+  'arquivo:criar': void
+  'arquivo:renomear': void
+  'arquivo:apagar': void
+  'arquivo:mostrar': void
+  'arquivo:todos': string[]
+  /** Para cada texto visto no terminal, o caminho do arquivo dentro da tarefa, se existir. */
+  'arquivo:achar': (string | null)[]
+  'arquivo:observar': void
+  'rascunho:gravar': void
+  'busca:texto': { achados: Achado[]; mais: boolean }
   'link:abrir': boolean
   'area:ler': string
   'area:gravar': void
@@ -170,6 +245,7 @@ export interface Avisos {
   'terminal:fim': { id: string; codigo: number }
   'agente:situacao': { id: string; situacao: Situacao | null }
   'terminal:mostrar': { id: string }
+  'arquivo:mudou': { tarefaId: string; pasta: string }
 }
 
 export type Pedido = keyof typeof pedidos
