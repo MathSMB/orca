@@ -67,6 +67,7 @@ async function iniciar(): Promise<void> {
       const avisos = {
         dados: 'terminal:dados',
         fim: 'terminal:fim',
+        servidor: 'terminal:servidor',
         situacao: 'agente:situacao',
         chat: 'chat:mudou'
       }
@@ -235,6 +236,7 @@ async function iniciar(): Promise<void> {
     'terminal:escrever': (pedido) => hospedeiro.pedir('escrever', pedido),
     'terminal:tamanho': (pedido) => hospedeiro.pedir('tamanho', pedido),
     'terminal:recebi': (pedido) => hospedeiro.pedir('recebi', pedido),
+    'terminal:guardar': (pedido) => hospedeiro.pedir('guardar', pedido),
     'terminal:encerrar': (pedido) => hospedeiro.pedir('encerrar', pedido),
     'arquivo:listar': ({ tarefaId, pasta: qual }) =>
       arquivos.listar(projetos.pasta(tarefaId), qual),

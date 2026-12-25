@@ -107,19 +107,29 @@ interface EstadoDoApp extends Omit<Inicio, 'layouts' | 'tarefaAtiva' | 'vivos'> 
 const fechadas = new Map<string, Aba[]>()
 const aGravar = new Map<string, number>()
 
-/** Arrastar uma divisão muda o layout a cada quadro; nascer ou sumir uma aba grava na hora. */
-function gravarLayout(tarefaId: string, espera: number): void {
+function gravarJa(tarefaId: string): void {
   clearTimeout(aGravar.get(tarefaId))
-  aGravar.set(
-    tarefaId,
-    window.setTimeout(() => {
-      const layout = app().layouts[tarefaId]
-      if (layout) {
-        pedir('layout:gravar', { tarefaId, layout }).catch(() => {})
-      }
-    }, espera)
-  )
+  aGravar.delete(tarefaId)
+  const layout = app().layouts[tarefaId]
+  if (layout) {
+    mandar('layout:gravar', { tarefaId, layout })
+  }
 }
+
+/** Só arrastar uma divisão muda o layout a cada quadro; o resto grava na hora. */
+function gravarLayout(tarefaId: string, antes: Layout, depois: Layout): void {
+  const abas = (l: Layout) => JSON.stringify(todasAsAbas(l))
+  if (abas(antes) !== abas(depois)) {
+    gravarJa(tarefaId)
+  } else {
+    clearTimeout(aGravar.get(tarefaId))
+    aGravar.set(
+      tarefaId,
+      window.setTimeout(() => gravarJa(tarefaId), 250)
+    )
+  }
+}
+window.addEventListener('beforeunload', () => [...aGravar.keys()].forEach(gravarJa))
 
 export const useApp = create<EstadoDoApp>()((set, get) => ({
   config: esquemaConfig.parse({}),
@@ -295,7 +305,7 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
     const depois = mudar(antes)
     if (depois !== antes) {
       set((e) => ({ layouts: { ...e.layouts, [tarefaId]: depois } }))
-      gravarLayout(tarefaId, todasAsAbas(antes).length === todasAsAbas(depois).length ? 250 : 0)
+      gravarLayout(tarefaId, antes, depois)
     }
   },
 

@@ -35,7 +35,8 @@ const terminais = new Terminais(
   (id, codigo) => {
     contar('fim', { id, codigo })
     conferirUso()
-  }
+  },
+  (id, endereco) => contar('servidor', { id, endereco })
 )
 
 const conversas = new Conversas(agentes, (id, mudancas) => contar('chat', { id, mudancas }))
@@ -54,6 +55,7 @@ const servicos: { [S in keyof Servicos]: (d: Parameters<Servicos[S]>[0]) => unkn
   escrever: ({ id, texto }) => terminais.escrever(id, texto),
   tamanho: ({ id, colunas, linhas }) => terminais.tamanho(id, colunas, linhas),
   recebi: ({ id, quantos }) => terminais.recebi(id, quantos),
+  guardar: ({ id }) => terminais.guardar(id),
   encerrar: ({ id }) => terminais.encerrar(id),
   encerrarDe: ({ dono }) =>
     Promise.all([terminais.encerrarDe(dono), conversas.encerrar(conversas.abertas(dono))]),

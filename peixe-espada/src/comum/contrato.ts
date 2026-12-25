@@ -194,6 +194,7 @@ export const pedidos = {
   'terminal:escrever': z.strictObject({ id, texto: z.string().max(5_000_000) }),
   'terminal:tamanho': z.strictObject({ id, colunas, linhas }),
   'terminal:recebi': z.strictObject({ id, quantos: z.number().int().positive() }),
+  'terminal:guardar': z.strictObject({ id }),
   'terminal:encerrar': z.strictObject({ id }),
   'arquivo:listar': z.strictObject({ tarefaId: id, pasta: caminho }),
   'arquivo:ler': z.strictObject({ tarefaId: id, caminho }),
@@ -387,6 +388,7 @@ export interface Respostas {
   'terminal:escrever': void
   'terminal:tamanho': void
   'terminal:recebi': void
+  'terminal:guardar': void
   'terminal:encerrar': void
   'arquivo:listar': Entrada[]
   'arquivo:ler': Lido & { rascunho?: Rascunho }
@@ -440,6 +442,7 @@ export interface Respostas {
 export interface Avisos {
   'terminal:dados': { id: string; texto: string }
   'terminal:fim': { id: string; codigo: number }
+  'terminal:servidor': { id: string; endereco: string }
   'agente:situacao': { id: string; situacao: Situacao | null }
   'terminal:mostrar': { id: string }
   'terminais:cairam': null

@@ -6,6 +6,7 @@ import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import * as pty from 'node-pty'
 import { acharAgente } from '../comum/agentes'
+import { servidoresNoTexto } from '../comum/endereco'
 import { ErroDoApp, type TerminalAberto } from '../comum/contrato'
 import type { Agentes, Comando } from './agentes'
 import { escolherShell } from './shell'
@@ -36,6 +37,9 @@ interface Vivo {
   fila: string
   agendado: NodeJS.Timeout | null
   encerrando: boolean
+  /** Escondido há um tempo: a saída fica só no espelho, e a tela pede uma foto ao voltar. */
+  guardado: boolean
+  servidores: Set<string>
 }
 
 type AoReceber = (id: string, texto: string) => void
@@ -71,7 +75,8 @@ export class Terminais {
   constructor(
     private readonly agentes: Agentes,
     private readonly aoReceber: AoReceber,
-    private readonly aoTerminar: AoTerminar
+    private readonly aoTerminar: AoTerminar,
+    private readonly aoServir: (id: string, endereco: string) => void
   ) {}
 
   async abrir(pedido: AbrirTerminal): Promise<TerminalAberto> {
@@ -112,7 +117,9 @@ export class Terminais {
       fotografo,
       fila: '',
       agendado: null,
-      encerrando: false
+      encerrando: false,
+      guardado: false,
+      servidores: new Set()
     }
     this.vivos.set(pedido.id, vivo)
     this.acompanhar(pedido, vivo, !!comando)
@@ -186,20 +193,47 @@ export class Terminais {
     const texto = vivo.fila
     vivo.fila = ''
     if (texto) {
-      if (this.temTela) {
-        vivo.vazao.enviou(texto.length)
-      }
       vivo.espelho.write(texto)
-      this.aoReceber(id, texto)
+      this.notarServidor(id, vivo, texto)
+      if (this.temTela && !vivo.guardado) {
+        vivo.vazao.enviou(texto.length)
+        this.aoReceber(id, texto)
+      }
+    }
+  }
+
+  /** Um programa anunciou um servidor local; conta uma vez por endereço. */
+  private notarServidor(id: string, vivo: Vivo, texto: string): void {
+    for (const endereco of texto.includes('://') ? servidoresNoTexto(texto) : []) {
+      if (!vivo.servidores.has(endereco)) {
+        vivo.servidores.add(endereco)
+        this.aoServir(id, endereco)
+      }
+    }
+  }
+
+  guardar(id: string): void {
+    const vivo = this.vivos.get(id)
+    if (vivo) {
+      vivo.guardado = true
+      vivo.vazao.zerar()
     }
   }
 
   private async reanexar(pedido: AbrirTerminal, vivo: Vivo): Promise<TerminalAberto> {
+    // Enquanto a foto é feita, a saída espera na fila, para não chegar antes dela nem duas vezes.
+    vivo.guardado = true
     vivo.vazao.zerar()
     this.despachar(pedido.id, vivo)
+    let tela = ''
     // A foto só vale depois que o espelho terminar de ler tudo o que já chegou.
-    await new Promise<void>((pronto) => vivo.espelho.write('', pronto))
-    const tela = vivo.fotografo.serialize()
+    await new Promise<void>((pronto) => {
+      vivo.espelho.write('', () => {
+        tela = vivo.fotografo.serialize()
+        vivo.guardado = false
+        pronto()
+      })
+    })
     this.tamanho(pedido.id, pedido.colunas, pedido.linhas)
     return { shell: vivo.shell, tela }
   }

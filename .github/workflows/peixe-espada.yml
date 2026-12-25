@@ -11,14 +11,14 @@ permissions:
 
 concurrency:
   group: peixe-espada
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   conferir:
     strategy:
       fail-fast: false
       matrix:
-        sistema: [windows-latest, ubuntu-latest]
+        sistema: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.sistema }}
     timeout-minutes: 20
     defaults:

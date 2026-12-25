@@ -6,7 +6,7 @@ import type { AbrirChat, RespostaDePermissao } from './conversas'
 import type { AbrirTerminal } from './terminais'
 
 /** Aumente ao mudar as mensagens: um hospedeiro antigo pode estar vivo depois de atualizar o app. */
-export const VERSAO_DO_PROTOCOLO = 2
+export const VERSAO_DO_PROTOCOLO = 3
 
 /** O que o app pode pedir ao processo que guarda os terminais. */
 export interface Servicos {
@@ -15,6 +15,7 @@ export interface Servicos {
   escrever(dados: { id: string; texto: string }): void
   tamanho(dados: { id: string; colunas: number; linhas: number }): void
   recebi(dados: { id: string; quantos: number }): void
+  guardar(dados: { id: string }): void
   encerrar(dados: { id: string }): void
   encerrarDe(dados: { dono: string }): void
   encerrarTodos(dados: null): void
@@ -33,6 +34,7 @@ export interface Servicos {
 export interface Noticias {
   dados: { id: string; texto: string }
   fim: { id: string; codigo: number }
+  servidor: { id: string; endereco: string }
   situacao: { id: string; situacao: Situacao | null }
   chat: { id: string; mudancas: MudancaNoChat[] }
 }

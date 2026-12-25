@@ -3,7 +3,7 @@ import { Unicode11Addon } from '@xterm/addon-unicode11'
 import { WebLinksAddon } from '@xterm/addon-web-links'
 import { WebglAddon } from '@xterm/addon-webgl'
 import { Terminal, type ITheme } from '@xterm/xterm'
-import { ehLocal, servidoresNoTexto } from '../../comum/endereco'
+import { ehLocal } from '../../comum/endereco'
 import { todasAsAbas } from '../../comum/layout'
 import { toast } from 'sonner'
 import { app, useApp } from '../estado'
@@ -69,7 +69,8 @@ export class TerminalNaTela {
   private readonly ajuste = new FitAddon()
   private placaDeVideo: WebglAddon | null = null
   private shell = ''
-  private readonly servidores = new Set<string>()
+  private aGuardar = 0
+  private guardado = false
   private estado: 'novo' | 'abrindo' | 'aberto' | 'terminado' = 'novo'
   private readonly observador = new ResizeObserver(() => this.ajustar())
 
@@ -117,8 +118,11 @@ export class TerminalNaTela {
     this.ligarPlacaDeVideo()
     this.observador.observe(this.elemento)
     this.ajustar()
+    clearTimeout(this.aGuardar)
     if (this.estado === 'novo') {
       void this.abrir()
+    } else if (this.guardado) {
+      void this.voltar()
     }
   }
 
@@ -128,10 +132,33 @@ export class TerminalNaTela {
     this.placaDeVideo?.dispose()
     this.placaDeVideo = null
     this.elemento.remove()
+    // Trocar de aba e voltar logo não custa nada; escondido por mais tempo, ele para de receber.
+    clearTimeout(this.aGuardar)
+    this.aGuardar = window.setTimeout(() => {
+      if (this.estado === 'aberto') {
+        this.guardado = true
+        mandar('terminal:guardar', { id: this.id })
+      }
+    }, 4000)
+  }
+
+  /** Volta de guardado: a foto do processo dos terminais substitui o que esta tela tinha. */
+  private async voltar(): Promise<void> {
+    this.guardado = false
+    try {
+      const { cols, rows } = this.term
+      const pedido = { id: this.id, tarefaId: this.tarefaId, colunas: cols, linhas: rows }
+      const { tela } = await pedir('terminal:abrir', pedido)
+      this.term.reset()
+      this.term.write(tela)
+    } catch {
+      this.caiu()
+    }
   }
 
   destruir(): void {
     this.desmontar()
+    clearTimeout(this.aGuardar)
     this.term.dispose()
   }
 
@@ -140,7 +167,6 @@ export class TerminalNaTela {
   }
 
   receber(texto: string): void {
-    this.notarServidor(texto)
     this.term.write(texto, () => {
       mandar('terminal:recebi', { id: this.id, quantos: texto.length })
     })
@@ -211,21 +237,6 @@ export class TerminalNaTela {
     this.escreverColado(texto)
     // O agente precisa de um instante para receber a colagem; sem isso, o Enter vira quebra de linha.
     setTimeout(() => this.digitar('\r'), 200)
-  }
-
-  /** Quando um programa anuncia um servidor local, oferece abrir. Uma vez por endereço. */
-  private notarServidor(texto: string): void {
-    if (!texto.includes('://')) {
-      return
-    }
-    for (const endereco of servidoresNoTexto(texto)) {
-      if (!this.servidores.has(endereco)) {
-        this.servidores.add(endereco)
-        toast(t('navegador.servidor', { endereco: new URL(endereco).host }), {
-          action: { label: t('abrir'), onClick: () => app().abrirNavegador(endereco) }
-        })
-      }
-    }
   }
 
   escreverColado(texto: string): void {
@@ -404,6 +415,11 @@ export function esquecerTerminal(id: string): void {
 
 /** Fora da carga do módulo porque depende do estado, que também depende deste arquivo. */
 export function ligarTerminais(): void {
+  ouvir('terminal:servidor', ({ endereco }) =>
+    toast(t('navegador.servidor', { endereco: new URL(endereco).host }), {
+      action: { label: t('abrir'), onClick: () => app().abrirNavegador(endereco) }
+    })
+  )
   ouvir('terminais:cairam', () => todos.forEach((terminal) => terminal.caiu()))
   ouvir('terminal:dados', ({ id, texto }) => todos.get(id)?.receber(texto))
   ouvir('terminal:fim', ({ id, codigo }) => {
