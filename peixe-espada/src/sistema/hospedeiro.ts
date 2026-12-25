@@ -133,7 +133,8 @@ export class Hospedeiro {
     const [programa, ...resto] = semHeranca(args)
     const processo = spawn(programa!, resto, {
       cwd: this.pasta,
-      detached: true,
+      // O PowerShell não roda solto; quem fica solto é o processo que ele abre.
+      detached: !/powershell\.exe$/i.test(programa!),
       stdio: 'ignore',
       windowsHide: true,
       env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }
