@@ -27,6 +27,7 @@ import { Dados } from './dados'
 import * as arquivos from './arquivos'
 import { buscar } from './busca'
 import { caminhoSeguro } from './caminhos'
+import * as github from './github'
 import { criarJanela } from './janela'
 import { enderecoPermitido } from './links'
 import { criarAvisar, ligarPonte } from './ponte'
@@ -82,6 +83,13 @@ async function iniciar(): Promise<void> {
     dados,
     process.env.PEIXE_TAREFAS ?? join(app.getPath('home'), 'peixe-espada')
   )
+  const ramoDe = async (onde: string) => {
+    const { ramo } = await mudancas.estado(onde)
+    if (!ramo) {
+      throw new ErroDoApp('sem-branch')
+    }
+    return ramo
+  }
   let observada = ''
   const observador = new arquivos.Observador((mudou) =>
     avisar('arquivo:mudou', { tarefaId: observada, pasta: mudou })
@@ -281,6 +289,17 @@ async function iniciar(): Promise<void> {
     'git:abortar': ({ tarefaId }) => mudancas.abortar(projetos.pasta(tarefaId)),
     'git:historico': ({ tarefaId, pular }) => mudancas.historico(projetos.pasta(tarefaId), pular),
     'git:commit': ({ tarefaId, hash }) => mudancas.arquivosDoCommit(projetos.pasta(tarefaId), hash),
+    'github:pr': async ({ tarefaId }) => {
+      const onde = projetos.pasta(tarefaId)
+      return github.verPR(onde, await ramoDe(onde))
+    },
+    'github:criar': async ({ tarefaId, ...pedido }) => {
+      const onde = projetos.pasta(tarefaId)
+      await github.criarPR(onde, await ramoDe(onde), pedido)
+    },
+    'github:unir': ({ modo, ...pr }) => github.unirPR(pr, modo),
+    'github:registro': ({ onde, trabalho }) => github.registroDaFalha(onde, trabalho),
+    'github:issues': ({ tarefaId }) => github.issues(projetos.pasta(tarefaId)),
     'link:abrir': async ({ endereco }) => {
       const permitido = enderecoPermitido(endereco)
       if (!permitido) {

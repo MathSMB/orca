@@ -74,6 +74,7 @@ export const comandos: Comando[] = [
   { id: 'arquivos', nome: 'arquivos', atalho: 'Mod+Shift+E', fazer: mostrarNaDireita('arquivos') },
   { id: 'busca', nome: 'busca', atalho: 'Mod+Shift+F', fazer: mostrarNaDireita('busca') },
   { id: 'git', nome: 'git', atalho: 'Mod+Shift+G', fazer: mostrarNaDireita('git') },
+  { id: 'github', nome: 'github', atalho: 'Mod+Shift+H', fazer: mostrarNaDireita('github') },
   {
     id: 'barra-direita',
     nome: 'barra.direita',

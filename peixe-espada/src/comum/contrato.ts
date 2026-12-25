@@ -8,6 +8,7 @@ const id = z.string().regex(/^[\w-]{1,64}$/)
 const colunas = z.number().int().min(2).max(1000)
 /** Sempre relativo à pasta da tarefa. */
 const caminho = z.string().max(4096)
+const repoDoGitHub = z.string().regex(/^[\w.-]+\/[\w.-]+$/)
 const caminhos = z.array(caminho.min(1)).min(1).max(20_000)
 const linhas = z.number().int().min(1).max(1000)
 
@@ -65,6 +66,42 @@ export type Comparacao =
       /** O lado direito é o arquivo do disco, então pode ser editado. */
       noDisco: boolean
     }
+
+export interface Checagem {
+  nome: string
+  situacao: 'passou' | 'falhou' | 'rodando' | 'pulou'
+  endereco: string | null
+  trabalho: number | null
+}
+
+export interface ComentarioDoPR {
+  id: number
+  autor: string
+  texto: string
+  caminho?: string
+  linha?: number | null
+}
+
+export interface PR {
+  /** "dono/projeto" em que o PR está; num fork, pode ser o projeto original. */
+  onde: string
+  numero: number
+  titulo: string
+  endereco: string
+  estado: 'aberto' | 'rascunho' | 'fechado' | 'unido'
+  /** `null` enquanto o GitHub ainda calcula. */
+  podeUnir: boolean | null
+  base: string
+  checagens: Checagem[]
+  comentarios: ComentarioDoPR[]
+}
+
+export interface IssueDoGitHub {
+  numero: number
+  titulo: string
+  texto: string
+  endereco: string
+}
 
 export type Lido =
   | { tipo: 'texto'; texto: string; versao: string; somenteLeitura: boolean }
@@ -172,6 +209,21 @@ export const pedidos = {
   'git:abortar': z.strictObject({ tarefaId: id }),
   'git:historico': z.strictObject({ tarefaId: id, pular: z.number().int().min(0) }),
   'git:commit': z.strictObject({ tarefaId: id, hash: z.string().regex(/^[0-9a-f]{7,64}$/) }),
+  'github:pr': z.strictObject({ tarefaId: id }),
+  'github:criar': z.strictObject({
+    tarefaId: id,
+    titulo: z.string().trim().min(1).max(250),
+    texto: z.string().max(60_000),
+    base: z.string().trim().min(1).max(250),
+    rascunho: z.boolean()
+  }),
+  'github:unir': z.strictObject({
+    onde: repoDoGitHub,
+    numero: z.number().int().positive(),
+    modo: z.enum(['squash', 'merge', 'rebase'])
+  }),
+  'github:registro': z.strictObject({ onde: repoDoGitHub, trabalho: z.number().int().positive() }),
+  'github:issues': z.strictObject({ tarefaId: id }),
   'link:abrir': z.strictObject({ endereco: z.string().max(4096) }),
   'area:ler': z.undefined(),
   'area:gravar': z.strictObject({ texto: z.string() })
@@ -305,6 +357,11 @@ export interface Respostas {
   'git:abortar': void
   'git:historico': Commit[]
   'git:commit': Mudanca[]
+  'github:pr': PR | null
+  'github:criar': void
+  'github:unir': void
+  'github:registro': string
+  'github:issues': IssueDoGitHub[]
   'link:abrir': boolean
   'area:ler': string
   'area:gravar': void

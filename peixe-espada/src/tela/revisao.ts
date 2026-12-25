@@ -1,5 +1,6 @@
+import { toast } from 'sonner'
 import { create } from 'zustand'
-import { novoId, todasAsAbas } from '../comum/layout'
+import { layoutVazio, novoId, todasAsAbas } from '../comum/layout'
 import { app } from './estado'
 import { mostrarTerminal } from './lib/agentes'
 import { pegarTerminal } from './lib/terminais'
@@ -39,33 +40,37 @@ export const comentar = (tarefaId: string, comentario: Omit<Comentario, 'id'>): 
 export const apagarComentario = (tarefaId: string, id: string): void =>
   mudar(tarefaId, (lista) => lista.filter((c) => c.id !== id))
 
-/** Leva os comentários ao agente que já está na tarefa; sem nenhum, abre um. */
-export function enviarComentarios(tarefaId: string): void {
-  const lista = useRevisao.getState().comentarios[tarefaId] ?? []
+/** Leva um pedido ao agente que já está na tarefa; sem nenhum, abre um. */
+export function pedirAoAgente(tarefaId: string, texto: string): boolean {
   const layout = app().layouts[tarefaId]
-  if (lista.length === 0 || !layout) {
-    return
-  }
-  const texto = [
-    t('revisao.pedido'),
-    ...lista.map((c) => `${c.caminho}:${c.linha}\n> ${c.trecho.trim()}\n${c.texto}`)
-  ].join('\n\n')
-  const comAgente = todasAsAbas(layout)
+  const comAgente = todasAsAbas(layout ?? layoutVazio())
     .flatMap((a) => (app().situacoes[a.id] ? [{ id: a.id, ...app().situacoes[a.id]! }] : []))
     .toSorted((a, b) => b.desde - a.desde)
   const livre = comAgente.find((a) => a.estado !== 'trabalhando') ?? comAgente[0]
   if (livre) {
     mostrarTerminal(livre.id)
     pegarTerminal(livre.id, tarefaId).enviar(texto)
-  } else {
-    const { config, instalados } = app()
-    const agente = instalados.includes(config.agentePreferido)
-      ? config.agentePreferido
-      : instalados[0]
-    app().abrirTerminal(agente ? { agente, pedido: texto } : {})
-    if (!agente) {
-      return
-    }
+    return true
   }
-  mudar(tarefaId, () => [])
+  const { config, instalados } = app()
+  const agente = instalados.includes(config.agentePreferido)
+    ? config.agentePreferido
+    : instalados[0]
+  if (!agente) {
+    toast.error(t('agente.nenhumInstalado'))
+    return false
+  }
+  app().abrirTerminal({ agente, pedido: texto })
+  return true
+}
+
+export function enviarComentarios(tarefaId: string): void {
+  const lista = useRevisao.getState().comentarios[tarefaId] ?? []
+  const texto = [
+    t('revisao.pedido'),
+    ...lista.map((c) => `${c.caminho}:${c.linha}\n> ${c.trecho.trim()}\n${c.texto}`)
+  ].join('\n\n')
+  if (lista.length > 0 && pedirAoAgente(tarefaId, texto)) {
+    mudar(tarefaId, () => [])
+  }
 }

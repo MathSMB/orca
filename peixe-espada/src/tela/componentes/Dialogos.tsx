@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { acharAgente } from '../../comum/agentes'
 import type { Projeto, RiscoDeApagar, Tarefa } from '../../comum/contrato'
-import { app, mostrarErro, useApp } from '../estado'
+import { app, mostrarErro, useApp, type Dialogo } from '../estado'
 import { salvar } from '../lib/documentos'
 import { pedir } from '../lib/sistema'
 import { Paleta } from './Paleta'
@@ -53,7 +53,10 @@ function Rodape(p: { fazer: string; ocupado?: boolean; bloqueado?: boolean; peri
 const nomeDoPedido = (pedido: string): string =>
   pedido.trim().split('\n')[0]!.split(/\s+/).slice(0, 6).join(' ').slice(0, 60)
 
-function NovaTarefa({ projetoId }: { projetoId?: string }) {
+function NovaTarefa({
+  projetoId,
+  ...inicial
+}: Omit<Extract<Dialogo, { tipo: 'nova-tarefa' }>, 'tipo'>) {
   const { t } = useTranslation()
   const projetos = useApp((e) => e.projetos).filter((p) => p.git)
   const [escolhido, setEscolhido] = useState(
@@ -64,8 +67,8 @@ function NovaTarefa({ projetoId }: { projetoId?: string }) {
   const [agente, setAgente] = useState(
     instalados.includes(preferido) ? preferido : (instalados[0] ?? '')
   )
-  const [pedido, setPedido] = useState('')
-  const [nome, setNome] = useState('')
+  const [pedido, setPedido] = useState(inicial.pedido ?? '')
+  const [nome, setNome] = useState(inicial.nome ?? '')
   const [base, setBase] = useState('')
   const [lidos, setLidos] = useState<{ de: string; todos: string[] }>()
   const ramos = lidos?.de === escolhido ? lidos.todos : undefined
@@ -377,7 +380,8 @@ export function Dialogos() {
     return null
   }
   if (dialogo.tipo === 'nova-tarefa') {
-    return <NovaTarefa {...(dialogo.projetoId ? { projetoId: dialogo.projetoId } : {})} />
+    const { tipo: _, ...inicial } = dialogo
+    return <NovaTarefa {...inicial} />
   }
   if (dialogo.tipo === 'paleta') {
     return <Paleta modo={dialogo.modo} />

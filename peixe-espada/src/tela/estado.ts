@@ -28,7 +28,7 @@ import { comecos, esquecerTerminal } from './lib/terminais'
 import { mudarIdioma, t, textos } from './lib/textos'
 
 export type Dialogo =
-  | { tipo: 'nova-tarefa'; projetoId?: string }
+  | { tipo: 'nova-tarefa'; projetoId?: string; nome?: string; pedido?: string }
   | { tipo: 'renomear-tarefa'; id: string }
   | { tipo: 'apagar-tarefa'; id: string }
   | { tipo: 'clonar' }
@@ -361,13 +361,15 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
 /** O estado agora, para usar fora do desenho da tela: cliques, atalhos, avisos. */
 export const app = (): EstadoDoApp => useApp.getState()
 
-/** Mostra o erro na língua do usuário. Serve direto em `.catch(mostrarErro)`. */
-export function mostrarErro(erro: unknown): void {
+export function textoDoErro(erro: unknown): string {
   const { codigo, detalhe } =
     erro instanceof ErroDoApp ? erro : { codigo: 'falha', detalhe: String((erro as Error).message) }
   const frase = textos.exists(`erro.${codigo}`) ? `erro.${codigo}` : 'erro.falha'
-  toast.error(t(frase, { detalhe: detalhe || codigo }))
+  return t(frase, { detalhe: detalhe || codigo })
 }
+
+/** Mostra o erro na língua do usuário. Serve direto em `.catch(mostrarErro)`. */
+export const mostrarErro = (erro: unknown): void => void toast.error(textoDoErro(erro))
 
 export const useLayoutAtivo = (): Layout | undefined =>
   useApp((e) => (e.ativa ? e.layouts[e.ativa] : undefined))
