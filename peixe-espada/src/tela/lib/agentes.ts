@@ -56,7 +56,10 @@ function aoMudar(id: string, situacao: Situacao | null): void {
   if (situacao.sessao && situacao.sessao !== antes?.sessao) {
     const { sessao } = situacao
     app().mudarLayout(
-      (l) => trocarAba(l, id, (a) => (a.tipo === 'terminal' ? { ...a, sessao } : a)),
+      (l) =>
+        trocarAba(l, id, (a) =>
+          a.tipo === 'terminal' || a.tipo === 'chat' ? { ...a, sessao } : a
+        ),
       tarefaId
     )
   }

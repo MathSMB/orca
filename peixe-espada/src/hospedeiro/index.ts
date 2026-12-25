@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { esquecerProgramas } from '../base/programas'
 import { ErroDoApp } from '../comum/contrato'
 import { Agentes } from './agentes'
+import { Conversas } from './conversas'
 import {
   ligarMensagens,
   VERSAO_DO_PROTOCOLO,
@@ -37,6 +38,8 @@ const terminais = new Terminais(
   }
 )
 
+const conversas = new Conversas(agentes, (id, mudancas) => contar('chat', { id, mudancas }))
+
 const senha = randomBytes(32).toString('hex')
 const arquivoDoEndereco = join(pasta, 'hospedeiro.json')
 
@@ -52,11 +55,25 @@ const servicos: { [S in keyof Servicos]: (d: Parameters<Servicos[S]>[0]) => unkn
   tamanho: ({ id, colunas, linhas }) => terminais.tamanho(id, colunas, linhas),
   recebi: ({ id, quantos }) => terminais.recebi(id, quantos),
   encerrar: ({ id }) => terminais.encerrar(id),
-  encerrarDe: ({ dono }) => terminais.encerrarDe(dono),
-  encerrarTodos: () => terminais.encerrarTodos(),
+  encerrarDe: ({ dono }) =>
+    Promise.all([terminais.encerrarDe(dono), conversas.encerrar(conversas.abertas(dono))]),
+  encerrarTodos: () => {
+    terminais.encerrarTodos()
+    return conversas.encerrar(conversas.abertas())
+  },
   fotografar: ({ dono }) => terminais.fotografar(dono),
-  ocupados: ({ dono }) => terminais.ocupados(terminais.abertos(dono)),
-  processos: () => terminais.processos()
+  ocupados: async ({ dono }) => [
+    ...(await terminais.ocupados(terminais.abertos(dono))),
+    ...conversas.ocupadas(dono)
+  ],
+  processos: () => [...terminais.processos(), ...conversas.processos()],
+  chatAbrir: (pedido) => conversas.abrir(pedido),
+  chatEnviar: ({ id, texto }) => conversas.enviar(id, texto),
+  chatResponder: ({ id, ...resposta }) => conversas.responder(id, resposta),
+  chatInterromper: ({ id }) => conversas.interromper(id),
+  chatModo: ({ id, modo }) => conversas.mudarModo(id, modo),
+  chatModelo: ({ id, modelo }) => conversas.mudarModelo(id, modelo),
+  chatEncerrar: ({ id }) => conversas.encerrar([id])
 }
 
 function senhaCerta(dados: unknown): boolean {
@@ -115,7 +132,7 @@ let espera: NodeJS.Timeout | undefined
 function conferirUso(): void {
   clearTimeout(espera)
   espera = setTimeout(() => {
-    if (!app && terminais.abertos().length === 0) {
+    if (!app && terminais.abertos().length + conversas.abertas().length === 0) {
       sair()
     }
   }, ESPERA_SEM_USO)

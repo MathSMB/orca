@@ -32,7 +32,13 @@ export const esquemaAba = z.discriminatedUnion('tipo', [
     antigo: z.string().optional(),
     previa: z.boolean().optional()
   }),
-  z.object({ tipo: z.literal('navegador'), id, endereco: z.string() })
+  z.object({ tipo: z.literal('navegador'), id, endereco: z.string() }),
+  z.object({
+    tipo: z.literal('chat'),
+    id,
+    titulo: z.string().optional(),
+    sessao: z.string().optional()
+  })
 ])
 export type Aba = z.infer<typeof esquemaAba>
 

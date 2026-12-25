@@ -99,6 +99,12 @@ export const comandos: Comando[] = [
     fazer: () => app().abrirTerminal()
   },
   {
+    id: 'novo-chat',
+    nome: 'chat.novo',
+    atalho: ['Mod+I', 'Ctrl+Shift+I'],
+    fazer: () => app().abrirChat()
+  },
+  {
     id: 'fechar-aba',
     nome: 'aba.fechar',
     atalho: ['Mod+W', 'Ctrl+Shift+W'],

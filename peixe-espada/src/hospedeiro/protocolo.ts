@@ -1,10 +1,12 @@
 import type { Socket } from 'node:net'
 import type { Situacao } from '../comum/agentes'
+import type { Conversa, Modo, MudancaNoChat } from '../comum/chat'
 import type { TerminalAberto } from '../comum/contrato'
+import type { AbrirChat, RespostaDePermissao } from './conversas'
 import type { AbrirTerminal } from './terminais'
 
 /** Aumente ao mudar as mensagens: um hospedeiro antigo pode estar vivo depois de atualizar o app. */
-export const VERSAO_DO_PROTOCOLO = 1
+export const VERSAO_DO_PROTOCOLO = 2
 
 /** O que o app pode pedir ao processo que guarda os terminais. */
 export interface Servicos {
@@ -19,12 +21,20 @@ export interface Servicos {
   fotografar(dados: { dono?: string }): Record<string, string>
   ocupados(dados: { dono?: string }): string[]
   processos(dados: null): { id: string; dono: string | null; pid: number }[]
+  chatAbrir(pedido: AbrirChat): Conversa
+  chatEnviar(dados: { id: string; texto: string }): void
+  chatResponder(dados: { id: string } & RespostaDePermissao): void
+  chatInterromper(dados: { id: string }): void
+  chatModo(dados: { id: string; modo: Modo }): void
+  chatModelo(dados: { id: string; modelo: string }): void
+  chatEncerrar(dados: { id: string }): void
 }
 
 export interface Noticias {
   dados: { id: string; texto: string }
   fim: { id: string; codigo: number }
   situacao: { id: string; situacao: Situacao | null }
+  chat: { id: string; mudancas: MudancaNoChat[] }
 }
 
 export type Mensagem =

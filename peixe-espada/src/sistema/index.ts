@@ -63,7 +63,12 @@ async function iniciar(): Promise<void> {
   const hospedeiro = new Hospedeiro(
     pasta,
     (noticia, conteudo) => {
-      const avisos = { dados: 'terminal:dados', fim: 'terminal:fim', situacao: 'agente:situacao' }
+      const avisos = {
+        dados: 'terminal:dados',
+        fim: 'terminal:fim',
+        situacao: 'agente:situacao',
+        chat: 'chat:mudou'
+      }
       avisar(avisos[noticia] as 'terminal:dados', conteudo as Avisos['terminal:dados'])
     },
     () => avisar('terminais:cairam', null)
@@ -300,6 +305,18 @@ async function iniciar(): Promise<void> {
     'github:unir': ({ modo, ...pr }) => github.unirPR(pr, modo),
     'github:registro': ({ onde, trabalho }) => github.registroDaFalha(onde, trabalho),
     'github:issues': ({ tarefaId }) => github.issues(projetos.pasta(tarefaId)),
+    'chat:abrir': ({ tarefaId, ...pedido }) =>
+      hospedeiro.pedir('chatAbrir', {
+        ...pedido,
+        dono: tarefaId,
+        pasta: projetos.pasta(tarefaId)
+      }),
+    'chat:enviar': (pedido) => hospedeiro.pedir('chatEnviar', pedido),
+    'chat:responder': (pedido) => hospedeiro.pedir('chatResponder', pedido),
+    'chat:interromper': (pedido) => hospedeiro.pedir('chatInterromper', pedido),
+    'chat:modo': (pedido) => hospedeiro.pedir('chatModo', pedido),
+    'chat:modelo': (pedido) => hospedeiro.pedir('chatModelo', pedido),
+    'chat:encerrar': (pedido) => hospedeiro.pedir('chatEncerrar', pedido),
     'link:abrir': async ({ endereco }) => {
       const permitido = enderecoPermitido(endereco)
       if (!permitido) {

@@ -1,7 +1,7 @@
 import { open, readdir, stat } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { Conversa } from '../comum/contrato'
+import { pastaDasConversas } from '../hospedeiro/conversas'
 
 /** O começo do arquivo basta: a primeira mensagem do usuário vira o título. */
 async function titulo(arquivo: string): Promise<string> {
@@ -33,8 +33,7 @@ async function titulo(arquivo: string): Promise<string> {
 }
 
 export async function conversasDoClaude(pasta: string): Promise<Conversa[]> {
-  const base = process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), '.claude')
-  const lugar = join(base, 'projects', pasta.replace(/[^a-zA-Z0-9]/g, '-'))
+  const lugar = pastaDasConversas(pasta)
   const nomes = await readdir(lugar).catch(() => [] as string[])
   const conversas = await Promise.all(
     nomes

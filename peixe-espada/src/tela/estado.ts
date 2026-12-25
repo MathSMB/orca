@@ -93,6 +93,7 @@ interface EstadoDoApp extends Omit<Inicio, 'layouts' | 'tarefaAtiva' | 'vivos'> 
   ativarNova(tarefaId: string, agente?: string, pedido?: string): void
   mudarLayout(mudar: (layout: Layout) => Layout, tarefaId?: string): void
   abrirTerminal(onde?: AbrirNaTela): void
+  abrirChat(onde?: { grupoId?: string; sessao?: string }): void
   dormir(tarefaId: string): Promise<void>
   acordar(tarefaId: string): Promise<void>
   fecharAba(abaId: string, semPerguntar?: boolean): void
@@ -306,6 +307,11 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
     )
   },
 
+  abrirChat({ grupoId, sessao } = {}) {
+    const aba: Aba = { tipo: 'chat', id: novoId(), ...(sessao ? { sessao } : {}) }
+    get().mudarLayout((l) => abrirAba(l, aba, grupoId ? { grupoId } : {}))
+  },
+
   fecharAba(abaId, semPerguntar = false) {
     for (const [tarefaId, layout] of Object.entries(get().layouts)) {
       const aba = grupoDaAba(layout, abaId)?.abas.find((a) => a.id === abaId)
@@ -328,6 +334,9 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
           mandar('terminal:encerrar', { id: abaId })
           esquecerTerminal(abaId)
         } else {
+          if (aba.tipo === 'chat') {
+            mandar('chat:encerrar', { id: abaId })
+          }
           fechadas.set(tarefaId, [...(fechadas.get(tarefaId) ?? []), aba].slice(-20))
         }
         get().mudarLayout((l) => fecharAba(l, abaId), tarefaId)

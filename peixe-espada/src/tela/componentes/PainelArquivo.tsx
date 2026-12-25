@@ -1,9 +1,7 @@
 import { BookOpen, Code } from 'lucide-react'
 import type * as Monaco from 'monaco-editor'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import Markdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
 import { ErroDoApp, type Lido } from '../../comum/contrato'
 import { app, mostrarErro, useApp } from '../estado'
 import {
@@ -15,6 +13,7 @@ import {
   type Documento
 } from '../lib/documentos'
 import { pedir } from '../lib/sistema'
+import { Texto } from './Texto'
 import { Botao, BotaoIcone } from './ui'
 
 export const opcoesDoEditor = (fonte: number): Monaco.editor.IEditorOptions => ({
@@ -88,22 +87,6 @@ function Editor({ documento }: { documento: Documento }) {
   return <div ref={lugar} className="min-h-0 flex-1" />
 }
 
-const partes = {
-  a: ({ href, children }: { href?: string; children?: ReactNode }) => (
-    <a
-      href={href}
-      onClick={(e) => {
-        e.preventDefault()
-        if (href && /^[a-z]+:/i.test(href)) {
-          pedir('link:abrir', { endereco: href }).catch(mostrarErro)
-        }
-      }}
-    >
-      {children}
-    </a>
-  )
-}
-
 function LeituraDeMarkdown({ documento }: { documento: Documento }) {
   const [texto, setTexto] = useState(() => documento.modelo.getValue())
   useEffect(() => {
@@ -113,9 +96,7 @@ function LeituraDeMarkdown({ documento }: { documento: Documento }) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto select-text">
       <article className="markdown mx-auto max-w-3xl px-8 py-6">
-        <Markdown remarkPlugins={[remarkGfm]} components={partes}>
-          {texto}
-        </Markdown>
+        <Texto texto={texto} />
       </article>
     </div>
   )

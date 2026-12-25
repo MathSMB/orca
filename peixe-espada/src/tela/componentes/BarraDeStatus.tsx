@@ -1,8 +1,9 @@
 import { GitBranch, Languages, SunMoon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useChats } from '../chats'
 import { useApp } from '../estado'
 import { Recursos } from './Recursos'
-import { Escolha, Menu } from './ui'
+import { cx, Dica, Escolha, Menu } from './ui'
 
 const classe = 'flex h-5 items-center gap-1.5 rounded px-1.5 hover:bg-passar [&_svg]:size-3.5'
 
@@ -11,6 +12,7 @@ export function BarraDeStatus() {
   const tarefa = useApp((e) => e.tarefas.find((x) => x.id === e.ativa))
   const git = useApp((e) => e.git[e.ativa ?? '']?.estado)
   const ramo = git?.ramo ?? tarefa?.ramo
+  const uso = useChats((e) => e.uso)
   const quantos = useApp((e) => Object.keys(e.situacoes).length)
   const config = useApp((e) => e.config)
   const mudar = useApp((e) => e.mudarConfig)
@@ -25,6 +27,18 @@ export function BarraDeStatus() {
         </span>
       )}
       <span className="flex-1" />
+      {uso?.sessao != null && (
+        <Dica
+          texto={t('chat.uso', {
+            sessao: Math.round(uso.sessao * 100),
+            semana: Math.round((uso.semana ?? 0) * 100)
+          })}
+        >
+          <span className={cx('px-1.5 tabular-nums', uso.sessao > 0.85 && 'text-espera')}>
+            {t('chat.usoCurto', { sessao: Math.round(uso.sessao * 100) })}
+          </span>
+        </Dica>
+      )}
       <Recursos quantos={quantos} />
       <Menu
         gatilho={

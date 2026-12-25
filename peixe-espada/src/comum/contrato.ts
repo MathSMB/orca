@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { Situacao } from './agentes'
+import { modos, type Conversa as ConversaAberta, type MudancaNoChat } from './chat'
 import type { Commit, EstadoDoGit, Mudanca } from './mudancas'
 
 /** Tudo o que a tela pode pedir ao sistema. O que não está aqui não existe. */
@@ -224,6 +225,26 @@ export const pedidos = {
   }),
   'github:registro': z.strictObject({ onde: repoDoGitHub, trabalho: z.number().int().positive() }),
   'github:issues': z.strictObject({ tarefaId: id }),
+  'chat:abrir': z.strictObject({
+    id,
+    tarefaId: id,
+    sessao: z.string().max(64).optional(),
+    modelo: z.string().max(80).optional(),
+    modo: z.enum(modos).optional()
+  }),
+  'chat:enviar': z.strictObject({ id, texto: z.string().trim().min(1).max(500_000) }),
+  'chat:responder': z.strictObject({
+    id,
+    pedidoId: z.string().max(100),
+    permitir: z.boolean(),
+    sempre: z.boolean().optional(),
+    respostas: z.record(z.string(), z.string()).optional(),
+    motivo: z.string().max(10_000).optional()
+  }),
+  'chat:interromper': z.strictObject({ id }),
+  'chat:modo': z.strictObject({ id, modo: z.enum(modos) }),
+  'chat:modelo': z.strictObject({ id, modelo: z.string().regex(/^[\w.[\]-]{1,80}$/) }),
+  'chat:encerrar': z.strictObject({ id }),
   'link:abrir': z.strictObject({ endereco: z.string().max(4096) }),
   'area:ler': z.undefined(),
   'area:gravar': z.strictObject({ texto: z.string() })
@@ -362,6 +383,13 @@ export interface Respostas {
   'github:unir': void
   'github:registro': string
   'github:issues': IssueDoGitHub[]
+  'chat:abrir': ConversaAberta
+  'chat:enviar': void
+  'chat:responder': void
+  'chat:interromper': void
+  'chat:modo': void
+  'chat:modelo': void
+  'chat:encerrar': void
   'link:abrir': boolean
   'area:ler': string
   'area:gravar': void
@@ -374,6 +402,7 @@ export interface Avisos {
   'agente:situacao': { id: string; situacao: Situacao | null }
   'terminal:mostrar': { id: string }
   'terminais:cairam': null
+  'chat:mudou': { id: string; mudancas: MudancaNoChat[] }
   'arquivo:mudou': { tarefaId: string; pasta: string }
 }
 

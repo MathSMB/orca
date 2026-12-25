@@ -78,7 +78,7 @@ export interface Situacao {
 
 const texto = (valor: unknown): string => (typeof valor === 'string' ? valor : '')
 
-function descreverPasso(ferramenta: string, entrada: Record<string, unknown>): string {
+export function descreverPasso(ferramenta: string, entrada: Record<string, unknown>): string {
   const arquivo = texto(entrada.file_path) || texto(entrada.notebook_path)
   const alvo = arquivo
     ? arquivo.split(/[\\/]/).at(-1)!

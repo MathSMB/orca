@@ -4,7 +4,13 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { acharPrograma } from '../base/programas'
-import { acharAgente, lerEntrada, lerGancho, type Situacao } from '../comum/agentes'
+import {
+  acharAgente,
+  lerEntrada,
+  lerGancho,
+  type EstadoDoAgente,
+  type Situacao
+} from '../comum/agentes'
 import { ErroDoApp } from '../comum/contrato'
 
 const GANCHOS = [
@@ -91,10 +97,8 @@ export class Agentes {
       return { programa, args: texto ? [...args, ...agente.comPedido(texto)] : args, env }
     }
     // Atalhos .cmd passam pelo cmd.exe, que interpretaria símbolos do pedido; por isso ele é colado.
-    const linha = [programa, ...args].map((a) => `"${a}"`).join(' ')
     return {
-      programa: process.env.ComSpec ?? 'C:\\Windows\\System32\\cmd.exe',
-      args: `/d /s /c "${linha}"`,
+      ...peloCmd(programa, args),
       env,
       ...(texto ? { colar: texto } : {})
     }
@@ -122,6 +126,19 @@ export class Agentes {
     const antes = this.situacoes.get(id)
     if (antes && antes.agente !== 'claude' && antes.estado !== 'esperando') {
       this.definir(id, { ...antes, estado: 'esperando', desde: Date.now() })
+    }
+  }
+
+  /** O chat já sabe em que pé está; aqui só passa a valer para o cartão, a aba e os avisos. */
+  informar(id: string, estado: EstadoDoAgente, sessao: string | null): void {
+    const antes = this.situacoes.get(id)
+    if (antes) {
+      this.definir(id, {
+        agente: antes.agente,
+        estado,
+        desde: estado === antes.estado ? antes.desde : Date.now(),
+        ...(sessao ? { sessao } : {})
+      })
     }
   }
 
@@ -174,6 +191,34 @@ export class Agentes {
       }
     })
   }
+}
+
+function peloCmd(programa: string, args: string[]): { programa: string; args: string } {
+  const linha = [programa, ...args].map((a) => `"${a}"`).join(' ')
+  return {
+    programa: process.env.ComSpec ?? 'C:\\Windows\\System32\\cmd.exe',
+    args: `/d /s /c "${linha}"`
+  }
+}
+
+/** O Claude Code sem terminal. Os argumentos vêm só do app, nunca do que o usuário escreve. */
+export function comandoDoClaude(args: string[]): {
+  programa: string
+  args: string[]
+  literal: boolean
+} {
+  const claude = acharPrograma('claude')
+  if (!claude) {
+    throw new ErroDoApp('agente-ausente', 'Claude')
+  }
+  if (process.platform !== 'win32') {
+    return { ...peloShell(claude, args), literal: false }
+  }
+  if (/\.exe$/i.test(claude)) {
+    return { programa: claude, args, literal: false }
+  }
+  const { programa, args: linha } = peloCmd(claude, args)
+  return { programa, args: [linha], literal: true }
 }
 
 /** Passa pelo shell do usuário só para carregar o ambiente dele (PATH, chaves). */

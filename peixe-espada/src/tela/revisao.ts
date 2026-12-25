@@ -1,7 +1,8 @@
 import { toast } from 'sonner'
 import { create } from 'zustand'
 import { layoutVazio, novoId, todasAsAbas } from '../comum/layout'
-import { app } from './estado'
+import { enviarNoChat } from './chats'
+import { app, mostrarErro } from './estado'
 import { mostrarTerminal } from './lib/agentes'
 import { pegarTerminal } from './lib/terminais'
 import { t } from './lib/textos'
@@ -49,7 +50,11 @@ export function pedirAoAgente(tarefaId: string, texto: string): boolean {
   const livre = comAgente.find((a) => a.estado !== 'trabalhando') ?? comAgente[0]
   if (livre) {
     mostrarTerminal(livre.id)
-    pegarTerminal(livre.id, tarefaId).enviar(texto)
+    if (todasAsAbas(layout!).some((a) => a.id === livre.id && a.tipo === 'chat')) {
+      enviarNoChat(livre.id, tarefaId, texto).catch(mostrarErro)
+    } else {
+      pegarTerminal(livre.id, tarefaId).enviar(texto)
+    }
     return true
   }
   const { config, instalados } = app()

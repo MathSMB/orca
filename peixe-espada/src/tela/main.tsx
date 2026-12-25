@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { I18nextProvider } from 'react-i18next'
 import { App } from './App'
 import { lerPasta } from './arvore'
+import { ligarChats } from './chats'
 import { iniciarEstado } from './estado'
 import './estilo.css'
 import { ligarAgentes } from './lib/agentes'
@@ -17,6 +18,7 @@ await Promise.all([iniciarEstado(), document.fonts.load("13px 'Geist Mono'")])
 ligarTerminais()
 ligarAgentes()
 ligarGit()
+ligarChats()
 ligarAtalhos()
 ouvir('arquivo:mudou', ({ tarefaId, pasta }) => {
   void lerPasta(tarefaId, pasta)

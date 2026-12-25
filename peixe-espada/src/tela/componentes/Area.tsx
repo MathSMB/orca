@@ -3,6 +3,7 @@ import {
   FileCode2,
   FileDiff,
   Globe,
+  MessageSquare,
   Moon,
   Rows2,
   Sparkles,
@@ -27,12 +28,14 @@ import {
   type No
 } from '../../comum/layout'
 import { app, useApp, useLayoutAtivo } from '../estado'
+import { trocarFormato } from '../chats'
 import { atalhoDe, mostrarAtalho } from '../lib/comandos'
 import { MenuDeNovaAba } from './NovaAba'
 import { Sinal } from './Sinal'
 import { TIPO_ABA } from '../lib/arrastar'
 import { chave } from '../lib/documentos'
 import { PainelArquivo } from './PainelArquivo'
+import { PainelChat } from './PainelChat'
 import { PainelMudanca } from './PainelMudanca'
 import { PainelTerminal } from './PainelTerminal'
 import {
@@ -51,6 +54,8 @@ export function nomeDaAba(aba: Aba, shells: Record<string, string>, padrao: stri
       return aba.titulo ?? shells[aba.id] ?? padrao
     case 'navegador':
       return URL.canParse(aba.endereco) ? new URL(aba.endereco).host : aba.endereco
+    case 'chat':
+      return aba.titulo ?? 'Chat'
     default:
       return aba.caminho.split('/').at(-1)!
   }
@@ -61,7 +66,8 @@ function IconeDaAba({ aba }: { aba: Aba }) {
     terminal: SquareTerminal,
     arquivo: FileCode2,
     mudanca: FileDiff,
-    navegador: Globe
+    navegador: Globe,
+    chat: MessageSquare
   }[aba.tipo]
   return <Icone />
 }
@@ -69,7 +75,12 @@ function IconeDaAba({ aba }: { aba: Aba }) {
 function focarConteudo(grupoId: string): void {
   document
     .querySelector<HTMLElement>(
-      ['.xterm-helper-textarea', '.native-edit-context', '.monaco-editor textarea']
+      [
+        '.xterm-helper-textarea',
+        '[role=log] ~ textarea',
+        '.native-edit-context',
+        '.monaco-editor textarea'
+      ]
         .map((alvo) => `[data-grupo="${grupoId}"] ${alvo}`)
         .join(',')
     )
@@ -94,7 +105,12 @@ function OrelhaDaAba({ aba, visivel, grupo }: { aba: Aba; visivel: boolean; grup
     <MenuDeContexto
       itens={
         <>
-          {aba.tipo === 'terminal' && (
+          {aba.tipo === 'terminal' && aba.agente === 'claude' && aba.sessao && (
+            <ItemDeContexto onSelect={() => void trocarFormato(aba.id, aba.sessao!, 'chat')}>
+              {t('chat.paraChat')}
+            </ItemDeContexto>
+          )}
+          {(aba.tipo === 'terminal' || aba.tipo === 'chat') && (
             <ItemDeContexto onSelect={() => setTimeout(() => setRenomeando(true))}>
               {t('renomear')}
             </ItemDeContexto>
@@ -139,7 +155,7 @@ function OrelhaDaAba({ aba, visivel, grupo }: { aba: Aba; visivel: boolean; grup
         onClick={() => !renomeando && focarConteudo(grupo.id)}
         onAuxClick={(e) => e.button === 1 && fecharAba(aba.id)}
         onDoubleClick={() =>
-          aba.tipo === 'terminal'
+          aba.tipo === 'terminal' || aba.tipo === 'chat'
             ? setRenomeando(true)
             : mudarLayout((l) => trocarAba(l, aba.id, firme))
         }
@@ -314,6 +330,8 @@ function Conteudo({ aba, tarefaId }: { aba: Aba; tarefaId: string }): ReactNode 
       return <PainelTerminal key={aba.id} id={aba.id} tarefaId={tarefaId} />
     case 'arquivo':
       return <PainelArquivo key={aba.caminho} tarefaId={tarefaId} caminho={aba.caminho} />
+    case 'chat':
+      return <PainelChat key={aba.id} aba={aba} tarefaId={tarefaId} />
     case 'mudanca':
       return <PainelMudanca key={`${aba.contra}:${aba.caminho}`} tarefaId={tarefaId} aba={aba} />
     default:
@@ -328,8 +346,14 @@ function GrupoVazio() {
     <div className="m-auto flex flex-col items-center gap-3 text-fraco">
       <p>{t('vazio.tarefa')}</p>
       <div className="flex gap-2">
+        {instalados.includes('claude') && (
+          <Botao onClick={() => app().abrirChat()}>
+            <MessageSquare />
+            {t('chat')}
+          </Botao>
+        )}
         {instalados.slice(0, 2).map((id) => (
-          <Botao key={id} onClick={() => app().abrirTerminal({ agente: id })}>
+          <Botao key={id} tom="discreto" onClick={() => app().abrirTerminal({ agente: id })}>
             <Sparkles />
             {acharAgente(id)!.nome}
           </Botao>
