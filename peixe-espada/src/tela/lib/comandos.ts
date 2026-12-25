@@ -61,6 +61,12 @@ export const comandos: Comando[] = [
     fazer: () => app().abrirDialogo({ tipo: 'paleta', modo: 'tudo' })
   },
   {
+    id: 'configuracoes',
+    nome: 'config',
+    atalho: 'Mod+,',
+    fazer: () => app().abrirDialogo({ tipo: 'configuracoes' })
+  },
+  {
     id: 'salvar',
     nome: 'arquivo.salvar',
     atalho: 'Mod+S',
@@ -170,7 +176,12 @@ export const comandos: Comando[] = [
 
 /** O atalho em vigor, já com `Mod` trocado: "Ctrl+Shift+T". */
 export function atalhoDe(id: string): string {
-  const mac = app().plataforma === 'darwin'
+  const { plataforma, config } = app()
+  const personalizado = config.atalhos[id]
+  if (personalizado !== undefined) {
+    return personalizado
+  }
+  const mac = plataforma === 'darwin'
   const padrao = comandos.find((c) => c.id === id)?.atalho
   const escolhido = Array.isArray(padrao) ? padrao[mac ? 0 : 1] : padrao
   return (escolhido ?? '').replace('Mod', mac ? 'Meta' : 'Ctrl')
@@ -211,7 +222,7 @@ export function ligarAtalhos(): void {
       const tecla = teclaDoEvento(evento)
       const numero = /^(?:Ctrl|Meta)\+([1-9])$/.exec(tecla)?.[1]
       const tarefa = numero && tarefasEmOrdem()[Number(numero) - 1]
-      const comando = comandos.find((c) => c.atalho && atalhoDe(c.id) === tecla)
+      const comando = comandos.find((c) => atalhoDe(c.id) === tecla)
       if (!tarefa && !comando) {
         return
       }

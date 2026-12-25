@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { acharAgente } from '../../comum/agentes'
 import type { Projeto, RiscoDeApagar, Tarefa } from '../../comum/contrato'
-import { app, mostrarErro, useApp, type Dialogo } from '../estado'
+import { app, mostrarErro, nomeDoAgente, useApp, type Dialogo } from '../estado'
 import { salvar } from '../lib/documentos'
 import { pedir } from '../lib/sistema'
+import { Configuracoes } from './Configuracoes'
 import { Paleta } from './Paleta'
 import { Botao, Campo, classeCampo, cx, Janela } from './ui'
 
@@ -135,7 +135,7 @@ function NovaTarefa({
             >
               {instalados.map((id) => (
                 <option key={id} value={id}>
-                  {acharAgente(id)?.nome}
+                  {nomeDoAgente(id)}
                 </option>
               ))}
               <option value="">{t('tarefa.semAgente')}</option>
@@ -385,6 +385,9 @@ export function Dialogos() {
   }
   if (dialogo.tipo === 'paleta') {
     return <Paleta modo={dialogo.modo} />
+  }
+  if (dialogo.tipo === 'configuracoes') {
+    return <Configuracoes />
   }
   if (dialogo.tipo === 'fechar-sujo') {
     return <FecharSujo abaId={dialogo.abaId} qual={dialogo.qual} />

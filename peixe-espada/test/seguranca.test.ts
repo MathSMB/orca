@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { esquemaMudancaDeConfig } from '../src/comum/contrato'
 import { lerEndereco, servidoresNoTexto } from '../src/comum/endereco'
 import { atender, type Atendentes } from '../src/sistema/ponte'
 import { enderecoPermitido } from '../src/sistema/links'
@@ -24,6 +25,12 @@ test('o sistema só atende o que está no contrato, no formato certo', async () 
     expect(await atender(atendentes, nome, dados)).toMatchObject({ ok: false })
   }
   expect(escritos).toEqual(['ls'])
+})
+
+test('mudar uma configuração não mexe nas outras', () => {
+  expect(esquemaMudancaDeConfig.parse({ tema: 'escuro' })).toEqual({ tema: 'escuro' })
+  expect(esquemaMudancaDeConfig.safeParse({ tema: 'roxo' }).success).toBe(false)
+  expect(esquemaMudancaDeConfig.safeParse({ outro: 1 }).success).toBe(false)
 })
 
 test('só endereços seguros saem do app', () => {

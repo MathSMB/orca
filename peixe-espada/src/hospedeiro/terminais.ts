@@ -19,6 +19,8 @@ export interface AbrirTerminal {
   pasta?: string | undefined
   env?: Record<string, string>
   agente?: string | undefined
+  /** Agente cadastrado pelo usuário, que não está na nossa lista. */
+  proprio?: { nome: string; comando: string } | undefined
   pedido?: string | undefined
   sessao?: string | undefined
 }
@@ -100,7 +102,7 @@ export class Terminais {
     const vivo: Vivo = {
       dono: pedido.dono,
       processo,
-      shell: comando ? acharAgente(pedido.agente)!.nome : nome,
+      shell: comando ? (pedido.proprio ?? acharAgente(pedido.agente)!).nome : nome,
       vazao: new Vazao(
         () => vivo.processo.pause(),
         () => vivo.processo.resume()

@@ -12,7 +12,6 @@ import {
 } from 'lucide-react'
 import { useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { acharAgente } from '../../comum/agentes'
 import {
   abaVisivel,
   ativarAba,
@@ -27,7 +26,7 @@ import {
   type Grupo,
   type No
 } from '../../comum/layout'
-import { app, useApp, useLayoutAtivo } from '../estado'
+import { app, nomeDoAgente, useApp, useLayoutAtivo } from '../estado'
 import { trocarFormato } from '../chats'
 import { atalhoDe, mostrarAtalho } from '../lib/comandos'
 import { MenuDeNovaAba } from './NovaAba'
@@ -141,9 +140,7 @@ function OrelhaDaAba({ aba, visivel, grupo }: { aba: Aba; visivel: boolean; grup
       }
     >
       <div
-        role="tab"
-        tabIndex={visivel ? 0 : -1}
-        aria-selected={visivel}
+        role="presentation"
         draggable={!renomeando}
         data-aba={aba.id}
         onDragStart={(e) => {
@@ -164,13 +161,11 @@ function OrelhaDaAba({ aba, visivel, grupo }: { aba: Aba; visivel: boolean; grup
             ? setRenomeando(true)
             : mudarLayout((l) => trocarAba(l, aba.id, firme))
         }
-        onKeyDown={(e) => e.key === 'Enter' && mudarLayout((l) => ativarAba(l, aba.id))}
         className={cx(
           'group/aba flex h-[26px] max-w-52 min-w-20 shrink items-center gap-1.5 rounded-md pr-1 pl-2.5 text-fraco hover:bg-passar [&_svg]:size-3.5 [&_svg]:shrink-0',
           visivel && 'bg-ativo text-texto hover:bg-ativo'
         )}
       >
-        {situacao ? <Sinal estado={situacao.estado} /> : <IconeDaAba aba={aba} />}
         {renomeando ? (
           <input
             autoFocus
@@ -189,20 +184,37 @@ function OrelhaDaAba({ aba, visivel, grupo }: { aba: Aba; visivel: boolean; grup
             className="w-24 min-w-0 flex-1 bg-transparent outline-none select-text"
           />
         ) : (
-          <span
-            className={cx(
-              'min-w-0 flex-1 truncate',
-              naoLido && 'font-semibold text-texto',
-              'previa' in aba && aba.previa && 'italic'
-            )}
+          <div
+            role="tab"
+            tabIndex={visivel ? 0 : -1}
+            aria-selected={visivel}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                mudarLayout((l) => ativarAba(l, aba.id))
+              } else if (e.key === 'Delete') {
+                fecharAba(aba.id)
+              }
+            }}
+            className="flex min-w-0 flex-1 items-center gap-1.5 rounded"
           >
-            {nome}
-          </span>
+            {situacao ? <Sinal estado={situacao.estado} /> : <IconeDaAba aba={aba} />}
+            <span
+              className={cx(
+                'min-w-0 flex-1 truncate',
+                naoLido && 'font-semibold text-texto',
+                'previa' in aba && aba.previa && 'italic'
+              )}
+            >
+              {nome}
+            </span>
+          </div>
         )}
         <button
           type="button"
+          // Só para o mouse: pelo teclado, Delete na aba, o atalho ou o menu fazem o mesmo.
+          aria-hidden
           tabIndex={-1}
-          aria-label={`${t('aba.fechar')}: ${nome}`}
+          title={t('aba.fechar')}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => fecharAba(aba.id)}
           className={cx(
@@ -362,7 +374,7 @@ function GrupoVazio() {
         {instalados.slice(0, 2).map((id) => (
           <Botao key={id} tom="discreto" onClick={() => app().abrirTerminal({ agente: id })}>
             <Sparkles />
-            {acharAgente(id)!.nome}
+            {nomeDoAgente(id)}
           </Botao>
         ))}
         <Botao tom="discreto" onClick={() => app().abrirTerminal()}>

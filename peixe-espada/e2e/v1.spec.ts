@@ -66,15 +66,14 @@ test('V1: terminal digita, cola, segura muita saída e avisa ao fechar', async (
 
 test('V1: idioma e tema mudam na hora e ficam guardados', async () => {
   const primeiro = await abrir()
-  await primeiro.tela.getByRole('button', { name: 'Tema' }).click()
-  await primeiro.tela.getByRole('menuitemradio', { name: 'Claro' }).click()
-  await primeiro.tela.getByRole('button', { name: 'Idioma' }).click()
-  await primeiro.tela.getByRole('menuitemradio', { name: 'English' }).click()
-  await expect(primeiro.tela.getByRole('button', { name: 'Theme' })).toBeVisible()
+  await primeiro.tela.getByRole('button', { name: 'Configurações' }).click()
+  await primeiro.tela.getByRole('combobox', { name: 'Tema' }).selectOption('claro')
+  await primeiro.tela.getByRole('combobox', { name: 'Idioma' }).selectOption('en')
+  await expect(primeiro.tela.getByRole('combobox', { name: 'Theme' })).toBeVisible()
   await fotografar(primeiro.tela, 'v1-claro')
   await primeiro.app.close()
   const segundo = await abrir(primeiro.dados)
-  await expect(segundo.tela.getByRole('button', { name: 'Theme' })).toBeVisible()
+  await expect(segundo.tela.getByRole('button', { name: 'Settings' })).toBeVisible()
   expect(
     await segundo.tela.evaluate(() => matchMedia('(prefers-color-scheme: light)').matches)
   ).toBe(true)

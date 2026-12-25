@@ -1,15 +1,28 @@
 appId: dev.peixe-espada.app
 productName: Peixe-espada
+copyright: MIT, contribuidores do Peixe-espada
 files:
   - out/**
   # O Windows usa os binários prontos que vêm no pacote; o compilado aqui é do sistema de quem empacota.
-  - '!node_modules/node-pty/build/**'
-  - '!node_modules/node-pty/{deps,src,third_party}/**'
-  - '!node_modules/node-pty/prebuilds/darwin-*/**'
+  - '!**/node_modules/node-pty/build/**'
+  - '!**/node_modules/node-pty/{deps,src,third_party,scripts}/**'
+  - '!**/node_modules/node-pty/prebuilds/darwin-*/**'
+  - '!**/node_modules/node-pty/prebuilds/win32-arm64/**'
   - '!**/*.pdb'
 asarUnpack:
-  - node_modules/node-pty/**
-  - node_modules/@vscode/ripgrep*/**
+  - '**/node_modules/node-pty/**'
+  - '**/node_modules/@vscode/ripgrep*/**'
 npmRebuild: false
 win:
+  target:
+    - target: nsis
+      arch: x64
+    - target: zip
+      arch: x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  artifactName: Peixe-espada-Instalador.exe
+zip:
   artifactName: peixe-espada-windows.zip

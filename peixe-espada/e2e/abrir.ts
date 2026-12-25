@@ -15,8 +15,13 @@ export async function abrir(
   env: Record<string, string> = {}
 ): Promise<Aberto> {
   // O isolamento de processos do Chromium não funciona nas máquinas Linux da CI.
-  const args = process.platform === 'linux' ? ['--no-sandbox', '.'] : ['.']
+  const empacotado = process.env.PEIXE_EMPACOTADO
+  const args = [
+    ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
+    ...(empacotado ? [] : ['.'])
+  ]
   const app = await _electron.launch({
+    ...(empacotado ? { executablePath: empacotado } : {}),
     args: [...args, '--lang=pt-BR'],
     env: {
       ...(process.env as Record<string, string>),

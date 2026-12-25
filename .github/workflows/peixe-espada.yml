@@ -45,3 +45,17 @@ jobs:
           name: fotos-${{ matrix.sistema }}
           path: peixe-espada/fotos/
           if-no-files-found: ignore
+      - if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: pnpm empacotar:windows
+      - name: O app instalado abre e roda um terminal
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: pnpm exec playwright test empacotado
+        env:
+          PEIXE_EMPACOTADO: dist/win-unpacked/Peixe-espada.exe
+      - if: ${{ !cancelled() && runner.os == 'Windows' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: peixe-espada-windows
+          path: |
+            peixe-espada/dist/Peixe-espada-Instalador.exe
+            peixe-espada/dist/peixe-espada-windows.zip

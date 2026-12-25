@@ -1,6 +1,6 @@
 import { toast } from 'sonner'
 import { create } from 'zustand'
-import type { Situacao } from '../comum/agentes'
+import { acharAgente, type Situacao } from '../comum/agentes'
 import type { EstadoDoGit } from '../comum/mudancas'
 import { ErroDoApp, esquemaConfig, type Config, type Inicio, type Lista } from '../comum/contrato'
 import {
@@ -32,6 +32,7 @@ export type Dialogo =
   | { tipo: 'renomear-tarefa'; id: string }
   | { tipo: 'apagar-tarefa'; id: string }
   | { tipo: 'clonar' }
+  | { tipo: 'configuracoes' }
   | { tipo: 'projeto'; id: string }
   | { tipo: 'paleta'; modo: 'arquivos' | 'tudo' }
   | { tipo: 'fechar-sujo'; abaId: string; qual: string }
@@ -88,6 +89,7 @@ interface EstadoDoApp extends Omit<Inicio, 'layouts' | 'tarefaAtiva' | 'vivos'> 
   marcarNaoLido(id: string, naoLido: boolean): void
   definirShell(id: string, shell: string): void
   mudarConfig(mudanca: Partial<Config>): Promise<void>
+  lerInstalados(): Promise<void>
   receberLista(lista: Lista): void
   ativar(tarefaId: string | null): void
   ativarNova(tarefaId: string, agente?: string, pedido?: string): void
@@ -231,6 +233,10 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
     const { config, idioma } = await pedir('config:gravar', mudanca)
     mudarIdioma(idioma)
     set({ config, idioma })
+  },
+
+  async lerInstalados() {
+    set({ instalados: await pedir('agente:instalados') })
   },
 
   receberLista({ projetos, tarefas }) {
@@ -377,6 +383,10 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
 /** O estado agora, para usar fora do desenho da tela: cliques, atalhos, avisos. */
 export const app = (): EstadoDoApp => useApp.getState()
 
+/** Nome de um agente da nossa lista ou cadastrado pelo usuário. */
+export const nomeDoAgente = (id: string): string =>
+  (acharAgente(id) ?? app().config.agentesProprios.find((a) => a.id === id))?.nome ?? id
+
 export function textoDoErro(erro: unknown): string {
   const { codigo, detalhe } =
     erro instanceof ErroDoApp ? erro : { codigo: 'falha', detalhe: String((erro as Error).message) }
@@ -412,7 +422,7 @@ export async function iniciarEstado(): Promise<void> {
       }, layout)
       return [id, completo] as const
     })
-  void pedir('agente:instalados').then((instalados) => useApp.setState({ instalados }))
+  void app().lerInstalados()
   useApp.setState({ ...inicio, layouts: Object.fromEntries(lidos) })
   const existe = inicio.tarefas.some((x) => x.id === tarefaAtiva)
   app().ativar(existe ? tarefaAtiva : (inicio.tarefas[0]?.id ?? null))

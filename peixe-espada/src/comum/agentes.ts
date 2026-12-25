@@ -61,6 +61,11 @@ export const agentes: Agente[] = [
 export const acharAgente = (id: string | undefined): Agente | undefined =>
   agentes.find((a) => a.id === id)
 
+/** "aider --modelo x" vira programa e argumentos; aspas juntam palavras. */
+export function separarComando(comando: string): string[] {
+  return [...comando.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((a) => a[1] ?? a[2] ?? a[3]!)
+}
+
 /**
  * `aberto` é o que dizemos quando não há como saber mais: o agente está ali, e só.
  * Informação errada é pior do que nenhuma.

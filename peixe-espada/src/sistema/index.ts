@@ -19,7 +19,7 @@ import {
   type Rascunho
 } from '../comum/contrato'
 import { criarTextos, escolherIdioma } from '../comum/textos'
-import { agentes } from '../comum/agentes'
+import { agentes, separarComando } from '../comum/agentes'
 import { Hospedeiro } from './hospedeiro'
 import { medir } from './recursos'
 import { lerArea } from './area'
@@ -58,7 +58,7 @@ async function iniciar(): Promise<void> {
   session.defaultSession.setSpellCheckerEnabled(false)
   servirTela()
   const pasta = app.getPath('userData')
-  abrirRegistro(pasta)
+  const registro = abrirRegistro(pasta)
   registrar('info', 'inicio', `${app.getVersion()} ${process.platform}`)
   const dados = new Dados(join(pasta, 'peixe-espada.db'))
   const hospedeiro = new Hospedeiro(
@@ -200,6 +200,7 @@ async function iniciar(): Promise<void> {
       dados.apagar(chaveDaTela)
       const aberto = await hospedeiro.pedir('abrir', {
         ...pedido,
+        proprio: dados.config().agentesProprios.find((a) => a.id === pedido.agente),
         dono: tarefaId,
         pasta: projetos.pasta(tarefaId),
         env: {
@@ -209,9 +210,13 @@ async function iniciar(): Promise<void> {
       })
       return antes && !aberto.tela ? { ...aberto, antes } : aberto
     },
+    'registro:mostrar': () => shell.showItemInFolder(registro),
     'agente:instalados': () => {
       esquecerProgramas()
-      return agentes.filter((a) => acharPrograma(a.programa)).map((a) => a.id)
+      const proprios = dados
+        .config()
+        .agentesProprios.filter((a) => acharPrograma(separarComando(a.comando)[0] ?? ''))
+      return [...agentes.filter((a) => acharPrograma(a.programa)), ...proprios].map((a) => a.id)
     },
     'agente:conversas': ({ tarefaId }) => conversasDoClaude(projetos.pasta(tarefaId)),
     avisar: ({ titulo, texto, terminalId }) => {

@@ -12,7 +12,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { acharAgente } from '../../comum/agentes'
 import type { Conversa } from '../../comum/contrato'
-import { app, mostrarErro, useApp } from '../estado'
+import { app, mostrarErro, nomeDoAgente, useApp } from '../estado'
 import { atalhoDe, mostrarAtalho } from '../lib/comandos'
 import { pedir } from '../lib/sistema'
 import { classeItem, classeMenu, Item, Menu, Separador } from './ui'
@@ -91,7 +91,7 @@ export function MenuDeNovaAba({ grupoId }: { grupoId: string }) {
       {instalados.map((id) => (
         <Item key={id} onSelect={() => app().abrirTerminal({ grupoId, agente: id })}>
           <Sparkles />
-          {acharAgente(id)!.nome}
+          {nomeDoAgente(id)}
         </Item>
       ))}
       {instalados.includes('claude') ? (

@@ -41,11 +41,18 @@ jobs:
           name: fotos-${{ matrix.sistema }}
           path: fotos/
           if-no-files-found: ignore
-      - name: Gerar o zip para Windows
+      - name: Gerar o instalador e o zip para Windows
         if: runner.os == 'Windows'
-        run: pnpm zip:windows
+        run: pnpm empacotar:windows
+      - name: O app empacotado abre e roda um terminal
+        if: runner.os == 'Windows'
+        run: pnpm exec playwright test empacotado
+        env:
+          PEIXE_EMPACOTADO: dist/win-unpacked/Peixe-espada.exe
       - if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
           name: peixe-espada-windows
-          path: dist/peixe-espada-windows.zip
+          path: |
+            dist/Peixe-espada-Instalador.exe
+            dist/peixe-espada-windows.zip

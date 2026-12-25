@@ -22,11 +22,33 @@ export const esquemaConfig = z.object({
   /** Notificações do sistema quando um agente termina ou precisa do usuário. */
   avisos: z.boolean().default(true),
   agentePreferido: z.string().max(40).default('claude'),
+  /** Só os atalhos que o usuário trocou. */
+  atalhos: z.record(z.string().max(40), z.string().max(40)).default({}),
+  agentesProprios: z
+    .array(
+      z.object({
+        id: z.string().regex(/^proprio-[\w-]+$/),
+        nome: z.string().min(1).max(40),
+        comando: z.string().min(1).max(300)
+      })
+    )
+    .max(20)
+    .default([]),
   direitaAberta: z.boolean().default(false),
   direitaLargura: z.number().int().min(220).max(640).default(300),
   direitaAba: z.enum(['arquivos', 'busca', 'git', 'github']).default('arquivos')
 })
 export type Config = z.infer<typeof esquemaConfig>
+
+/**
+ * Só o que mudou, sem completar o resto: `partial()` manteria os valores padrão, e trocar o tema
+ * apagaria os atalhos do usuário.
+ */
+export const esquemaMudancaDeConfig = z.strictObject(
+  Object.fromEntries(
+    Object.entries(esquemaConfig.shape).map(([nome, campo]) => [nome, campo.unwrap().optional()])
+  )
+) as unknown as z.ZodType<Partial<Config>, Partial<Config>>
 
 export const esquemaBusca = z.strictObject({
   texto: z.string().min(1).max(2000),
@@ -122,7 +144,7 @@ export type Lido =
 
 export const pedidos = {
   'app:inicio': z.undefined(),
-  'config:gravar': esquemaConfig.partial(),
+  'config:gravar': esquemaMudancaDeConfig,
   'layout:gravar': z.strictObject({ tarefaId: id, layout: z.unknown() }),
   'tarefa:ativar': z.strictObject({ id }),
   'projeto:escolher': z.undefined(),
@@ -161,6 +183,7 @@ export const pedidos = {
   'tarefa:acordar': z.strictObject({ id }),
   'recursos:ler': z.undefined(),
   'terminais:encerrar': z.undefined(),
+  'registro:mostrar': z.undefined(),
   'agente:instalados': z.undefined(),
   'agente:conversas': z.strictObject({ tarefaId: id }),
   avisar: z.strictObject({
@@ -357,6 +380,7 @@ export interface Respostas {
   'tarefa:acordar': Lista
   'recursos:ler': { tarefas: Recurso[]; app: number }
   'terminais:encerrar': void
+  'registro:mostrar': void
   'agente:instalados': string[]
   'agente:conversas': Conversa[]
   avisar: void

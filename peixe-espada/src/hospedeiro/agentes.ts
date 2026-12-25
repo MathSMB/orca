@@ -8,6 +8,7 @@ import {
   acharAgente,
   lerEntrada,
   lerGancho,
+  separarComando,
   type EstadoDoAgente,
   type Situacao
 } from '../comum/agentes'
@@ -73,20 +74,43 @@ export class Agentes {
   preparar(
     id: string,
     agenteId: string,
-    { pedido, sessao }: { pedido?: string | undefined; sessao?: string | undefined }
+    {
+      pedido,
+      sessao,
+      proprio
+    }: {
+      pedido?: string | undefined
+      sessao?: string | undefined
+      proprio?: { nome: string; comando: string } | undefined
+    }
   ): Comando {
-    const agente = acharAgente(agenteId)
+    const [nomeDoPrograma = '', ...fixos] = proprio ? separarComando(proprio.comando) : []
+    const agente = proprio
+      ? {
+          id: agenteId,
+          programa: nomeDoPrograma,
+          comPedido: () => [],
+          ...proprio,
+          retomar: undefined
+        }
+      : acharAgente(agenteId)
     const programa = agente && acharPrograma(agente.programa)
     if (!agente || !programa) {
       throw new ErroDoApp('agente-ausente', agente?.nome ?? agenteId)
     }
-    const args = agente.id === 'claude' ? ['--settings', this.ajustes] : []
+    const args = agente.id === 'claude' ? ['--settings', this.ajustes] : fixos
     if (sessao && agente.retomar && /^[\w-]{8,64}$/.test(sessao)) {
       args.push(...agente.retomar(sessao))
     }
     const env = { PEIXE_TERMINAL: id, PEIXE_SENHA: this.senha }
     // Um traço no começo faria o pedido ser lido como opção do programa.
     const texto = pedido?.trim().replace(/^-/, ' -')
+    if (proprio && texto) {
+      // Não sabemos como este programa recebe pedidos; colar funciona em qualquer um.
+      const base =
+        process.platform === 'win32' ? naoUnix(programa, args) : peloShell(programa, args)
+      return { ...base, env, colar: texto }
+    }
     if (process.platform !== 'win32') {
       if (texto) {
         args.push(...agente.comPedido(texto))
@@ -192,6 +216,9 @@ export class Agentes {
     })
   }
 }
+
+const naoUnix = (programa: string, args: string[]) =>
+  /\.exe$/i.test(programa) ? { programa, args } : peloCmd(programa, args)
 
 function peloCmd(programa: string, args: string[]): { programa: string; args: string } {
   const linha = [programa, ...args].map((a) => `"${a}"`).join(' ')

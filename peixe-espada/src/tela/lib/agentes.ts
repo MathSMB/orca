@@ -1,6 +1,6 @@
-import { acharAgente, type EstadoDoAgente, type Situacao } from '../../comum/agentes'
+import type { EstadoDoAgente, Situacao } from '../../comum/agentes'
 import { abaVisivel, ativarAba, grupoComFoco, todasAsAbas, trocarAba } from '../../comum/layout'
-import { app } from '../estado'
+import { app, nomeDoAgente } from '../estado'
 import { relerGit } from './git'
 import { mandar, ouvir } from './sistema'
 import { t } from './textos'
@@ -15,7 +15,7 @@ export function maisUrgente(situacoes: Situacao[]): Situacao | undefined {
 }
 
 export const descrever = (s: Situacao): string =>
-  t(`agente.${s.estado}`, { agente: acharAgente(s.agente)?.nome ?? s.agente })
+  t(`agente.${s.estado}`, { agente: nomeDoAgente(s.agente) })
 
 const tarefaDoTerminal = (id: string): string | undefined =>
   Object.entries(app().layouts).find(([, l]) => todasAsAbas(l).some((a) => a.id === id))?.[0]
