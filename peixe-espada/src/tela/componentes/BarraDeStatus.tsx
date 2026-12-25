@@ -1,6 +1,7 @@
 import { GitBranch, Languages, SunMoon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '../estado'
+import { Recursos } from './Recursos'
 import { Escolha, Menu } from './ui'
 
 const classe = 'flex h-5 items-center gap-1.5 rounded px-1.5 hover:bg-passar [&_svg]:size-3.5'
@@ -24,7 +25,7 @@ export function BarraDeStatus() {
         </span>
       )}
       <span className="flex-1" />
-      {quantos > 0 && <span className="px-1.5">{t('agentes', { count: quantos })}</span>}
+      <Recursos quantos={quantos} />
       <Menu
         gatilho={
           <button type="button" className={classe}>

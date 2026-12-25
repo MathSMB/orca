@@ -2,7 +2,7 @@ import { acharAgente, type EstadoDoAgente, type Situacao } from '../../comum/age
 import { abaVisivel, ativarAba, grupoComFoco, todasAsAbas, trocarAba } from '../../comum/layout'
 import { app } from '../estado'
 import { relerGit } from './git'
-import { ouvir, pedir } from './sistema'
+import { mandar, ouvir } from './sistema'
 import { t } from './textos'
 
 const urgencia: EstadoDoAgente[] = ['esperando', 'trabalhando', 'pronto', 'aberto']
@@ -64,7 +64,7 @@ function aoMudar(id: string, situacao: Situacao | null): void {
   if (chamou && antes?.estado !== situacao.estado && !olhando(tarefaId, id)) {
     app().marcarNaoLido(id, true)
     const tarefa = app().tarefas.find((x) => x.id === tarefaId)
-    void pedir('avisar', {
+    mandar('avisar', {
       titulo: tarefa?.nome ?? '',
       texto: descrever(situacao),
       terminalId: id

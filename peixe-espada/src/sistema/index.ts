@@ -11,11 +11,17 @@ import {
 } from 'electron'
 import { release } from 'node:os'
 import { join } from 'node:path'
-import { ErroDoApp, esquemaConfig, type Config, type Rascunho } from '../comum/contrato'
+import {
+  ErroDoApp,
+  esquemaConfig,
+  type Avisos,
+  type Config,
+  type Rascunho
+} from '../comum/contrato'
 import { criarTextos, escolherIdioma } from '../comum/textos'
 import { agentes } from '../comum/agentes'
-import { Agentes } from '../hospedeiro/agentes'
-import { Terminais } from '../hospedeiro/terminais'
+import { Hospedeiro } from './hospedeiro'
+import { medir } from './recursos'
 import { lerArea } from './area'
 import { Dados } from './dados'
 import * as arquivos from './arquivos'
@@ -53,15 +59,21 @@ async function iniciar(): Promise<void> {
   abrirRegistro(pasta)
   registrar('info', 'inicio', `${app.getVersion()} ${process.platform}`)
   const dados = new Dados(join(pasta, 'peixe-espada.db'))
-  const agentesVivos = new Agentes(pasta, (id, situacao) =>
-    avisar('agente:situacao', { id, situacao })
+  const hospedeiro = new Hospedeiro(
+    pasta,
+    (noticia, conteudo) => {
+      const avisos = { dados: 'terminal:dados', fim: 'terminal:fim', situacao: 'agente:situacao' }
+      avisar(avisos[noticia] as 'terminal:dados', conteudo as Avisos['terminal:dados'])
+    },
+    () => avisar('terminais:cairam', null)
   )
-  await agentesVivos.ligar()
-  const terminais = new Terminais(
-    agentesVivos,
-    (id, texto) => avisar('terminal:dados', { id, texto }),
-    (id, codigo) => avisar('terminal:fim', { id, codigo })
-  )
+  /** Guarda o que está escrito nos terminais antes de encerrá-los. */
+  const guardarTelas = async (dono?: string) => {
+    const fotos = await hospedeiro.pedir('fotografar', dono ? { dono } : {})
+    for (const [id, foto] of Object.entries(fotos)) {
+      dados.gravar(`tela:${id}`, foto)
+    }
+  }
   const idiomaAtual = () => escolherIdioma(dados.config().idioma, app.getLocale())
   const textos = criarTextos(idiomaAtual())
   nativeTheme.themeSource = temas[dados.config().tema]
@@ -90,13 +102,14 @@ async function iniciar(): Promise<void> {
   }
 
   ligarPonte(tela, {
-    'app:inicio': () => ({
+    'app:inicio': async () => ({
       ...projetos.lista(),
       tarefaAtiva: (dados.ler('tarefaAtiva') as string | undefined) ?? null,
       layouts: Object.fromEntries(
         projetos.lista().tarefas.map(({ id }) => [id, dados.ler(`layout:${id}`)])
       ),
-      situacoes: agentesVivos.todas(),
+      situacoes: await hospedeiro.situacoes(),
+      vivos: await hospedeiro.pedir('processos', null),
       config: dados.config(),
       idioma: idiomaAtual(),
       plataforma: process.platform,
@@ -145,15 +158,33 @@ async function iniciar(): Promise<void> {
     },
     'tarefa:risco': ({ id }) => projetos.risco(id),
     'tarefa:apagar': async ({ id }) => {
-      await terminais.encerrarDe(id)
+      await hospedeiro.pedir('encerrarDe', { dono: id })
       observador.parar()
       await projetos.apagar(id)
       return projetos.lista()
     },
     'pasta:mostrar': async ({ tarefaId }) => void (await shell.openPath(projetos.pasta(tarefaId))),
-    'terminal:abrir': ({ tarefaId, ...pedido }) => {
+    'tarefa:dormir': async ({ id }) => {
+      await guardarTelas(id)
+      await hospedeiro.pedir('encerrarDe', { dono: id })
+      projetos.dormir(id, true)
+      return projetos.lista()
+    },
+    'tarefa:acordar': ({ id }) => {
+      projetos.dormir(id, false)
+      return projetos.lista()
+    },
+    'recursos:ler': async () => ({
+      tarefas: await medir(await hospedeiro.pedir('processos', null)),
+      app: app.getAppMetrics().reduce((soma, p) => soma + p.memory.workingSetSize * 1024, 0)
+    }),
+    'terminais:encerrar': () => hospedeiro.pedir('encerrarTodos', null),
+    'terminal:abrir': async ({ tarefaId, ...pedido }) => {
       const tarefa = projetos.tarefa(tarefaId)
-      return terminais.abrir({
+      const chaveDaTela = `tela:${pedido.id}`
+      const antes = dados.ler(chaveDaTela) as string | undefined
+      dados.apagar(chaveDaTela)
+      const aberto = await hospedeiro.pedir('abrir', {
         ...pedido,
         dono: tarefaId,
         pasta: projetos.pasta(tarefaId),
@@ -162,6 +193,7 @@ async function iniciar(): Promise<void> {
           PEIXE_PROJETO: projetos.projeto(tarefa.projetoId).caminho
         }
       })
+      return antes && !aberto.tela ? { ...aberto, antes } : aberto
     },
     'agente:instalados': () => {
       esquecerProgramas()
@@ -181,10 +213,10 @@ async function iniciar(): Promise<void> {
       })
       nota.show()
     },
-    'terminal:escrever': ({ id, texto }) => terminais.escrever(id, texto),
-    'terminal:tamanho': ({ id, colunas, linhas }) => terminais.tamanho(id, colunas, linhas),
-    'terminal:recebi': ({ id, quantos }) => terminais.recebi(id, quantos),
-    'terminal:encerrar': ({ id }) => terminais.encerrar(id),
+    'terminal:escrever': (pedido) => hospedeiro.pedir('escrever', pedido),
+    'terminal:tamanho': (pedido) => hospedeiro.pedir('tamanho', pedido),
+    'terminal:recebi': (pedido) => hospedeiro.pedir('recebi', pedido),
+    'terminal:encerrar': (pedido) => hospedeiro.pedir('encerrar', pedido),
     'arquivo:listar': ({ tarefaId, pasta: qual }) =>
       arquivos.listar(projetos.pasta(tarefaId), qual),
     'arquivo:ler': async ({ tarefaId, caminho }) => {
@@ -264,11 +296,6 @@ async function iniciar(): Promise<void> {
   const abrirJanela = () => {
     const nova = criarJanela(dados)
     janela = nova
-    nova.webContents.on('did-start-navigation', (evento) => {
-      if (evento.isMainFrame) {
-        terminais.semTela()
-      }
-    })
     nova.webContents.on('render-process-gone', (_evento, { reason }) => {
       registrar('erro', 'tela-caiu', reason)
       if (reason !== 'clean-exit') {
@@ -281,25 +308,38 @@ async function iniciar(): Promise<void> {
         return
       }
       evento.preventDefault()
-      void terminais.ocupados().then(async (ocupados) => {
+      const decidir = async () => {
+        const ocupados = await hospedeiro.pedir('ocupados', {})
         if (ocupados.length > 0) {
           const { response } = await dialog.showMessageBox(nova, {
-            type: 'warning',
+            type: 'question',
             message: textos.t('fechar.titulo'),
             detail: textos.t('fechar.detalhe', { count: ocupados.length }),
-            buttons: [textos.t('fechar.sim'), textos.t('cancelar')],
-            defaultId: 1,
-            cancelId: 1,
+            buttons: ['fechar.manter', 'fechar.encerrar', 'cancelar'].map((b) => textos.t(b)),
+            defaultId: 0,
+            cancelId: 2,
             noLink: true
           })
-          if (response !== 0) {
-            return
+          if (response === 0) {
+            return true
+          }
+          if (response !== 1) {
+            return false
           }
         }
-        liberado = true
-        terminais.encerrarTodos()
-        nova.close()
-      })
+        await guardarTelas()
+        await hospedeiro.pedir('encerrarTodos', null)
+        return true
+      }
+      void decidir()
+        // Se nem dá para perguntar, prender o usuário na janela seria pior.
+        .catch(() => true)
+        .then((podeFechar) => {
+          if (podeFechar) {
+            liberado = true
+            nova.close()
+          }
+        })
     })
     nova.on('focus', () => nova.flashFrame(false))
     nova.on('closed', () => {

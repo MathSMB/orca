@@ -1,8 +1,7 @@
 {
   "fechar.titulo": "Há algo rodando",
-  "fechar.detalhe_one": "Um terminal ainda está trabalhando. Se fechar, o que está rodando nele para.",
-  "fechar.detalhe_other": "{{count}} terminais ainda estão trabalhando. Se fechar, o que está rodando neles para.",
-  "fechar.sim": "Fechar mesmo assim",
+  "fechar.detalhe_one": "Um terminal está trabalhando. Ele pode continuar com a janela fechada e estará aqui quando você voltar.",
+  "fechar.detalhe_other": "{{count}} terminais estão trabalhando. Eles podem continuar com a janela fechada e estarão aqui quando você voltar.",
   "cancelar": "Cancelar",
   "terminal.fim": "O programa terminou (código {{codigo}}). Aperte Enter para abrir outro.",
   "terminal.falhou": "Não consegui abrir o terminal",
@@ -172,5 +171,18 @@
   "erro.ha-conflitos": "Resolva os conflitos antes de commitar.",
   "erro.sem-branch": "Você não está em nenhuma branch.",
   "erro.sem-remoto": "Este projeto ainda não tem um servidor para onde enviar.",
-  "erro.claude-falhou": "O Claude não respondeu: {{detalhe}}"
+  "erro.claude-falhou": "O Claude não respondeu: {{detalhe}}",
+  "fechar.manter": "Deixar rodando",
+  "fechar.encerrar": "Encerrar tudo",
+  "terminal.antes": "── sessão anterior ──",
+  "tarefa.dormir": "Pôr para dormir",
+  "tarefa.acordar": "Acordar",
+  "tarefa.dormindo": "Esta tarefa está dormindo e não gasta memória. Ao acordar, as abas voltam, e o Claude continua a conversa de onde parou.",
+  "recursos": "Memória por tarefa",
+  "recursos.app": "Peixe-espada",
+  "recursos.processos_one": "{{count}} processo",
+  "recursos.processos_other": "{{count}} processos",
+  "recursos.medindo": "Medindo…",
+  "erro.terminais-nao-abriram": "O processo dos terminais não iniciou. Tente de novo; se continuar, veja o registro do app.",
+  "erro.terminais-cairam": "O processo dos terminais caiu. Aperte Enter no terminal para abrir outro."
 }

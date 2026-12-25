@@ -1,8 +1,7 @@
 {
   "fechar.titulo": "Something is still running",
-  "fechar.detalhe_one": "One terminal is still working. If you close, whatever it is running will stop.",
-  "fechar.detalhe_other": "{{count}} terminals are still working. If you close, whatever they are running will stop.",
-  "fechar.sim": "Close anyway",
+  "fechar.detalhe_one": "One terminal is working. It can keep going with the window closed and will be here when you return.",
+  "fechar.detalhe_other": "{{count}} terminals are working. They can keep going with the window closed and will be here when you return.",
   "cancelar": "Cancel",
   "terminal.fim": "The program ended (code {{codigo}}). Press Enter to start another one.",
   "terminal.falhou": "Could not open the terminal",
@@ -172,5 +171,18 @@
   "erro.ha-conflitos": "Resolve the conflicts before committing.",
   "erro.sem-branch": "You are not on any branch.",
   "erro.sem-remoto": "This project has no remote to push to.",
-  "erro.claude-falhou": "Claude did not respond: {{detalhe}}"
+  "erro.claude-falhou": "Claude did not respond: {{detalhe}}",
+  "fechar.manter": "Keep running",
+  "fechar.encerrar": "Stop everything",
+  "terminal.antes": "── previous session ──",
+  "tarefa.dormir": "Put to sleep",
+  "tarefa.acordar": "Wake up",
+  "tarefa.dormindo": "This task is asleep and uses no memory. When it wakes up, the tabs come back and Claude continues the conversation.",
+  "recursos": "Memory by task",
+  "recursos.app": "Peixe-espada",
+  "recursos.processos_one": "{{count}} process",
+  "recursos.processos_other": "{{count}} processes",
+  "recursos.medindo": "Measuring…",
+  "erro.terminais-nao-abriram": "The terminals process did not start. Try again; if it persists, check the app log.",
+  "erro.terminais-cairam": "The terminals process crashed. Press Enter in the terminal to open another."
 }

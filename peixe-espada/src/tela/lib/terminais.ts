@@ -6,7 +6,7 @@ import { Terminal, type ITheme } from '@xterm/xterm'
 import { todasAsAbas } from '../../comum/layout'
 import { toast } from 'sonner'
 import { app, useApp } from '../estado'
-import { ouvir, pedir } from './sistema'
+import { mandar, ouvir, pedir } from './sistema'
 import { decidirTecla } from './teclas'
 import { t } from './textos'
 
@@ -99,7 +99,7 @@ export class TerminalNaTela {
     this.term.onData((texto) => this.digitar(texto))
     this.term.onResize(({ cols, rows }) => {
       if (this.estado === 'aberto') {
-        void pedir('terminal:tamanho', { id, colunas: cols, linhas: rows })
+        mandar('terminal:tamanho', { id, colunas: cols, linhas: rows })
       }
     })
     this.term.attachCustomKeyEventHandler((evento) => this.aoTeclar(evento))
@@ -139,8 +139,15 @@ export class TerminalNaTela {
 
   receber(texto: string): void {
     this.term.write(texto, () => {
-      void pedir('terminal:recebi', { id: this.id, quantos: texto.length })
+      mandar('terminal:recebi', { id: this.id, quantos: texto.length })
     })
+  }
+
+  /** O processo que guardava os terminais caiu; Enter abre outro. */
+  caiu(): void {
+    if (this.estado === 'aberto') {
+      this.terminou(-1)
+    }
   }
 
   terminou(codigo: number): void {
@@ -168,6 +175,9 @@ export class TerminalNaTela {
         linhas: rows,
         ...this.paraOAgente()
       })
+      if (aberto.antes) {
+        this.term.write(`${aberto.antes}\x1b[0m\r\n\x1b[2m${t('terminal.antes')}\x1b[0m\r\n`)
+      }
       if (aberto.tela) {
         this.term.write(aberto.tela)
       }
@@ -181,7 +191,7 @@ export class TerminalNaTela {
       this.comeco.inicial = undefined
       this.comeco.pedido = undefined
       if (this.term.cols !== cols || this.term.rows !== rows) {
-        void pedir('terminal:tamanho', {
+        mandar('terminal:tamanho', {
           id: this.id,
           colunas: this.term.cols,
           linhas: this.term.rows
@@ -265,7 +275,7 @@ export class TerminalNaTela {
       }
       return
     }
-    void pedir('terminal:escrever', { id: this.id, texto })
+    mandar('terminal:escrever', { id: this.id, texto })
   }
 
   private aoTeclar(evento: KeyboardEvent): boolean {
@@ -277,7 +287,7 @@ export class TerminalNaTela {
     evento.preventDefault()
     if (evento.type === 'keydown') {
       if (acao === 'copiar') {
-        void pedir('area:gravar', { texto: this.term.getSelection() })
+        mandar('area:gravar', { texto: this.term.getSelection() })
         this.term.clearSelection()
       } else if (acao === 'colar') {
         void this.colar()
@@ -371,6 +381,7 @@ export function esquecerTerminal(id: string): void {
 
 /** Fora da carga do módulo porque depende do estado, que também depende deste arquivo. */
 export function ligarTerminais(): void {
+  ouvir('terminais:cairam', () => todos.forEach((terminal) => terminal.caiu()))
   ouvir('terminal:dados', ({ id, texto }) => todos.get(id)?.receber(texto))
   ouvir('terminal:fim', ({ id, codigo }) => {
     // Saiu por vontade própria (`exit`): a aba cumpriu seu papel.

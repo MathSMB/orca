@@ -23,6 +23,11 @@ export async function pedir<P extends Pedido>(
   return resposta.valor as Respostas[P]
 }
 
+/** Para o que não tem resposta: se falhar, quem mostra o problema é o terminal, e não um erro solto. */
+export function mandar<P extends Pedido>(pedido: P, ...dados: Argumentos<P>): void {
+  pedir(pedido, ...dados).catch(() => {})
+}
+
 export function ouvir<A extends keyof Avisos>(aviso: A, fazer: (dados: Avisos[A]) => void) {
   return ponte.ouvir(aviso, fazer as (dados: never) => void)
 }

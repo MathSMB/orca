@@ -49,7 +49,7 @@ test('V1: terminal digita, cola, segura muita saída e avisa ao fechar', async (
     Object.assign(globalThis, { perguntas })
     dialog.showMessageBox = (async (_janela: unknown, opcoes: { detail: string }) => {
       perguntas.push(opcoes.detail)
-      return { response: perguntas.length === 1 ? 1 : 0, checkboxChecked: false }
+      return { response: perguntas.length === 1 ? 2 : 1, checkboxChecked: false }
     }) as never
   })
   const janela = await app.browserWindow(tela)
@@ -57,7 +57,7 @@ test('V1: terminal digita, cola, segura muita saída e avisa ao fechar', async (
   const perguntas = () =>
     app.evaluate(() => (globalThis as unknown as { perguntas: string[] }).perguntas)
   await expect.poll(perguntas, { timeout: 8000 }).toHaveLength(1)
-  expect((await perguntas())[0]).toContain('ainda está trabalhando')
+  expect((await perguntas())[0]).toContain('Um terminal está trabalhando')
   await expect(tela.locator('[data-terminal]')).toBeVisible()
   const fechou = app.waitForEvent('close')
   await janela.evaluate((j) => j.close())

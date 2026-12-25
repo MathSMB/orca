@@ -21,7 +21,8 @@ const migracoes = [
      principal INTEGER NOT NULL DEFAULT 0,
      fixada INTEGER NOT NULL DEFAULT 0,
      criada_em INTEGER NOT NULL
-   ) STRICT;`
+   ) STRICT;`,
+  `ALTER TABLE tarefas ADD COLUMN dormindo INTEGER NOT NULL DEFAULT 0;`
 ]
 
 export class Dados {

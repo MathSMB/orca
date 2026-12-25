@@ -108,6 +108,10 @@ export const pedidos = {
     pedido: z.string().max(100_000).optional(),
     sessao: z.string().max(64).optional()
   }),
+  'tarefa:dormir': z.strictObject({ id }),
+  'tarefa:acordar': z.strictObject({ id }),
+  'recursos:ler': z.undefined(),
+  'terminais:encerrar': z.undefined(),
   'agente:instalados': z.undefined(),
   'agente:conversas': z.strictObject({ tarefaId: id }),
   avisar: z.strictObject({
@@ -194,6 +198,14 @@ export interface Tarefa {
   fixada: boolean
   criadaEm: number
   existe: boolean
+  /** Sem nenhum programa rodando; as abas ficam guardadas até acordar. */
+  dormindo: boolean
+}
+
+export interface Recurso {
+  tarefaId: string
+  memoria: number
+  processos: number
 }
 
 export interface Lista {
@@ -212,6 +224,8 @@ export interface Inicio extends Lista {
   tarefaAtiva: string | null
   layouts: Record<string, unknown>
   situacoes: Record<string, Situacao>
+  /** Terminais que continuaram rodando enquanto o app esteve fechado. */
+  vivos: { id: string; dono: string | null }[]
   config: Config
   idioma: 'pt-BR' | 'en'
   plataforma: string
@@ -231,6 +245,8 @@ export interface TerminalAberto {
   shell: string
   /** O que já estava na tela, quando o terminal já existia. */
   tela: string
+  /** A tela de uma sessão que já acabou. */
+  antes?: string
 }
 
 export interface Respostas {
@@ -250,6 +266,10 @@ export interface Respostas {
   'tarefa:apagar': Lista
   'pasta:mostrar': void
   'terminal:abrir': TerminalAberto
+  'tarefa:dormir': Lista
+  'tarefa:acordar': Lista
+  'recursos:ler': { tarefas: Recurso[]; app: number }
+  'terminais:encerrar': void
   'agente:instalados': string[]
   'agente:conversas': Conversa[]
   avisar: void
@@ -296,6 +316,7 @@ export interface Avisos {
   'terminal:fim': { id: string; codigo: number }
   'agente:situacao': { id: string; situacao: Situacao | null }
   'terminal:mostrar': { id: string }
+  'terminais:cairam': null
   'arquivo:mudou': { tarefaId: string; pasta: string }
 }
 

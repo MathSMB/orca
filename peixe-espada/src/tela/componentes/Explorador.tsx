@@ -23,7 +23,7 @@ import {
 } from '../arvore'
 import { app, mostrarErro, useApp } from '../estado'
 import { TIPO_ARQUIVO } from '../lib/arrastar'
-import { pedir } from '../lib/sistema'
+import { mandar, pedir } from '../lib/sistema'
 import { BotaoIcone, cx, ItemDeContexto, MenuDeContexto, SeparadorDeContexto } from './ui'
 
 const ALTURA = 24
@@ -260,7 +260,7 @@ export function Explorador({ tarefaId }: { tarefaId: string }) {
                       <SquarePen />
                       {t('renomear')}
                     </ItemDeContexto>
-                    <ItemDeContexto onSelect={() => void pedir('area:gravar', { texto: caminho })}>
+                    <ItemDeContexto onSelect={() => mandar('area:gravar', { texto: caminho })}>
                       <Copy />
                       {t('tarefa.copiar')}
                     </ItemDeContexto>

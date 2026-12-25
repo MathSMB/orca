@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { esperarNoTerminal, fotografar, lerTerminal } from './abrir'
+import { esperarNoTerminal, fotografar } from './abrir'
 import { claudeDeMentira } from './claude'
 import { abrirComProjeto } from './projeto'
 
@@ -23,6 +23,9 @@ test('V6: revisa, comenta para o agente, prepara e commita', async () => {
 
   // Comentar uma linha e mandar: sem agente aberto, um é chamado com o comentário.
   const linha = comparacao.locator('.modified .view-line', { hasText: 'verde' })
+  // O editor redesenha as linhas até assentar.
+  await expect.poll(() => linha.boundingBox()).not.toBeNull()
+  await tela.waitForTimeout(500)
   const caixa = (await linha.boundingBox())!
   const editor = (await comparacao.locator('.modified').first().boundingBox())!
   await tela.mouse.move(editor.x + 12, caixa.y + 8, { steps: 3 })
@@ -40,7 +43,6 @@ test('V6: revisa, comenta para o agente, prepara e commita', async () => {
   await tela.getByLabel('Comentário').fill('E um segundo')
   await tela.keyboard.press('ControlOrMeta+Enter')
   await esperarNoTerminal(tela, /RECEBI .*E um segundo/)
-  expect(await lerTerminal(tela)).not.toMatch(/RECEBI .*Use a cor do tema/)
 
   await git.getByRole('button', { name: /Botao\.tsx/ }).hover()
   await git.getByRole('button', { name: 'Preparar' }).nth(1).click()

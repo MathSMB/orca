@@ -138,7 +138,10 @@ export class Terminais {
       }
       this.vivos.delete(pedido.id)
       vivo.espelho.dispose()
-      this.aoTerminar(pedido.id, exitCode)
+      // Quem mandou encerrar já sabe; avisar faria a tela fechar uma aba que só foi dormir.
+      if (!vivo.encerrando) {
+        this.aoTerminar(pedido.id, exitCode)
+      }
     })
   }
 
@@ -242,7 +245,7 @@ export class Terminais {
 
   /** Encerra os terminais de uma tarefa e espera que soltem a pasta, por até três segundos. */
   async encerrarDe(dono: string): Promise<void> {
-    const ids = this.abertos().filter((id) => this.vivos.get(id)?.dono === dono)
+    const ids = this.abertos(dono)
     ids.forEach((id) => this.encerrar(id))
     for (let i = 0; i < 60 && ids.some((id) => this.vivos.has(id)); i++) {
       await new Promise((pronto) => setTimeout(pronto, 50))
@@ -255,8 +258,24 @@ export class Terminais {
     }
   }
 
-  abertos(): string[] {
-    return [...this.vivos.keys()]
+  abertos(dono?: string): string[] {
+    return [...this.vivos].filter(([, v]) => !dono || v.dono === dono).map(([id]) => id)
+  }
+
+  processos(): { id: string; dono: string | null; pid: number }[] {
+    return [...this.vivos].map(([id, v]) => ({ id, dono: v.dono ?? null, pid: v.processo.pid }))
+  }
+
+  /** O que está na tela de cada terminal, para mostrar de novo depois que ele não existir mais. */
+  fotografar(dono?: string): Record<string, string> {
+    const fotos = this.abertos(dono).map((id) => {
+      const { fotografo } = this.vivos.get(id)!
+      const opcoes = { excludeAltBuffer: true, excludeModes: true }
+      const foto = fotografo.serialize({ ...opcoes, scrollback: 1000 })
+      // Tela muito colorida pode pesar; nesse caso, só o que estava à vista.
+      return [id, foto.length < 400_000 ? foto : fotografo.serialize({ ...opcoes, scrollback: 0 })]
+    })
+    return Object.fromEntries(fotos)
   }
 
   /** Terminais com algo além do shell. Se não der para saber, conta como ocupado. */

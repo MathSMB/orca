@@ -6,11 +6,13 @@ import {
   FolderPlus,
   GitBranch,
   GitFork,
+  Moon,
   Pin,
   PinOff,
   Plus,
   Settings2,
   SquarePen,
+  Sun,
   Trash2
 } from 'lucide-react'
 import { useState } from 'react'
@@ -20,7 +22,7 @@ import { todasAsAbas } from '../../comum/layout'
 import { app, mostrarErro, useApp } from '../estado'
 import { descrever, maisUrgente } from '../lib/agentes'
 import { atalhoDe, mostrarAtalho } from '../lib/comandos'
-import { pedir } from '../lib/sistema'
+import { mandar, pedir } from '../lib/sistema'
 import { Sinal } from './Sinal'
 import {
   BotaoIcone,
@@ -72,6 +74,12 @@ function Cartao({ tarefa }: { tarefa: Tarefa }) {
             {tarefa.fixada ? <PinOff /> : <Pin />}
             {t(tarefa.fixada ? 'tarefa.soltar' : 'tarefa.fixar')}
           </ItemDeContexto>
+          <ItemDeContexto
+            onSelect={() => void (tarefa.dormindo ? app().acordar : app().dormir)(tarefa.id)}
+          >
+            {tarefa.dormindo ? <Sun /> : <Moon />}
+            {t(tarefa.dormindo ? 'tarefa.acordar' : 'tarefa.dormir')}
+          </ItemDeContexto>
           <SeparadorDeContexto />
           <ItemDeContexto
             onSelect={() => void pedir('pasta:mostrar', { tarefaId: tarefa.id }).catch(mostrarErro)}
@@ -79,7 +87,7 @@ function Cartao({ tarefa }: { tarefa: Tarefa }) {
             <FolderOpen />
             {t('tarefa.mostrar')}
           </ItemDeContexto>
-          <ItemDeContexto onSelect={() => void pedir('area:gravar', { texto: tarefa.caminho })}>
+          <ItemDeContexto onSelect={() => mandar('area:gravar', { texto: tarefa.caminho })}>
             <Copy />
             {t('tarefa.copiar')}
           </ItemDeContexto>
@@ -113,6 +121,7 @@ function Cartao({ tarefa }: { tarefa: Tarefa }) {
           <span className={cx('min-w-0 flex-1 truncate font-medium', naoLido && 'font-bold')}>
             {tarefa.principal ? t('tarefa.principal') : tarefa.nome}
           </span>
+          {tarefa.dormindo && <Moon className="size-3 text-fraco" />}
           {tarefa.fixada && <Pin className="size-3 text-fraco" />}
         </span>
         <span className="flex w-full items-center gap-1 text-xs text-fraco">

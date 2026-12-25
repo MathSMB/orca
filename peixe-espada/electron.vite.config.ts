@@ -6,7 +6,7 @@ export default defineConfig({
   main: {
     build: {
       externalizeDeps: true,
-      rollupOptions: { input: { index: 'src/sistema/index.ts' } }
+      rollupOptions: { input: { index: 'src/sistema/index.ts', hospedeiro: 'src/hospedeiro/index.ts' } }
     }
   },
   preload: {

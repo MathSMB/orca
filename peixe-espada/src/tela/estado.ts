@@ -23,7 +23,7 @@ import {
 } from '../comum/layout'
 import { chave, documentosAbertos, esquecerDocumento, pedirLinha } from './lib/documentos'
 import { relerGit } from './lib/git'
-import { pedir } from './lib/sistema'
+import { mandar, pedir } from './lib/sistema'
 import { comecos, esquecerTerminal } from './lib/terminais'
 import { mudarIdioma, t, textos } from './lib/textos'
 
@@ -59,7 +59,7 @@ export interface AbrirNaTela {
   sessao?: string
 }
 
-interface EstadoDoApp extends Omit<Inicio, 'layouts' | 'tarefaAtiva'> {
+interface EstadoDoApp extends Omit<Inicio, 'layouts' | 'tarefaAtiva' | 'vivos'> {
   ativa: string | null
   layouts: Record<string, Layout>
   shells: Record<string, string>
@@ -93,6 +93,8 @@ interface EstadoDoApp extends Omit<Inicio, 'layouts' | 'tarefaAtiva'> {
   ativarNova(tarefaId: string, agente?: string, pedido?: string): void
   mudarLayout(mudar: (layout: Layout) => Layout, tarefaId?: string): void
   abrirTerminal(onde?: AbrirNaTela): void
+  dormir(tarefaId: string): Promise<void>
+  acordar(tarefaId: string): Promise<void>
   fecharAba(abaId: string, semPerguntar?: boolean): void
   reabrirAba(): void
   abrirDialogo(dialogo: Dialogo | null): void
@@ -101,7 +103,8 @@ interface EstadoDoApp extends Omit<Inicio, 'layouts' | 'tarefaAtiva'> {
 const fechadas = new Map<string, Aba[]>()
 const aGravar = new Map<string, number>()
 
-function gravarLayout(tarefaId: string): void {
+/** Arrastar uma divisão muda o layout a cada quadro; nascer ou sumir uma aba grava na hora. */
+function gravarLayout(tarefaId: string, espera: number): void {
   clearTimeout(aGravar.get(tarefaId))
   aGravar.set(
     tarefaId,
@@ -110,7 +113,7 @@ function gravarLayout(tarefaId: string): void {
       if (layout) {
         pedir('layout:gravar', { tarefaId, layout }).catch(() => {})
       }
-    }, 250)
+    }, espera)
   )
 }
 
@@ -192,7 +195,7 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
         const qual = chave(tarefaId, caminho)
         if (get().documentos[qual]?.sujo) {
           const rascunho = { texto: modelo.getValue(), versao }
-          void pedir('rascunho:gravar', { tarefaId, caminho: novo(caminho), rascunho })
+          mandar('rascunho:gravar', { tarefaId, caminho: novo(caminho), rascunho })
         }
         esquecerDocumento(qual)
       }
@@ -251,7 +254,7 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
     if (!tarefaId) {
       return
     }
-    void pedir('tarefa:ativar', { id: tarefaId })
+    mandar('tarefa:ativar', { id: tarefaId })
     relerGit(tarefaId, 0)
     if (!get().layouts[tarefaId]) {
       // Primeira visita: já começa com um terminal, pronto para usar.
@@ -284,7 +287,7 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
     const depois = mudar(antes)
     if (depois !== antes) {
       set((e) => ({ layouts: { ...e.layouts, [tarefaId]: depois } }))
-      gravarLayout(tarefaId)
+      gravarLayout(tarefaId, todasAsAbas(antes).length === todasAsAbas(depois).length ? 250 : 0)
     }
   },
 
@@ -322,7 +325,7 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
           }
         }
         if (aba.tipo === 'terminal') {
-          void pedir('terminal:encerrar', { id: abaId })
+          mandar('terminal:encerrar', { id: abaId })
           esquecerTerminal(abaId)
         } else {
           fechadas.set(tarefaId, [...(fechadas.get(tarefaId) ?? []), aba].slice(-20))
@@ -330,6 +333,19 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
         get().mudarLayout((l) => fecharAba(l, abaId), tarefaId)
       }
     }
+  },
+
+  async dormir(tarefaId) {
+    try {
+      get().receberLista(await pedir('tarefa:dormir', { id: tarefaId }))
+      todasAsAbas(get().layouts[tarefaId] ?? layoutVazio()).forEach((a) => esquecerTerminal(a.id))
+    } catch (erro) {
+      mostrarErro(erro)
+    }
+  },
+
+  async acordar(tarefaId) {
+    get().receberLista(await pedir('tarefa:acordar', { id: tarefaId }))
   },
 
   reabrirAba() {
@@ -363,11 +379,21 @@ export function abaComFoco(): Aba | undefined {
 }
 
 export async function iniciarEstado(): Promise<void> {
-  const { layouts, tarefaAtiva, ...inicio } = await pedir('app:inicio')
+  const { layouts, tarefaAtiva, vivos, ...inicio } = await pedir('app:inicio')
   mudarIdioma(inicio.idioma)
   const lidos = Object.entries(layouts)
     .filter(([, guardado]) => guardado)
-    .map(([id, guardado]) => [id, lerLayout(guardado)] as const)
+    .map(([id, guardado]) => {
+      const layout = lerLayout(guardado)
+      const conhecidas = new Set(todasAsAbas(layout).map((a) => a.id))
+      // Terminal vivo sem aba (o app caiu antes de gravar): volta a aparecer, em vez de ficar oculto.
+      const perdidos = vivos.filter((v) => v.dono === id && !conhecidas.has(v.id))
+      const completo = perdidos.reduce((l, v) => {
+        const agente = inicio.situacoes[v.id]?.agente
+        return abrirAba(l, { tipo: 'terminal', id: v.id, ...(agente ? { agente } : {}) })
+      }, layout)
+      return [id, completo] as const
+    })
   void pedir('agente:instalados').then((instalados) => useApp.setState({ instalados }))
   useApp.setState({ ...inicio, layouts: Object.fromEntries(lidos) })
   const existe = inicio.tarefas.some((x) => x.id === tarefaAtiva)

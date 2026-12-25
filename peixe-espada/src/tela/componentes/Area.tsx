@@ -3,6 +3,7 @@ import {
   FileCode2,
   FileDiff,
   Globe,
+  Moon,
   Rows2,
   Sparkles,
   SquareTerminal,
@@ -374,8 +375,23 @@ function PainelDoNo({ no, tarefaId }: { no: No; tarefaId: string }): ReactNode {
   )
 }
 
+function Dormindo({ tarefaId }: { tarefaId: string }) {
+  const { t } = useTranslation()
+  return (
+    <div className="m-auto flex max-w-sm flex-col items-center gap-3 p-6 text-center text-fraco">
+      <Moon className="size-6" />
+      <p>{t('tarefa.dormindo')}</p>
+      <Botao onClick={() => void app().acordar(tarefaId)}>{t('tarefa.acordar')}</Botao>
+    </div>
+  )
+}
+
 export function Area() {
   const layout = useLayoutAtivo()
   const tarefaId = useApp((e) => e.ativa)
+  const dormindo = useApp((e) => e.tarefas.find((x) => x.id === tarefaId)?.dormindo)
+  if (tarefaId && dormindo) {
+    return <Dormindo tarefaId={tarefaId} />
+  }
   return layout && tarefaId ? <PainelDoNo no={layout.raiz} tarefaId={tarefaId} /> : null
 }

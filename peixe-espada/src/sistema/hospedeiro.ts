@@ -1,0 +1,165 @@
+import { spawn } from 'node:child_process'
+import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { connect, type Socket } from 'node:net'
+import { join } from 'node:path'
+import type { Situacao } from '../comum/agentes'
+import { ErroDoApp } from '../comum/contrato'
+import {
+  ligarMensagens,
+  VERSAO_DO_PROTOCOLO,
+  type Endereco,
+  type Mensagem,
+  type Noticias,
+  type Servicos
+} from '../hospedeiro/protocolo'
+import { registrar } from './registro'
+
+/**
+ * No Linux e no Mac, o processo novo herdaria os arquivos e canais abertos do Electron, e o
+ * manteria "preso" para quem o iniciou. O bash fecha tudo e dá lugar ao programa.
+ */
+const SEM_HERANCA = [
+  '/bin/bash',
+  '--noprofile',
+  '--norc',
+  '-c',
+  'for f in /dev/fd/*; do n=${f##*/}; [ "$n" -gt 2 ] 2>/dev/null && eval "exec $n>&-"; done; exec "$0" "$@"'
+]
+
+type Espera = { pronto: (valor: unknown) => void; falhou: (erro: Error) => void }
+interface Ligacao {
+  enviar: (m: Mensagem) => void
+  soquete: Socket
+  situacoes: Record<string, Situacao>
+}
+
+/** O lado do app na conversa com o processo dos terminais. Se ele cair, o próximo pedido cria outro. */
+export class Hospedeiro {
+  private ligacao: Promise<Ligacao> | null = null
+  private readonly esperas = new Map<number, Espera>()
+  private proximo = 1
+
+  constructor(
+    private readonly pasta: string,
+    private readonly aoSaber: <N extends keyof Noticias>(noticia: N, dados: Noticias[N]) => void,
+    private readonly aoCair: () => void
+  ) {}
+
+  async pedir<S extends keyof Servicos>(
+    servico: S,
+    dados: Parameters<Servicos[S]>[0]
+  ): Promise<ReturnType<Servicos[S]>> {
+    this.ligacao ??= this.ligar().catch((erro) => {
+      this.ligacao = null
+      throw erro
+    })
+    return this.mandar((await this.ligacao).enviar, servico, dados)
+  }
+
+  /** Situação dos agentes que já estavam vivos quando o app abriu. */
+  async situacoes(): Promise<Record<string, Situacao>> {
+    await this.pedir('ocupados', { dono: '-' })
+    return (await this.ligacao!).situacoes
+  }
+
+  private mandar<S extends keyof Servicos>(
+    enviar: Ligacao['enviar'],
+    servico: S,
+    dados: Parameters<Servicos[S]>[0]
+  ): Promise<ReturnType<Servicos[S]>> {
+    const n = this.proximo++
+    return new Promise((pronto, falhou) => {
+      this.esperas.set(n, { pronto: pronto as Espera['pronto'], falhou })
+      enviar({ n, servico, dados })
+    })
+  }
+
+  private lerEndereco(): Endereco | null {
+    try {
+      const lido = JSON.parse(readFileSync(join(this.pasta, 'hospedeiro.json'), 'utf8')) as Endereco
+      return lido.protocolo === VERSAO_DO_PROTOCOLO ? lido : null
+    } catch {
+      return null
+    }
+  }
+
+  private async ligar(): Promise<Ligacao> {
+    const conhecido = this.lerEndereco()
+    if (conhecido) {
+      const ligacao = await this.entrar(conhecido).catch(() => null)
+      if (ligacao) {
+        return ligacao
+      }
+      rmSync(join(this.pasta, 'hospedeiro.json'), { force: true })
+    }
+    this.nascer()
+    for (let i = 0; i < 200; i++) {
+      await new Promise((pronto) => setTimeout(pronto, 50))
+      const novo = this.lerEndereco()
+      if (novo) {
+        return this.entrar(novo)
+      }
+    }
+    throw new ErroDoApp('terminais-nao-abriram')
+  }
+
+  private nascer(): void {
+    // O próprio Electron, em modo Node: não depende de nada instalado no computador.
+    const args = [process.execPath, join(import.meta.dirname, 'hospedeiro.js'), this.pasta]
+    const [programa, ...resto] = existsSync('/bin/bash') ? [...SEM_HERANCA, ...args] : args
+    const processo = spawn(programa!, resto, {
+      cwd: this.pasta,
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: true,
+      env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }
+    })
+    processo.on('error', (erro) => registrar('erro', 'hospedeiro', erro))
+    processo.unref()
+    registrar('info', 'hospedeiro', `nasceu ${processo.pid}`)
+  }
+
+  private entrar({ onde, senha }: Endereco): Promise<Ligacao> {
+    return new Promise((pronto, falhou) => {
+      const soquete = connect(onde)
+      const enviar = ligarMensagens(soquete, (m) => this.receber(m))
+      const prazo = setTimeout(() => soquete.destroy(new Error('sem resposta')), 5000)
+      let entrou = false
+      soquete.on('error', falhou)
+      soquete.on('connect', () => {
+        const path = process.env.PATH ?? ''
+        this.mandar(enviar, 'entrar', { senha, path }).then(({ situacoes }) => {
+          entrou = true
+          clearTimeout(prazo)
+          pronto({ enviar, soquete, situacoes })
+        }, falhou)
+      })
+      soquete.on('close', () => {
+        clearTimeout(prazo)
+        this.ligacao = null
+        const erro = new ErroDoApp('terminais-cairam')
+        this.esperas.forEach((e) => e.falhou(erro))
+        this.esperas.clear()
+        falhou(erro)
+        if (entrou) {
+          registrar('erro', 'hospedeiro', 'a ligação caiu')
+          this.aoCair()
+        }
+      })
+    })
+  }
+
+  private receber(mensagem: Mensagem): void {
+    if ('noticia' in mensagem) {
+      this.aoSaber(mensagem.noticia, mensagem.dados as never)
+    } else if (!('servico' in mensagem)) {
+      const espera = this.esperas.get(mensagem.n)
+      this.esperas.delete(mensagem.n)
+      if (mensagem.erro) {
+        espera?.falhou(new ErroDoApp(mensagem.erro.codigo, mensagem.erro.detalhe))
+      } else {
+        espera?.pronto(mensagem.valor)
+      }
+    }
+  }
+}

@@ -46,7 +46,8 @@ export class Projetos {
         principal: l.principal === 1,
         fixada: l.fixada === 1,
         criadaEm: l.criada_em as number,
-        existe: existsSync(l.caminho as string)
+        existe: existsSync(l.caminho as string),
+        dormindo: l.dormindo === 1
       }))
     }
   }
@@ -211,6 +212,13 @@ export class Projetos {
     this.dados.banco
       .prepare('UPDATE tarefas SET nome = ?, fixada = ? WHERE id = ?')
       .run(nome, fixada ? 1 : 0, id)
+  }
+
+  dormir(id: string, dormindo: boolean): void {
+    this.tarefa(id)
+    this.dados.banco
+      .prepare('UPDATE tarefas SET dormindo = ? WHERE id = ?')
+      .run(dormindo ? 1 : 0, id)
   }
 
   async risco(id: string): Promise<RiscoDeApagar> {
