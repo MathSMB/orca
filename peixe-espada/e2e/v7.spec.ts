@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { abrir, esperarNoTerminal, esperarShell, fotografar, lerTerminal, rodar } from './abrir'
@@ -74,4 +74,30 @@ test('V7: terminal parado volta com o que estava escrito, e tarefa dorme e acord
   await rodar(outra.tela, 'echo acordei')
   await esperarNoTerminal(outra.tela, /^acordei$/m)
   await outra.app.close()
+})
+
+test('V7: depois de atualizar o app, o processo antigo e parado não fica órfão', async () => {
+  const { app, tela, dados } = await abrirComProjeto()
+  await rodar(tela, 'echo antigo')
+  await esperarNoTerminal(tela, /^antigo$/m)
+  const arquivo = join(dados, 'hospedeiro.json')
+  const antigo = JSON.parse(readFileSync(arquivo, 'utf8')) as { pid: number; protocolo: number }
+  // O app cai, e a versão nova fala outro protocolo.
+  matar(await app.evaluate(() => process.pid))
+  await new Promise((pronto) => setTimeout(pronto, 1500))
+  writeFileSync(arquivo, JSON.stringify({ ...antigo, protocolo: antigo.protocolo - 1 }))
+  const nova = await abrir(dados)
+  await esperarShell(nova.tela)
+  const novo = JSON.parse(readFileSync(arquivo, 'utf8')) as { pid: number }
+  expect(novo.pid).not.toBe(antigo.pid)
+  const vivo = () => {
+    try {
+      return process.kill(antigo.pid, 0)
+    } catch {
+      return false
+    }
+  }
+  // Sem terminais e sem app, ele se encerra em até 15 segundos.
+  await expect.poll(vivo, { timeout: 22_000 }).toBe(false)
+  await nova.app.close()
 })

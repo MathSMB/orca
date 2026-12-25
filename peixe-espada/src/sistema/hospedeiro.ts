@@ -101,7 +101,7 @@ export class Hospedeiro {
   private lerEndereco(): Endereco | null {
     try {
       const lido = JSON.parse(readFileSync(join(this.pasta, 'hospedeiro.json'), 'utf8')) as Endereco
-      return lido.protocolo === VERSAO_DO_PROTOCOLO ? lido : null
+      return lido
     } catch {
       return null
     }
@@ -109,7 +109,10 @@ export class Hospedeiro {
 
   private async ligar(): Promise<Ligacao> {
     const conhecido = this.lerEndereco()
-    if (conhecido) {
+    if (conhecido && conhecido.protocolo !== VERSAO_DO_PROTOCOLO) {
+      await this.despedir(conhecido)
+      rmSync(join(this.pasta, 'hospedeiro.json'), { force: true })
+    } else if (conhecido) {
       const ligacao = await this.entrar(conhecido).catch(() => null)
       if (ligacao) {
         return ligacao
@@ -125,6 +128,36 @@ export class Hospedeiro {
       }
     }
     throw new ErroDoApp('terminais-nao-abriram')
+  }
+
+  /**
+   * Depois de atualizar o app, o processo da versão anterior pode estar vivo. Sem nada trabalhando, ele
+   * é encerrado; com um agente no meio do caminho, fica como está, e o registro conta.
+   * `entrar`, `ocupados` e `encerrarTodos` não podem mudar entre versões, por causa disto.
+   */
+  private despedir({ onde, senha }: Endereco): Promise<void> {
+    return new Promise((pronto) => {
+      const soquete = connect(onde)
+      soquete.setTimeout(5000, () => soquete.destroy())
+      soquete.on('error', () => soquete.destroy())
+      soquete.on('close', () => pronto())
+      const enviar = ligarMensagens(soquete, (m) => {
+        if ('n' in m && m.n === 2 && 'valor' in m) {
+          if (Array.isArray(m.valor) && m.valor.length === 0) {
+            enviar({ n: 3, servico: 'encerrarTodos', dados: null })
+          } else {
+            registrar('info', 'hospedeiro', 'versão anterior continua viva: há algo trabalhando')
+            soquete.end()
+          }
+        } else if ('n' in m && m.n === 3) {
+          soquete.end()
+        }
+      })
+      soquete.on('connect', () => {
+        enviar({ n: 1, servico: 'entrar', dados: { senha, path: process.env.PATH ?? '' } })
+        enviar({ n: 2, servico: 'ocupados', dados: {} })
+      })
+    })
   }
 
   private nascer(): void {
