@@ -1,22 +1,42 @@
 # Peixe-espada
 
-Uma IDE de código aberto para trabalhar com agentes de IA, construída do zero e em público, para
-aprender. O ponto de partida é o [Orca](https://github.com/stablyai/orca): mesma ideia, mesma base
-técnica, uma versão por vez.
+Uma IDE de código aberto para trabalhar com vários agentes de IA ao mesmo tempo, construída do zero e em
+público, para aprender. O ponto de partida é o [Orca](https://github.com/stablyai/orca): mesma ideia, código
+próprio.
 
-**Estado:** V1 em construção. Por enquanto, o app abre uma janela vazia.
+![O app no tema escuro: tarefas à esquerda, conversa com o Claude e o código mudado no centro, Git à direita](docs/design/app-escuro.png)
+
+## O que já faz
+- **Tarefas isoladas:** cada uma com sua cópia do projeto e sua branch. Agentes não se atropelam.
+- **Agentes:** Claude Code, Codex, Gemini, OpenCode, Cursor, Copilot ou o seu. Do Claude, mostra se está
+  trabalhando, se terminou ou se precisa de você.
+- **Chat ou terminal** na mesma conversa com o Claude.
+- **Feche a janela:** os agentes podem continuar trabalhando.
+- **Editor, busca e Git** completos, com comentários no código que vão direto para o agente.
+- **GitHub:** da issue ao merge.
+- **Navegador embutido:** aponte um elemento da página e diga o que mudar.
+- Português e inglês, claro e escuro, atalhos ao seu gosto.
+
+## Rodar
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
+Precisa de Node 24, pnpm e Git. Para os agentes, instale o [Claude Code](https://code.claude.com/docs/en/setup)
+de linha de comando; para o GitHub, o [`gh`](https://cli.github.com).
+
+## Entender
+
 | Leia | Para quê |
 | --- | --- |
-| [Plano](docs/PLANO.md) | As versões, da V1 à V12, e o que se aprende em cada uma |
-| [PRD da V1](docs/prd/PRD-0001-v1-terminal.md) | O que a V1 precisa entregar |
-| [RFC da V1](docs/rfc/RFC-0001-v1-janela-com-terminal.md) | Como vamos construir |
-| [Decisões](docs/decisoes.md) | O que foi decidido, quando e por quê |
-| [Protótipo](prototipo/README.md) | Uma ideia guardada para a V12 |
+| [Aprender](docs/APRENDER.md) | Um caminho por versão, com exercícios |
+| [Plano](docs/PLANO.md) | O que está pronto e o que falta |
+| [Decisões](docs/decisoes.md) | O que foi decidido, por quem e por quê |
+| [Contribuindo](CONTRIBUINDO.md) | Como mandar uma mudança |
 
-[MIT](LICENSE). O Peixe-espada não é afiliado ao Orca.
+**Ainda não:** atualização automática, instalador assinado e celular. É uma versão inicial: use em projetos
+com Git, com commits em dia.
+
+[MIT](LICENSE). Sem ligação com o Orca. Veja [NOTICE](NOTICE).

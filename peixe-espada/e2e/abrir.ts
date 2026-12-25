@@ -22,6 +22,8 @@ export async function abrir(
   ]
   const app = await _electron.launch({
     ...(empacotado ? { executablePath: empacotado } : {}),
+    // Sem isto, o Playwright força o tema claro e esconde o que o app faz.
+    colorScheme: null,
     args: [...args, '--lang=pt-BR'],
     env: {
       ...(process.env as Record<string, string>),

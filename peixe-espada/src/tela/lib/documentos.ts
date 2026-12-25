@@ -200,6 +200,9 @@ export function esquecerDocumento(qual: string): void {
 export const documentosAbertos = (tarefaId: string): Documento[] =>
   [...abertos.values()].filter((d) => d.tarefaId === tarefaId)
 
+/** Prévia aberta pela lista não rouba o foco dela: dá para seguir com as setas ou renomear. */
+export const proximaAbertura = { comFoco: true }
+
 /** Pedidos de "abra nesta linha", que esperam o editor existir. */
 const aRevelar = new Map<string, { linha: number; coluna: number }>()
 export function pedirLinha(qual: string, linha: number, coluna = 1): void {
@@ -212,7 +215,6 @@ export function revelar(qual: string, editor: Monaco.editor.ICodeEditor): boolea
     aRevelar.delete(qual)
     editor.setPosition({ lineNumber: alvo.linha, column: alvo.coluna })
     editor.revealLineInCenter(alvo.linha)
-    editor.focus()
   }
   return !!alvo
 }

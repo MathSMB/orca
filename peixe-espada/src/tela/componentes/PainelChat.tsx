@@ -492,7 +492,7 @@ export function PainelChat({
         <div
           role="log"
           aria-label={t('chat')}
-          className="mx-auto flex max-w-3xl flex-col gap-3 px-6 pt-6 pb-4 text-sm"
+          className="mx-auto flex max-w-3xl flex-col gap-3 px-6 pt-11 pb-4 text-sm"
         >
           {visiveis.length < conversa.itens.length && (
             <Botao

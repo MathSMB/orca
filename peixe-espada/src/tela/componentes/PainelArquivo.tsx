@@ -8,6 +8,7 @@ import {
   abrirDocumento,
   carregarMonaco,
   chave,
+  proximaAbertura,
   resolverConflito,
   revelar,
   type Documento
@@ -55,8 +56,14 @@ function Editor({ documento }: { documento: Documento }) {
   const qual = chave(documento.tarefaId, documento.caminho)
   useEffect(() => {
     let vivo = true
-    const aoRevelar = (e: Event) =>
-      (e as CustomEvent<string>).detail === qual && editor.current && revelar(qual, editor.current)
+    const aoRevelar = (e: Event) => {
+      if ((e as CustomEvent<string>).detail === qual && editor.current) {
+        revelar(qual, editor.current)
+        if (proximaAbertura.comFoco) {
+          editor.current.focus()
+        }
+      }
+    }
     void carregarMonaco().then((monaco) => {
       if (!vivo) {
         return
@@ -70,9 +77,11 @@ function Editor({ documento }: { documento: Documento }) {
       if (documento.vista) {
         novo.restoreViewState(documento.vista)
       }
-      if (!revelar(qual, novo)) {
+      revelar(qual, novo)
+      if (proximaAbertura.comFoco) {
         novo.focus()
       }
+      proximaAbertura.comFoco = true
     })
     window.addEventListener('peixe-revelar', aoRevelar)
     return () => {

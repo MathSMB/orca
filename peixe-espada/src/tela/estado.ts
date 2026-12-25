@@ -21,7 +21,13 @@ import {
   type Borda,
   type Layout
 } from '../comum/layout'
-import { chave, documentosAbertos, esquecerDocumento, pedirLinha } from './lib/documentos'
+import {
+  chave,
+  documentosAbertos,
+  esquecerDocumento,
+  pedirLinha,
+  proximaAbertura
+} from './lib/documentos'
 import { relerGit } from './lib/git'
 import { mandar, pedir } from './lib/sistema'
 import { comecos, esquecerTerminal } from './lib/terminais'
@@ -167,6 +173,7 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
     if (!tarefaId) {
       return
     }
+    proximaAbertura.comFoco = !previa
     if (linha) {
       pedirLinha(chave(tarefaId, caminho), linha, coluna)
     }
