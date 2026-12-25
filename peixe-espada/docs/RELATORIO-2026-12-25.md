@@ -24,9 +24,10 @@ O Peixe-espada saiu de uma janela vazia para uma IDE que roda agentes de verdade
 | O quê | Resultado |
 | --- | --- |
 | Testes automáticos | 31, todos passando |
-| Fluxos no app aberto de verdade | 17, todos passando no Linux |
-| Windows | WINDOWS |
-| Mac | MAC |
+| Fluxos no app aberto de verdade, no Linux | 18, todos passando |
+| Os mesmos fluxos no Windows da CI | 17 passando; o do GitHub não roda lá, por causa do simulador |
+| App empacotado, no Windows da CI | Abre, roda terminal, busca e editor; o instalador é gerado |
+| Mac | **Não testado:** a máquina da CI não ficou disponível |
 | Claude Code real | Avisos de estado, chat com permissão e mensagem de commit funcionaram |
 | Dez agentes falando ao fundo | Digitar leva 7 ms, igual a sem carga |
 | Projeto com 50 mil arquivos | Busca em 1,4 s; ir para arquivo em 0,4 s |
