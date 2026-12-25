@@ -3,6 +3,7 @@ import { Unicode11Addon } from '@xterm/addon-unicode11'
 import { WebLinksAddon } from '@xterm/addon-web-links'
 import { WebglAddon } from '@xterm/addon-webgl'
 import { Terminal, type ITheme } from '@xterm/xterm'
+import { ehLocal, servidoresNoTexto } from '../../comum/endereco'
 import { todasAsAbas } from '../../comum/layout'
 import { toast } from 'sonner'
 import { app, useApp } from '../estado'
@@ -68,6 +69,7 @@ export class TerminalNaTela {
   private readonly ajuste = new FitAddon()
   private placaDeVideo: WebglAddon | null = null
   private shell = ''
+  private readonly servidores = new Set<string>()
   private estado: 'novo' | 'abrindo' | 'aberto' | 'terminado' = 'novo'
   private readonly observador = new ResizeObserver(() => this.ajustar())
 
@@ -138,6 +140,7 @@ export class TerminalNaTela {
   }
 
   receber(texto: string): void {
+    this.notarServidor(texto)
     this.term.write(texto, () => {
       mandar('terminal:recebi', { id: this.id, quantos: texto.length })
     })
@@ -208,6 +211,21 @@ export class TerminalNaTela {
     this.escreverColado(texto)
     // O agente precisa de um instante para receber a colagem; sem isso, o Enter vira quebra de linha.
     setTimeout(() => this.digitar('\r'), 200)
+  }
+
+  /** Quando um programa anuncia um servidor local, oferece abrir. Uma vez por endereço. */
+  private notarServidor(texto: string): void {
+    if (!texto.includes('://')) {
+      return
+    }
+    for (const endereco of servidoresNoTexto(texto)) {
+      if (!this.servidores.has(endereco)) {
+        this.servidores.add(endereco)
+        toast(t('navegador.servidor', { endereco: new URL(endereco).host }), {
+          action: { label: t('abrir'), onClick: () => app().abrirNavegador(endereco) }
+        })
+      }
+    }
   }
 
   escreverColado(texto: string): void {
@@ -352,6 +370,11 @@ export class TerminalNaTela {
 }
 
 function abrirLink(endereco: string): void {
+  // Servidor local abre ao lado do código; o resto, no navegador do usuário.
+  if (URL.canParse(endereco) && ehLocal(new URL(endereco).hostname)) {
+    app().abrirNavegador(endereco)
+    return
+  }
   pedir('link:abrir', { endereco }).catch(() => toast.error(t('link.recusado', { endereco })))
 }
 

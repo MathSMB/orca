@@ -223,3 +223,8 @@
   color: var(--no-botao);
   font: 600 13px/1 var(--font-sans);
 }
+
+/* Enquanto algo é arrastado, a página embutida não pode capturar o mouse. */
+body.arrastando .pagina {
+  pointer-events: none;
+}

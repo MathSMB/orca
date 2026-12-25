@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { lerEndereco, servidoresNoTexto } from '../src/comum/endereco'
 import { atender, type Atendentes } from '../src/sistema/ponte'
 import { enderecoPermitido } from '../src/sistema/links'
 import { escolherShell } from '../src/hospedeiro/shell'
@@ -39,6 +40,22 @@ test('só endereços seguros saem do app', () => {
   ]) {
     expect(enderecoPermitido(ruim), ruim).toBeNull()
   }
+})
+
+test('a barra de endereço nunca abre outra coisa além de http e https', () => {
+  expect(lerEndereco('localhost:5173/a?b=1')).toBe('http://localhost:5173/a?b=1')
+  expect(lerEndereco('exemplo.com')).toBe('https://exemplo.com/')
+  expect(lerEndereco('como centralizar div')).toContain('duckduckgo.com/?q=como%20')
+  for (const texto of [
+    'file:///etc/passwd',
+    'javascript:alert(1)',
+    'peixe://app/',
+    'data:text/html,x'
+  ]) {
+    expect(lerEndereco(texto), texto).toMatch(/^https:\/\/duckduckgo\.com\//)
+  }
+  const doVite = '  \x1b[32mLocal\x1b[0m: \x1b[36mhttp://localhost:\x1b[1m5173\x1b[22m/\x1b[39m'
+  expect(servidoresNoTexto(doVite)).toEqual(['http://localhost:5173/'])
 })
 
 test('no Windows, abre o PowerShell de verdade e não o atalho da loja', () => {

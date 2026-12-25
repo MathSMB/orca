@@ -93,6 +93,7 @@ interface EstadoDoApp extends Omit<Inicio, 'layouts' | 'tarefaAtiva' | 'vivos'> 
   ativarNova(tarefaId: string, agente?: string, pedido?: string): void
   mudarLayout(mudar: (layout: Layout) => Layout, tarefaId?: string): void
   abrirTerminal(onde?: AbrirNaTela): void
+  abrirNavegador(endereco?: string, grupoId?: string): void
   abrirChat(onde?: { grupoId?: string; sessao?: string }): void
   dormir(tarefaId: string): Promise<void>
   acordar(tarefaId: string): Promise<void>
@@ -109,7 +110,7 @@ function gravarLayout(tarefaId: string, espera: number): void {
   clearTimeout(aGravar.get(tarefaId))
   aGravar.set(
     tarefaId,
-    setTimeout(() => {
+    window.setTimeout(() => {
       const layout = app().layouts[tarefaId]
       if (layout) {
         pedir('layout:gravar', { tarefaId, layout }).catch(() => {})
@@ -304,6 +305,12 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
       borda
         ? dividir(l, grupoId ?? grupoComFoco(l).id, borda, aba)
         : abrirAba(l, aba, { ...(grupoId ? { grupoId } : {}) })
+    )
+  },
+
+  abrirNavegador(endereco = 'about:blank', grupoId) {
+    get().mudarLayout((l) =>
+      abrirAba(l, { tipo: 'navegador', id: novoId(), endereco }, grupoId ? { grupoId } : {})
     )
   },
 

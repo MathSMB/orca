@@ -68,6 +68,17 @@ export type Comparacao =
       noDisco: boolean
     }
 
+/** Um elemento que o usuário escolheu numa página. */
+export interface Apontado {
+  endereco: string
+  seletor: string
+  html: string
+  texto: string
+  /** Componentes do React que o desenharam, quando a página conta. */
+  componentes: string
+  imagem: string | null
+}
+
 export interface Checagem {
   nome: string
   situacao: 'passou' | 'falhou' | 'rodando' | 'pulou'
@@ -245,6 +256,9 @@ export const pedidos = {
   'chat:modo': z.strictObject({ id, modo: z.enum(modos) }),
   'chat:modelo': z.strictObject({ id, modelo: z.string().regex(/^[\w.[\]-]{1,80}$/) }),
   'chat:encerrar': z.strictObject({ id }),
+  'navegador:apontar': z.strictObject({ webContentsId: z.number().int().positive() }),
+  'navegador:parar-de-apontar': z.strictObject({ webContentsId: z.number().int().positive() }),
+  'navegador:ferramentas': z.strictObject({ webContentsId: z.number().int().positive() }),
   'link:abrir': z.strictObject({ endereco: z.string().max(4096) }),
   'area:ler': z.undefined(),
   'area:gravar': z.strictObject({ texto: z.string() })
@@ -390,6 +404,9 @@ export interface Respostas {
   'chat:modo': void
   'chat:modelo': void
   'chat:encerrar': void
+  'navegador:apontar': Apontado | null
+  'navegador:parar-de-apontar': void
+  'navegador:ferramentas': void
   'link:abrir': boolean
   'area:ler': string
   'area:gravar': void
@@ -402,6 +419,15 @@ export interface Avisos {
   'agente:situacao': { id: string; situacao: Situacao | null }
   'terminal:mostrar': { id: string }
   'terminais:cairam': null
+  'navegador:abrir': { endereco: string }
+  'navegador:tecla': {
+    key: string
+    code: string
+    control: boolean
+    meta: boolean
+    shift: boolean
+    alt: boolean
+  }
   'chat:mudou': { id: string; mudancas: MudancaNoChat[] }
   'arquivo:mudou': { tarefaId: string; pasta: string }
 }

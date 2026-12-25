@@ -1,4 +1,12 @@
-import { Download, History, MessageSquare, Plus, Sparkles, SquareTerminal } from 'lucide-react'
+import {
+  Download,
+  Globe,
+  History,
+  MessageSquare,
+  Plus,
+  Sparkles,
+  SquareTerminal
+} from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -75,6 +83,10 @@ export function MenuDeNovaAba({ grupoId }: { grupoId: string }) {
           {t('chat.novo')}
         </Item>
       )}
+      <Item onSelect={() => app().abrirNavegador(undefined, grupoId)}>
+        <Globe />
+        {t('navegador')}
+      </Item>
       <Separador />
       {instalados.map((id) => (
         <Item key={id} onSelect={() => app().abrirTerminal({ grupoId, agente: id })}>

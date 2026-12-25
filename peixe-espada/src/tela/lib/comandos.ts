@@ -105,6 +105,12 @@ export const comandos: Comando[] = [
     fazer: () => app().abrirChat()
   },
   {
+    id: 'navegador',
+    nome: 'navegador',
+    atalho: ['Mod+Shift+B', 'Ctrl+Shift+B'],
+    fazer: () => app().abrirNavegador()
+  },
+  {
     id: 'fechar-aba',
     nome: 'aba.fechar',
     atalho: ['Mod+W', 'Ctrl+Shift+W'],

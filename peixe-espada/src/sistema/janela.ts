@@ -42,7 +42,9 @@ export function criarJanela(dados: Dados): BrowserWindow {
       // A tela não alcança Node nem arquivos: tudo passa pela ponte.
       sandbox: true,
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      // Para o navegador embutido; cada página é conferida antes de abrir (navegador.ts).
+      webviewTag: true
     }
   })
   if (dados.ler('maximizada')) {

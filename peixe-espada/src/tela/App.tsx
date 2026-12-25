@@ -7,6 +7,7 @@ import { BarraDeStatus } from './componentes/BarraDeStatus'
 import { BarraLateral } from './componentes/BarraLateral'
 import { BoasVindas } from './componentes/BoasVindas'
 import { Dialogos } from './componentes/Dialogos'
+import { CamadaDeNavegadores } from './componentes/PainelNavegador'
 import { Marca } from './componentes/Marca'
 import { BarraDireita } from './componentes/BarraDireita'
 import { Alca, BotaoIcone, cx } from './componentes/ui'
@@ -85,6 +86,7 @@ export function App() {
         </div>
         <BarraDeStatus />
       </div>
+      <CamadaDeNavegadores />
       <Dialogos />
       <Toaster theme="system" position="bottom-right" />
     </Tooltip.Provider>

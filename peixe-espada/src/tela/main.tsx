@@ -11,6 +11,7 @@ import { ligarTerminais } from './lib/terminais'
 import { conferirPasta } from './lib/documentos'
 import { ligarGit, relerGit } from './lib/git'
 import { ouvir } from './lib/sistema'
+import { ligarNavegadores } from './navegadores'
 import { textos } from './lib/textos'
 
 // O terminal mede a letra ao abrir; com a fonte ainda chegando, mediria a letra errada.
@@ -19,6 +20,7 @@ ligarTerminais()
 ligarAgentes()
 ligarGit()
 ligarChats()
+ligarNavegadores()
 ligarAtalhos()
 ouvir('arquivo:mudou', ({ tarefaId, pasta }) => {
   void lerPasta(tarefaId, pasta)

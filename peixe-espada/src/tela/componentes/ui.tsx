@@ -206,12 +206,15 @@ export function Alca(p: {
       onPointerDown={(e) => {
         const alca = e.currentTarget
         alca.setPointerCapture(e.pointerId)
+        // Uma página embutida engoliria o mouse ao passar por cima dela.
+        document.body.classList.add('arrastando')
         const mover = (m: PointerEvent) => p.aoArrastar(m)
         alca.addEventListener('pointermove', mover)
         alca.addEventListener(
           'lostpointercapture',
           () => {
             alca.removeEventListener('pointermove', mover)
+            document.body.classList.remove('arrastando')
             p.aoSoltar?.()
           },
           { once: true }

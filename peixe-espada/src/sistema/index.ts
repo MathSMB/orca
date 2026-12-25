@@ -30,6 +30,7 @@ import { caminhoSeguro } from './caminhos'
 import * as github from './github'
 import { criarJanela } from './janela'
 import { enderecoPermitido } from './links'
+import { abrirFerramentas, apontar, pararDeApontar, protegerNavegador } from './navegador'
 import { criarAvisar, ligarPonte } from './ponte'
 import { acharPrograma, carregarPathDoMac, esquecerProgramas } from '../base/programas'
 import { conversasDoClaude } from './conversas'
@@ -317,6 +318,9 @@ async function iniciar(): Promise<void> {
     'chat:modo': (pedido) => hospedeiro.pedir('chatModo', pedido),
     'chat:modelo': (pedido) => hospedeiro.pedir('chatModelo', pedido),
     'chat:encerrar': (pedido) => hospedeiro.pedir('chatEncerrar', pedido),
+    'navegador:apontar': ({ webContentsId }) => apontar(webContentsId, tela()),
+    'navegador:parar-de-apontar': ({ webContentsId }) => pararDeApontar(webContentsId, tela()),
+    'navegador:ferramentas': ({ webContentsId }) => abrirFerramentas(webContentsId, tela()),
     'link:abrir': async ({ endereco }) => {
       const permitido = enderecoPermitido(endereco)
       if (!permitido) {
@@ -332,6 +336,7 @@ async function iniciar(): Promise<void> {
   const abrirJanela = () => {
     const nova = criarJanela(dados)
     janela = nova
+    protegerNavegador(nova.webContents, avisar)
     nova.webContents.on('render-process-gone', (_evento, { reason }) => {
       registrar('erro', 'tela-caiu', reason)
       if (reason !== 'clean-exit') {
