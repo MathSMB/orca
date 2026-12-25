@@ -34,7 +34,10 @@ test('V1: terminal digita, cola, segura muita saída e avisa ao fechar', async (
 
   // Muita saída não trava a janela.
   const inicio = Date.now()
-  await rodar(tela, windows ? '1..100000 | % { "linha $_" }' : 'seq -f "linha %.0f" 1 100000')
+  await rodar(
+    tela,
+    windows ? '(1..100000 | % { "linha $_" }) -join "`n"' : 'seq -f "linha %.0f" 1 100000'
+  )
   await esperarNoTerminal(tela, /^linha 100000$/m)
   console.log(`100 mil linhas em ${Date.now() - inicio} ms`)
 

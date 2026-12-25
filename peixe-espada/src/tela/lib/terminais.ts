@@ -193,6 +193,13 @@ export class TerminalNaTela {
     }
   }
 
+  /** Cola um pedido no agente e manda, como o usuário faria. */
+  enviar(texto: string): void {
+    this.escreverColado(texto)
+    // O agente precisa de um instante para receber a colagem; sem isso, o Enter vira quebra de linha.
+    setTimeout(() => this.digitar('\r'), 200)
+  }
+
   escreverColado(texto: string): void {
     this.term.paste(texto)
     this.focar()

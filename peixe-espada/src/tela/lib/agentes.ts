@@ -1,6 +1,7 @@
 import { acharAgente, type EstadoDoAgente, type Situacao } from '../../comum/agentes'
 import { abaVisivel, ativarAba, grupoComFoco, todasAsAbas, trocarAba } from '../../comum/layout'
 import { app } from '../estado'
+import { relerGit } from './git'
 import { ouvir, pedir } from './sistema'
 import { t } from './textos'
 
@@ -33,6 +34,9 @@ function aoMudar(id: string, situacao: Situacao | null): void {
   const antes = app().situacoes[id]
   app().definirSituacao(id, situacao)
   const tarefaId = tarefaDoTerminal(id)
+  if (tarefaId && tarefaId === app().ativa) {
+    relerGit(tarefaId)
+  }
   if (!tarefaId) {
     return
   }

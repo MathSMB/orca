@@ -1,6 +1,7 @@
 import { toast } from 'sonner'
 import { create } from 'zustand'
 import type { Situacao } from '../comum/agentes'
+import type { EstadoDoGit } from '../comum/mudancas'
 import { ErroDoApp, esquemaConfig, type Config, type Inicio, type Lista } from '../comum/contrato'
 import {
   abrirAba,
@@ -21,6 +22,7 @@ import {
   type Layout
 } from '../comum/layout'
 import { chave, documentosAbertos, esquecerDocumento, pedirLinha } from './lib/documentos'
+import { relerGit } from './lib/git'
 import { pedir } from './lib/sistema'
 import { comecos, esquecerTerminal } from './lib/terminais'
 import { mudarIdioma, t, textos } from './lib/textos'
@@ -42,6 +44,7 @@ export interface EstadoDoDocumento {
 }
 
 export interface GitNaTela {
+  estado: EstadoDoGit
   /** Classe de cor de cada caminho mudado, para o explorador. */
   cores: Record<string, string>
 }
@@ -71,6 +74,15 @@ interface EstadoDoApp extends Omit<Inicio, 'layouts' | 'tarefaAtiva'> {
     caminho: string,
     opcoes?: { previa?: boolean; linha?: number; coluna?: number }
   ): void
+  abrirMudanca(
+    caminho: string,
+    contra: 'indice' | 'ultimo' | 'base',
+    opcoes?: { previa?: boolean; antigo?: string | undefined }
+  ): void
+  /** Mensagens de commit em andamento, por tarefa. */
+  mensagens: Record<string, string>
+  definirMensagem(tarefaId: string, texto: string): void
+  definirGit(tarefaId: string, git: GitNaTela): void
   aoRenomear(tarefaId: string, de: string, para: string): void
   definirSituacao(id: string, situacao: Situacao | null): void
   marcarNaoLido(id: string, naoLido: boolean): void
@@ -119,6 +131,7 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
   naoLidos: {},
   documentos: {},
   git: {},
+  mensagens: {},
 
   definirShell: (id, shell) => set((e) => ({ shells: { ...e.shells, [id]: shell } })),
 
@@ -147,6 +160,28 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
         : abrirAba(l, { tipo: 'arquivo', id: novoId(), caminho, previa })
     })
   },
+
+  abrirMudanca(caminho, contra, { previa = false, antigo } = {}) {
+    get().mudarLayout((l) => {
+      const existente = todasAsAbas(l).find(
+        (a) => a.tipo === 'mudanca' && a.caminho === caminho && a.contra === contra
+      )
+      return existente
+        ? ativarAba(previa ? l : trocarAba(l, existente.id, firme), existente.id)
+        : abrirAba(l, {
+            tipo: 'mudanca',
+            id: novoId(),
+            caminho,
+            contra,
+            previa,
+            ...(antigo ? { antigo } : {})
+          })
+    })
+  },
+
+  definirMensagem: (tarefaId, texto) =>
+    set((e) => ({ mensagens: { ...e.mensagens, [tarefaId]: texto } })),
+  definirGit: (tarefaId, git) => set((e) => ({ git: { ...e.git, [tarefaId]: git } })),
 
   aoRenomear(tarefaId, de, para) {
     const novo = (caminho: string) =>
@@ -217,6 +252,7 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
       return
     }
     void pedir('tarefa:ativar', { id: tarefaId })
+    relerGit(tarefaId, 0)
     if (!get().layouts[tarefaId]) {
       // Primeira visita: já começa com um terminal, pronto para usar.
       set((e) => ({ layouts: { ...e.layouts, [tarefaId]: layoutVazio() } }))
@@ -271,7 +307,7 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
     for (const [tarefaId, layout] of Object.entries(get().layouts)) {
       const aba = grupoDaAba(layout, abaId)?.abas.find((a) => a.id === abaId)
       if (aba) {
-        if (aba.tipo === 'arquivo') {
+        if (aba.tipo === 'arquivo' || aba.tipo === 'mudanca') {
           const qual = chave(tarefaId, aba.caminho)
           const outra = todasAsAbas(layout).some(
             (a) =>

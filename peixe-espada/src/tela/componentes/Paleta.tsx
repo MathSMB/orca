@@ -22,7 +22,9 @@ export function Paleta({ modo }: { modo: 'arquivos' | 'tudo' }) {
   const { t } = useTranslation()
   const tarefaId = useApp((e) => e.ativa)
   const [texto, setTexto] = useState('')
-  const [arquivos, setArquivos] = useState<string[]>([])
+  const [arquivos, setArquivos] = useState<string[]>()
+  // Quem digita rápido aperta Enter antes de a lista chegar; o pedido fica valendo.
+  const [comPressa, setComPressa] = useState(false)
   const [marcada, setMarcada] = useState(0)
   const fechar = () => app().abrirDialogo(null)
 
@@ -39,9 +41,9 @@ export function Paleta({ modo }: { modo: 'arquivos' | 'tudo' }) {
       (tarefaId && app().layouts[tarefaId] && todasAsAbas(app().layouts[tarefaId]!)) || []
     const recentes = abertas.flatMap((a) => (a.tipo === 'arquivo' ? [a.caminho] : []))
     const achados = nome
-      ? filtrar(arquivos, nome, modo === 'tudo' ? 20 : 60)
+      ? filtrar(arquivos ?? [], nome, modo === 'tudo' ? 20 : 60)
       : modo === 'arquivos'
-        ? [...new Set([...recentes, ...arquivos])].slice(0, 60)
+        ? [...new Set([...recentes, ...(arquivos ?? [])])].slice(0, 60)
         : []
     const deArquivo = achados.map((caminho) => ({
       id: `a:${caminho}`,
@@ -86,6 +88,11 @@ export function Paleta({ modo }: { modo: 'arquivos' | 'tudo' }) {
     // Depois de fechar, para o foco ficar com o que a opção abrir.
     setTimeout(() => opcao?.fazer())
   }
+  useEffect(() => {
+    if (comPressa && arquivos) {
+      usar(opcoes[0])
+    }
+  })
   const titulo = t(modo === 'arquivos' ? 'paleta.arquivos' : 'paleta.tudo')
 
   return (
@@ -119,7 +126,11 @@ export function Paleta({ modo }: { modo: 'arquivos' | 'tudo' }) {
                 document.getElementById(`paleta-${nova}`)?.scrollIntoView({ block: 'nearest' })
               } else if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
                 e.preventDefault()
-                usar(opcoes[marcada])
+                if (arquivos || opcoes[marcada]) {
+                  usar(opcoes[marcada])
+                } else {
+                  setComPressa(true)
+                }
               }
             }}
             className="h-11 shrink-0 border-b bg-transparent px-4 text-sm outline-none select-text placeholder:text-fraco focus-visible:outline-none"
@@ -150,7 +161,7 @@ export function Paleta({ modo }: { modo: 'arquivos' | 'tudo' }) {
                 </span>
               </li>
             ))}
-            {opcoes.length === 0 && (
+            {arquivos && opcoes.length === 0 && (
               <li className="px-3 py-4 text-center text-fraco">{t('paleta.nada')}</li>
             )}
           </ul>

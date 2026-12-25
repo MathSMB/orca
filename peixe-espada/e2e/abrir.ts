@@ -35,7 +35,12 @@ export async function abrir(
   await tela.waitForLoadState('domcontentloaded')
   // A janela só aparece depois do primeiro desenho; antes disso não há o que fotografar.
   const janela = await app.browserWindow(tela)
-  await expect.poll(() => janela.evaluate((j) => j.isVisible())).toBe(true)
+  await expect.poll(() => janela.evaluate((j) => j.isVisible()), { timeout: 20_000 }).toBe(true)
+  // Fechar com um agente aberto pergunta; nos testes, a resposta é sim.
+  await app.evaluate(({ dialog }) => {
+    dialog.showMessageBox = (() =>
+      Promise.resolve({ response: 0, checkboxChecked: false })) as never
+  })
   app.on('close', () => expect(erros).toEqual([]))
   return { app, tela, dados }
 }

@@ -8,15 +8,19 @@ const classe = 'flex h-5 items-center gap-1.5 rounded px-1.5 hover:bg-passar [&_
 export function BarraDeStatus() {
   const { t } = useTranslation()
   const tarefa = useApp((e) => e.tarefas.find((x) => x.id === e.ativa))
+  const git = useApp((e) => e.git[e.ativa ?? '']?.estado)
+  const ramo = git?.ramo ?? tarefa?.ramo
   const quantos = useApp((e) => Object.keys(e.situacoes).length)
   const config = useApp((e) => e.config)
   const mudar = useApp((e) => e.mudarConfig)
   return (
     <footer className="flex h-7 shrink-0 items-center gap-1 px-2 text-xs text-fraco">
-      {tarefa?.ramo && (
+      {ramo && (
         <span className="flex items-center gap-1.5 px-1.5 [&_svg]:size-3.5">
           <GitBranch />
-          {tarefa.ramo}
+          {ramo}
+          {!!git?.atras && <span>↓{git.atras}</span>}
+          {!!git?.aFrente && <span>↑{git.aFrente}</span>}
         </span>
       )}
       <span className="flex-1" />

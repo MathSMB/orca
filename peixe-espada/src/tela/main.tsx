@@ -8,6 +8,7 @@ import { ligarAgentes } from './lib/agentes'
 import { ligarAtalhos } from './lib/comandos'
 import { ligarTerminais } from './lib/terminais'
 import { conferirPasta } from './lib/documentos'
+import { ligarGit, relerGit } from './lib/git'
 import { ouvir } from './lib/sistema'
 import { textos } from './lib/textos'
 
@@ -15,10 +16,12 @@ import { textos } from './lib/textos'
 await Promise.all([iniciarEstado(), document.fonts.load("13px 'Geist Mono'")])
 ligarTerminais()
 ligarAgentes()
+ligarGit()
 ligarAtalhos()
 ouvir('arquivo:mudou', ({ tarefaId, pasta }) => {
   void lerPasta(tarefaId, pasta)
   conferirPasta(tarefaId, pasta)
+  relerGit(tarefaId)
 })
 createRoot(document.getElementById('raiz')!).render(
   <I18nextProvider i18n={textos}>

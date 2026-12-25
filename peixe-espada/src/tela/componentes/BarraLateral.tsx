@@ -53,6 +53,7 @@ function Cartao({ tarefa }: { tarefa: Tarefa }) {
   const layout = useApp((e) => e.layouts[tarefa.id])
   const situacoes = useApp((e) => e.situacoes)
   const naoLidos = useApp((e) => e.naoLidos)
+  const git = useApp((e) => e.git[tarefa.id]?.estado)
   const terminais = layout ? todasAsAbas(layout) : []
   const situacao = maisUrgente(terminais.flatMap((a) => situacoes[a.id] ?? []))
   const naoLido = terminais.some((a) => naoLidos[a.id])
@@ -117,7 +118,7 @@ function Cartao({ tarefa }: { tarefa: Tarefa }) {
         <span className="flex w-full items-center gap-1 text-xs text-fraco">
           {tarefa.existe ? (
             <span className="truncate" title={situacao?.fazendo}>
-              {situacao ? descrever(situacao) : (tarefa.ramo ?? tarefa.nome)}
+              {situacao ? descrever(situacao) : (git?.ramo ?? tarefa.ramo ?? tarefa.nome)}
             </span>
           ) : (
             t('tarefa.ausente')

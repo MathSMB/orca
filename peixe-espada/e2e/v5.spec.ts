@@ -76,17 +76,17 @@ test('V5: criar, renomear e abrir pelo link do terminal', async () => {
   expect(readFileSync(join(repo.pasta, 'notas', 'plano.md'), 'utf8')).toBe('')
 
   await tela.getByRole('tab', { name: /bash|PowerShell|zsh/ }).click()
-  await rodar(tela, 'echo src/Botao.tsx:3')
+  await rodar(tela, 'clear; echo src/Botao.tsx:3')
   await esperarNoTerminal(tela, /^src\/Botao\.tsx:3$/m)
   const caixa = (await tela.locator('[data-foco=true] .xterm-screen').boundingBox())!
-  // Segunda linha do terminal: o resultado do echo.
+  // Com a tela limpa, o resultado fica na primeira linha.
   const altura = await tela.evaluate(() => {
     const { clientHeight } = document.querySelector('[data-foco=true] .xterm-screen')!
     return clientHeight / Math.floor(clientHeight / 21)
   })
-  await tela.mouse.move(caixa.x + 40, caixa.y + altura * 1.5, { steps: 4 })
+  await tela.mouse.move(caixa.x + 40, caixa.y + altura * 0.5, { steps: 4 })
   await tela.waitForTimeout(500)
-  await tela.mouse.click(caixa.x + 40, caixa.y + altura * 1.5)
+  await tela.mouse.click(caixa.x + 40, caixa.y + altura * 0.5)
   await expect(tela.getByRole('tab', { name: 'Botao.tsx' })).toBeVisible()
   await app.close()
 })

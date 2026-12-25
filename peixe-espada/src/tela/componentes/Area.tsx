@@ -32,6 +32,7 @@ import { Sinal } from './Sinal'
 import { TIPO_ABA } from '../lib/arrastar'
 import { chave } from '../lib/documentos'
 import { PainelArquivo } from './PainelArquivo'
+import { PainelMudanca } from './PainelMudanca'
 import { PainelTerminal } from './PainelTerminal'
 import {
   Alca,
@@ -312,6 +313,8 @@ function Conteudo({ aba, tarefaId }: { aba: Aba; tarefaId: string }): ReactNode 
       return <PainelTerminal key={aba.id} id={aba.id} tarefaId={tarefaId} />
     case 'arquivo':
       return <PainelArquivo key={aba.caminho} tarefaId={tarefaId} caminho={aba.caminho} />
+    case 'mudanca':
+      return <PainelMudanca key={`${aba.contra}:${aba.caminho}`} tarefaId={tarefaId} aba={aba} />
     default:
       return null
   }

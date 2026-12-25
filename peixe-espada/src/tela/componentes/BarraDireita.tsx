@@ -1,14 +1,16 @@
-import { Files, Search } from 'lucide-react'
+import { Files, GitBranch, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { app, useApp } from '../estado'
 import { atalhoDe, mostrarAtalho } from '../lib/comandos'
 import { PainelDeBusca } from './Busca'
+import { PainelGit } from './PainelGit'
 import { Explorador } from './Explorador'
 import { Alca, BotaoIcone } from './ui'
 
 const paineis = [
   { aba: 'arquivos', nome: 'arquivos', Icone: Files, Painel: Explorador },
-  { aba: 'busca', nome: 'busca', Icone: Search, Painel: PainelDeBusca }
+  { aba: 'busca', nome: 'busca', Icone: Search, Painel: PainelDeBusca },
+  { aba: 'git', nome: 'git', Icone: GitBranch, Painel: PainelGit }
 ] as const
 
 export function BarraDireita() {

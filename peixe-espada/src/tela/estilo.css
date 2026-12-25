@@ -202,3 +202,24 @@
 .markdown img {
   max-width: 100%;
 }
+
+/* Dentro do Monaco, que tem suas próprias regras de camada. */
+.peixe-entre-linhas {
+  z-index: 5;
+  font: 13px/1.45 var(--font-sans);
+}
+.peixe-comentar {
+  cursor: pointer;
+}
+.peixe-comentar::before {
+  content: '+';
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0 2px;
+  border-radius: 4px;
+  background: var(--botao);
+  color: var(--no-botao);
+  font: 600 13px/1 var(--font-sans);
+}
