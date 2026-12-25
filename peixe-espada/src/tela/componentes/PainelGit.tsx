@@ -311,6 +311,11 @@ function DaTarefa({ tarefaId }: { tarefaId: string }) {
   }, [tarefaId, estado])
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
+      {lista && lista.length > 0 && (
+        <Botao className="mb-2 w-full" onClick={() => app().abrirRevisao()}>
+          {t('revisao.abrir')}
+        </Botao>
+      )}
       {lista && <Secao titulo={t('git.tudo')} mudancas={lista} contra="base" />}
       {lista?.length === 0 && <p className="py-8 text-center text-fraco">{t('git.nada')}</p>}
     </div>

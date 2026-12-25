@@ -10,6 +10,7 @@ import {
   type EstadoDoGit,
   type Mudanca
 } from '../comum/mudancas'
+import { lerRemendo, type ArquivoDoRemendo } from '../comum/remendo'
 import { decodificar } from './arquivos'
 import { caminhoSeguro } from './caminhos'
 import { consultar, emFila, git, gitBruto } from './git'
@@ -73,6 +74,50 @@ export async function desdeABase(pasta: string, base: string | null): Promise<Mu
       .filter(Boolean)
       .map((caminho) => ({ caminho, letra: '?' as const }))
   ].toSorted((a, b) => a.caminho.localeCompare(b.caminho))
+}
+
+/** Tudo o que a tarefa mudou, linha a linha, para revisar numa página só. */
+export async function revisao(pasta: string, base: string | null): Promise<ArquivoDoRemendo[]> {
+  const ponto = await separacao(pasta, base)
+  const [texto, novos] = await Promise.all([
+    consultar(pasta, [
+      'diff',
+      '--no-ext-diff',
+      '--no-textconv',
+      '--find-renames',
+      '--src-prefix=a/',
+      '--dst-prefix=b/',
+      ponto,
+      '--'
+    ]),
+    consultar(pasta, ['ls-files', '--others', '--exclude-standard', '-z'])
+  ])
+  const soltos = await Promise.all(
+    novos
+      .split('\0')
+      .filter(Boolean)
+      .slice(0, 200)
+      .map(async (caminho): Promise<ArquivoDoRemendo> => {
+        const lido = await conteudo(readFile(caminhoSeguro(pasta, caminho)))
+        const linhas = lido ? lido.replace(/\n$/, '').split('\n').slice(0, 5000) : []
+        const mais = linhas.map((l, i) => ({
+          tipo: 'mais' as const,
+          antes: null,
+          depois: i + 1,
+          texto: l
+        }))
+        return {
+          caminho,
+          antigo: null,
+          situacao: 'novo',
+          binario: lido === false,
+          mais: mais.length,
+          menos: 0,
+          trechos: mais.length > 0 ? [mais] : []
+        }
+      })
+  )
+  return [...lerRemendo(texto), ...soltos]
 }
 
 async function conteudo(dados: Promise<Buffer>): Promise<string | null | false> {

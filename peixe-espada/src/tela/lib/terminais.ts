@@ -1,4 +1,5 @@
 import { FitAddon } from '@xterm/addon-fit'
+import { SearchAddon } from '@xterm/addon-search'
 import { Unicode11Addon } from '@xterm/addon-unicode11'
 import { WebLinksAddon } from '@xterm/addon-web-links'
 import { WebglAddon } from '@xterm/addon-webgl'
@@ -57,6 +58,12 @@ const claro: ITheme = {
   brightCyan: '#13848e',
   brightWhite: '#3d3d3d'
 }
+const marcas = {
+  matchBackground: '#8a6a00',
+  activeMatchBackground: '#c98a00',
+  matchOverviewRuler: '#8a6a00',
+  activeMatchColorOverviewRuler: '#c98a00'
+}
 const noEscuro = matchMedia('(prefers-color-scheme: dark)')
 
 /**
@@ -67,6 +74,7 @@ export class TerminalNaTela {
   readonly elemento = document.createElement('div')
   private readonly term: Terminal
   private readonly ajuste = new FitAddon()
+  private readonly busca = new SearchAddon()
   private placaDeVideo: WebglAddon | null = null
   private shell = ''
   private aGuardar = 0
@@ -96,6 +104,7 @@ export class TerminalNaTela {
     })
     this.term.loadAddon(this.ajuste)
     this.term.loadAddon(new WebLinksAddon((_evento, endereco) => abrirLink(endereco)))
+    this.term.loadAddon(this.busca)
     this.term.loadAddon(new Unicode11Addon())
     this.term.unicode.activeVersion = '11'
     this.ligarArquivos()
@@ -286,6 +295,36 @@ export class TerminalNaTela {
     })
   }
 
+  buscar(texto: string, sentido: 'proxima' | 'anterior', aoDigitar = false): void {
+    const opcoes = { incremental: aoDigitar, decorations: { ...marcas } }
+    if (sentido === 'proxima') {
+      this.busca.findNext(texto, opcoes)
+    } else {
+      this.busca.findPrevious(texto, opcoes)
+    }
+  }
+
+  fecharBusca(): void {
+    this.busca.clearDecorations()
+    this.term.clearSelection()
+    this.focar()
+  }
+
+  temSelecao = (): boolean => this.term.hasSelection()
+
+  copiar(): void {
+    mandar('area:gravar', { texto: this.term.getSelection() })
+    this.term.clearSelection()
+  }
+
+  selecionarTudo(): void {
+    this.term.selectAll()
+  }
+
+  limpar(): void {
+    this.term.clear()
+  }
+
   private paraOAgente(): { agente?: string; sessao?: string; pedido?: string } {
     const aba = todasAsAbas(app().layouts[this.tarefaId]!).find((a) => a.id === this.id)
     if (aba?.tipo !== 'terminal' || !aba.agente) {
@@ -330,7 +369,7 @@ export class TerminalNaTela {
     return false
   }
 
-  private async colar(): Promise<void> {
+  async colar(): Promise<void> {
     const texto = await pedir('area:ler')
     // O PowerShell não reconhece colagem marcada e rodaria linha por linha; com Ctrl+V, ele mesmo
     // lê a área de transferência e espera o Enter.

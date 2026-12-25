@@ -2,7 +2,15 @@ import { toast } from 'sonner'
 import { create } from 'zustand'
 import { acharAgente, type Situacao } from '../comum/agentes'
 import type { EstadoDoGit } from '../comum/mudancas'
-import { ErroDoApp, esquemaConfig, type Config, type Inicio, type Lista } from '../comum/contrato'
+import {
+  ErroDoApp,
+  esquemaConfig,
+  type Config,
+  type Inicio,
+  type Checagem,
+  type Lista,
+  type PR
+} from '../comum/contrato'
 import {
   abrirAba,
   abaVisivel,
@@ -29,6 +37,7 @@ import {
   proximaAbertura
 } from './lib/documentos'
 import { relerGit } from './lib/git'
+import { lerPR } from './lib/pr'
 import { mandar, pedir } from './lib/sistema'
 import { comecos, esquecerTerminal } from './lib/terminais'
 import { mudarIdioma, t, textos } from './lib/textos'
@@ -54,6 +63,13 @@ export interface GitNaTela {
   estado: EstadoDoGit
   /** Classe de cor de cada caminho mudado, para o explorador. */
   cores: Record<string, string>
+}
+
+/** O bastante sobre o PR para o cartão da tarefa. */
+export interface PRNaTela {
+  numero: number
+  estado: PR['estado']
+  situacao: Checagem['situacao'] | null
 }
 
 export interface AbrirNaTela {
@@ -101,6 +117,9 @@ interface EstadoDoApp extends Omit<Inicio, 'layouts' | 'tarefaAtiva' | 'vivos'> 
   ativarNova(tarefaId: string, agente?: string, pedido?: string): void
   mudarLayout(mudar: (layout: Layout) => Layout, tarefaId?: string): void
   abrirTerminal(onde?: AbrirNaTela): void
+  abrirRevisao(): void
+  definirPR(tarefaId: string, pr: PRNaTela | null): void
+  prs: Record<string, PRNaTela>
   abrirNavegador(endereco?: string, grupoId?: string): void
   abrirChat(onde?: { grupoId?: string; sessao?: string }): void
   dormir(tarefaId: string): Promise<void>
@@ -155,6 +174,7 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
   documentos: {},
   git: {},
   mensagens: {},
+  prs: {},
 
   definirShell: (id, shell) => set((e) => ({ shells: { ...e.shells, [id]: shell } })),
 
@@ -281,6 +301,7 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
     }
     mandar('tarefa:ativar', { id: tarefaId })
     relerGit(tarefaId, 0)
+    void lerPR(tarefaId)
     if (!get().layouts[tarefaId]) {
       // Primeira visita: já começa com um terminal, pronto para usar.
       set((e) => ({ layouts: { ...e.layouts, [tarefaId]: layoutVazio() } }))
@@ -330,6 +351,19 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
         : abrirAba(l, aba, { ...(grupoId ? { grupoId } : {}) })
     )
   },
+
+  abrirRevisao() {
+    get().mudarLayout((l) => {
+      const existente = todasAsAbas(l).find((a) => a.tipo === 'revisao')
+      return existente ? ativarAba(l, existente.id) : abrirAba(l, { tipo: 'revisao', id: novoId() })
+    })
+  },
+
+  definirPR: (tarefaId, pr) =>
+    set((e) => {
+      const { [tarefaId]: _, ...outros } = e.prs
+      return { prs: pr ? { ...outros, [tarefaId]: pr } : outros }
+    }),
 
   abrirNavegador(endereco = 'about:blank', grupoId) {
     get().mudarLayout((l) =>

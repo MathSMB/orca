@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { Situacao } from './agentes'
 import { modos, type Conversa as ConversaAberta, type MudancaNoChat } from './chat'
+import type { ArquivoDoRemendo } from './remendo'
 import type { Commit, EstadoDoGit, Mudanca } from './mudancas'
 
 /** Tudo o que a tela pode pedir ao sistema. O que não está aqui não existe. */
@@ -224,6 +225,7 @@ export const pedidos = {
   'busca:texto': z.strictObject({ tarefaId: id, busca: esquemaBusca }),
   'git:estado': z.strictObject({ tarefaId: id }),
   'git:base': z.strictObject({ tarefaId: id }),
+  'git:revisao': z.strictObject({ tarefaId: id }),
   'git:comparar': z.strictObject({
     tarefaId: id,
     caminho,
@@ -406,6 +408,7 @@ export interface Respostas {
   'git:estado': EstadoDoGit
   /** Tudo o que a tarefa mudou desde que se separou da branch original. */
   'git:base': Mudanca[]
+  'git:revisao': ArquivoDoRemendo[]
   'git:comparar': Comparacao
   'git:preparar': void
   'git:despreparar': void

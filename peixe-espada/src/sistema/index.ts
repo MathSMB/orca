@@ -275,6 +275,8 @@ async function iniciar(): Promise<void> {
     'git:estado': ({ tarefaId }) => mudancas.estado(projetos.pasta(tarefaId)),
     'git:base': ({ tarefaId }) =>
       mudancas.desdeABase(projetos.pasta(tarefaId), projetos.tarefa(tarefaId).base),
+    'git:revisao': ({ tarefaId }) =>
+      mudancas.revisao(projetos.pasta(tarefaId), projetos.tarefa(tarefaId).base),
     'git:comparar': ({ tarefaId, caminho, contra, antigo }) =>
       mudancas.comparar(
         projetos.pasta(tarefaId),

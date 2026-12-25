@@ -75,7 +75,7 @@ function EntreLinhas(p: { editor: Editor; linha: number; children: ReactNode }) 
   )
 }
 
-function NovoComentario(p: {
+export function NovoComentario(p: {
   aoSalvar: (texto: string, enviar: boolean) => void
   aoCancelar: () => void
 }) {

@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ErroDoApp, type Checagem, type IssueDoGitHub, type PR } from '../../comum/contrato'
 import { app, mostrarErro, textoDoErro, useApp } from '../estado'
+import { anotarPR } from '../lib/pr'
 import { pedir } from '../lib/sistema'
 import { pedirAoAgente } from '../revisao'
 import { Botao, BotaoIcone, Campo, classeCampo, cx } from './ui'
@@ -283,6 +284,7 @@ export function PainelGitHub({ tarefaId }: { tarefaId: string }) {
       void pedir('github:pr', { tarefaId }).then(
         (novo) => {
           setPr(novo)
+          anotarPR(tarefaId, novo)
           setFalha(undefined)
         },
         (erro: unknown) =>

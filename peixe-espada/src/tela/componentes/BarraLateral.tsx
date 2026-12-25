@@ -6,6 +6,7 @@ import {
   FolderPlus,
   GitBranch,
   GitFork,
+  GitPullRequest,
   Moon,
   Pin,
   PinOff,
@@ -55,6 +56,7 @@ function Cartao({ tarefa }: { tarefa: Tarefa }) {
   const layout = useApp((e) => e.layouts[tarefa.id])
   const situacoes = useApp((e) => e.situacoes)
   const naoLidos = useApp((e) => e.naoLidos)
+  const pr = useApp((e) => e.prs[tarefa.id])
   const git = useApp((e) => e.git[tarefa.id]?.estado)
   const terminais = layout ? todasAsAbas(layout) : []
   const situacao = maisUrgente(terminais.flatMap((a) => situacoes[a.id] ?? []))
@@ -121,6 +123,18 @@ function Cartao({ tarefa }: { tarefa: Tarefa }) {
           <span className={cx('min-w-0 flex-1 truncate font-medium', naoLido && 'font-bold')}>
             {tarefa.principal ? t('tarefa.principal') : tarefa.nome}
           </span>
+          {pr && (
+            <GitPullRequest
+              aria-label={`PR #${pr.numero}: ${t(pr.situacao ? `github.situacao.${pr.situacao}` : `github.estado.${pr.estado}`)}`}
+              className={cx(
+                'size-3.5 shrink-0 text-fraco',
+                pr.situacao === 'falhou' && 'text-perigo',
+                pr.situacao === 'passou' && 'text-ok',
+                pr.situacao === 'rodando' && 'text-espera',
+                pr.estado === 'unido' && 'text-link'
+              )}
+            />
+          )}
           {tarefa.dormindo && <Moon className="size-3 text-fraco" />}
           {tarefa.fixada && <Pin className="size-3 text-fraco" />}
         </span>

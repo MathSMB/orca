@@ -80,6 +80,12 @@ export const comandos: Comando[] = [
   { id: 'arquivos', nome: 'arquivos', atalho: 'Mod+Shift+E', fazer: mostrarNaDireita('arquivos') },
   { id: 'busca', nome: 'busca', atalho: 'Mod+Shift+F', fazer: mostrarNaDireita('busca') },
   { id: 'git', nome: 'git', atalho: 'Mod+Shift+G', fazer: mostrarNaDireita('git') },
+  {
+    id: 'revisao',
+    nome: 'revisao.abrir',
+    atalho: 'Mod+Shift+R',
+    fazer: () => app().abrirRevisao()
+  },
   { id: 'github', nome: 'github', atalho: 'Mod+Shift+H', fazer: mostrarNaDireita('github') },
   {
     id: 'barra-direita',
@@ -103,6 +109,17 @@ export const comandos: Comando[] = [
     nome: 'aba.novoTerminal',
     atalho: ['Mod+T', 'Ctrl+Shift+T'],
     fazer: () => app().abrirTerminal()
+  },
+  {
+    id: 'buscar-no-terminal',
+    nome: 'terminal.buscar',
+    atalho: ['Mod+F', 'Ctrl+Alt+F'],
+    fazer: () => {
+      const aba = abaComFoco()
+      if (aba?.tipo === 'terminal') {
+        window.dispatchEvent(new CustomEvent('peixe-buscar', { detail: aba.id }))
+      }
+    }
   },
   {
     id: 'novo-chat',

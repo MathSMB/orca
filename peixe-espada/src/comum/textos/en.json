@@ -299,5 +299,17 @@
   "config.registro": "App log",
   "config.registro.detalhe": "App errors, for reporting a problem. It never stores terminal contents.",
   "config.encerrar": "Background terminals",
-  "config.encerrar.detalhe": "Stops every terminal and agent, including other tasks"
+  "config.encerrar.detalhe": "Stops every terminal and agent, including other tasks",
+  "revisao": "Review",
+  "revisao.abrir": "Review everything in one page",
+  "revisao.arquivos_one": "{{count}} file",
+  "revisao.arquivos_other": "{{count}} files",
+  "revisao.mudou": "New changes: refresh",
+  "terminal.buscar": "Find in terminal",
+  "terminal.proxima": "Next",
+  "terminal.anterior": "Previous",
+  "terminal.fecharBusca": "Close search",
+  "terminal.colar": "Paste",
+  "terminal.tudo": "Select all",
+  "terminal.limpar": "Clear screen"
 }

@@ -32,6 +32,7 @@ export const esquemaAba = z.discriminatedUnion('tipo', [
     antigo: z.string().optional(),
     previa: z.boolean().optional()
   }),
+  z.object({ tipo: z.literal('revisao'), id }),
   z.object({ tipo: z.literal('navegador'), id, endereco: z.string() }),
   z.object({
     tipo: z.literal('chat'),

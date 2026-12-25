@@ -299,5 +299,17 @@
   "config.registro": "Registro do app",
   "config.registro.detalhe": "Erros do app, para relatar um problema. Não guarda o que aparece nos terminais.",
   "config.encerrar": "Terminais em segundo plano",
-  "config.encerrar.detalhe": "Encerra todos os terminais e agentes, inclusive de outras tarefas"
+  "config.encerrar.detalhe": "Encerra todos os terminais e agentes, inclusive de outras tarefas",
+  "revisao": "Revisão",
+  "revisao.abrir": "Revisar tudo numa página",
+  "revisao.arquivos_one": "{{count}} arquivo",
+  "revisao.arquivos_other": "{{count}} arquivos",
+  "revisao.mudou": "Há mudanças novas: atualizar",
+  "terminal.buscar": "Buscar no terminal",
+  "terminal.proxima": "Próxima",
+  "terminal.anterior": "Anterior",
+  "terminal.fecharBusca": "Fechar busca",
+  "terminal.colar": "Colar",
+  "terminal.tudo": "Selecionar tudo",
+  "terminal.limpar": "Limpar a tela"
 }

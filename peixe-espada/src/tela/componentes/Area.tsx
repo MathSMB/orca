@@ -37,6 +37,7 @@ import { PainelArquivo } from './PainelArquivo'
 import { PainelChat } from './PainelChat'
 import { PainelMudanca } from './PainelMudanca'
 import { PainelNavegador } from './PainelNavegador'
+import { PainelRevisao } from './PainelRevisao'
 import { PainelTerminal } from './PainelTerminal'
 import {
   Alca,
@@ -56,6 +57,8 @@ export function nomeDaAba(aba: Aba, shells: Record<string, string>, padrao: stri
       return URL.canParse(aba.endereco) && new URL(aba.endereco).host
         ? new URL(aba.endereco).host
         : padrao
+    case 'revisao':
+      return padrao
     case 'chat':
       return aba.titulo ?? 'Chat'
     default:
@@ -69,6 +72,7 @@ function IconeDaAba({ aba }: { aba: Aba }) {
     arquivo: FileCode2,
     mudanca: FileDiff,
     navegador: Globe,
+    revisao: FileDiff,
     chat: MessageSquare
   }[aba.tipo]
   return <Icone />
@@ -92,7 +96,11 @@ function focarConteudo(grupoId: string): void {
 function OrelhaDaAba({ aba, visivel, grupo }: { aba: Aba; visivel: boolean; grupo: Grupo }) {
   const { t } = useTranslation()
   const nome = useApp((e) =>
-    nomeDaAba(aba, e.shells, t(aba.tipo === 'navegador' ? 'navegador' : 'aba.terminal'))
+    nomeDaAba(
+      aba,
+      e.shells,
+      t(aba.tipo === 'navegador' || aba.tipo === 'revisao' ? aba.tipo : 'aba.terminal')
+    )
   )
   const situacao = useApp((e) => e.situacoes[aba.id])
   const naoLido = useApp((e) => e.naoLidos[aba.id])
@@ -351,6 +359,8 @@ function Conteudo({ aba, tarefaId }: { aba: Aba; tarefaId: string }): ReactNode 
       return <PainelChat key={aba.id} aba={aba} tarefaId={tarefaId} />
     case 'mudanca':
       return <PainelMudanca key={`${aba.contra}:${aba.caminho}`} tarefaId={tarefaId} aba={aba} />
+    case 'revisao':
+      return <PainelRevisao key={aba.id} tarefaId={tarefaId} />
     case 'navegador':
       return <PainelNavegador key={aba.id} aba={aba} tarefaId={tarefaId} />
     default:
