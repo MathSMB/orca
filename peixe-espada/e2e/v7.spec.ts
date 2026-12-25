@@ -31,6 +31,17 @@ test('V7: o agente sobrevive a fechar e até a matar o app', async () => {
   segunda.app.process().kill('SIGKILL')
   await new Promise((pronto) => setTimeout(pronto, windows ? 5000 : 1500))
 
+  if (windows) {
+    console.log(
+      execFileSync('powershell', [
+        '-NoProfile',
+        '-Command',
+        'Get-CimInstance Win32_Process | Where-Object Name -match "electron" | ForEach-Object { "$($_.ProcessId) pai $($_.ParentProcessId): $($_.CommandLine)" }'
+      ])
+        .toString()
+        .slice(0, 4000)
+    )
+  }
   const terceira = await abrir(dados, env)
   await esperarNoTerminal(terceira.tela, 'PRONTO')
   await expect(terceira.tela.locator('[aria-current=true]')).toContainText('Claude terminou')

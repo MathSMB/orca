@@ -448,5 +448,7 @@ if (app.requestSingleInstanceLock()) {
     }
   })
 } else {
+  abrirRegistro(app.getPath('userData'))
+  registrar('info', 'segunda-copia', 'outra já está aberta')
   app.quit()
 }
