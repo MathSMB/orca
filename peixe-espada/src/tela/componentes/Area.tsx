@@ -27,7 +27,7 @@ import {
   type No
 } from '../../comum/layout'
 import { app, nomeDoAgente, useApp, useLayoutAtivo } from '../estado'
-import { trocarFormato } from '../chats'
+import { tituloDoChat, trocarFormato, useChats } from '../chats'
 import { atalhoDe, mostrarAtalho } from '../lib/comandos'
 import { MenuDeNovaAba } from './NovaAba'
 import { Sinal } from './Sinal'
@@ -95,13 +95,15 @@ function focarConteudo(grupoId: string): void {
 
 function OrelhaDaAba({ aba, visivel, grupo }: { aba: Aba; visivel: boolean; grupo: Grupo }) {
   const { t } = useTranslation()
-  const nome = useApp((e) =>
+  const nomeSimples = useApp((e) =>
     nomeDaAba(
       aba,
       e.shells,
       t(aba.tipo === 'navegador' || aba.tipo === 'revisao' ? aba.tipo : 'aba.terminal')
     )
   )
+  const pedido = useChats(tituloDoChat(aba.id))
+  const nome = aba.tipo === 'chat' && !aba.titulo && pedido ? pedido : nomeSimples
   const situacao = useApp((e) => e.situacoes[aba.id])
   const naoLido = useApp((e) => e.naoLidos[aba.id])
   const sujo = useApp((e) => 'caminho' in aba && e.documentos[chave(e.ativa!, aba.caminho)]?.sujo)

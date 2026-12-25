@@ -18,6 +18,14 @@ const guardar = (id: string, conversa: Conversa) =>
     uso: conversa.uso ?? e.uso
   }))
 
+/** O primeiro pedido dá nome à aba: com vários chats abertos, "Chat" não diz nada. */
+export const tituloDoChat =
+  (id: string) =>
+  (e: Chats): string | undefined => {
+    const primeiro = e.conversas[id]?.itens.find((i) => i.tipo === 'usuario')
+    return primeiro?.tipo === 'usuario' ? primeiro.texto.split('\n')[0]!.slice(0, 40) : undefined
+  }
+
 export const definirRascunho = (id: string, texto: string): void =>
   useChats.setState((e) => ({ rascunhos: { ...e.rascunhos, [id]: texto } }))
 

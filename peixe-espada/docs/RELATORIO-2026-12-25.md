@@ -31,7 +31,9 @@ O Peixe-espada saiu de uma janela vazia para uma IDE que roda agentes de verdade
 | Dez agentes falando ao fundo | Digitar leva 7 ms, igual a sem carga |
 | Projeto com 50 mil arquivos | Busca em 1,4 s; ir para arquivo em 0,4 s |
 | Acessibilidade | Nenhum problema apontado nas telas principais, nos dois temas |
-| Conexões por conta própria | Nenhuma ao abrir |
+| Conexões por conta própria | Nenhuma ao abrir, medido no registro de rede |
+| Clonar | Funcionou com um repositório real do GitHub |
+| Falhas conhecidas em dependências | Nenhuma no que vai para o usuário; três pacotes da ferramenta que monta o instalador têm |
 
 ## Defeitos que os testes acharam e foram corrigidos
 - Mudar uma configuração apagava as outras, em silêncio.
@@ -40,13 +42,15 @@ O Peixe-espada saiu de uma janela vazia para uma IDE que roda agentes de verdade
 - No Windows, o app sempre achava que havia algo rodando.
 - O corretor ortográfico baixava dicionários do Google ao abrir.
 - Acentos quebravam no shell quando o sistema não informava o idioma.
+- O app oferecia abrir `localhost:4`, `localhost:43`… enquanto o endereço era digitado no PowerShell.
+- Clicar num arquivo tirava o foco da lista, e F2 deixava de renomear.
 - Terminais escondidos faziam a memória subir sem parar.
 
 ## O que não foi feito ou não foi provado
 - **Claude interativo do começo ao fim:** aqui ele para no login do primeiro uso. O chat e os avisos foram
   provados à parte.
 - **Criar PR e fazer merge:** testados com um GitHub simulado. Só a leitura usou o GitHub real.
-- **Clonar** um projeto real e as **notificações do sistema** não foram testados.
+- As **notificações do sistema** não foram vistas aparecendo, só o caminho até elas.
 - **Codex, Gemini, OpenCode, Cursor e Copilot:** abrem pela mesma via, mas nenhum foi testado.
 - **Atualização automática, instalador assinado, uso por oito horas seguidas:** não feitos.
 - O quality gate da Forja continua para depois, como combinado.

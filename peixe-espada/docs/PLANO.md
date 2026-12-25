@@ -8,16 +8,16 @@ diferencial entra na V12, quando a base já for nossa.
 | Versão | Estado | O que ainda falta |
 | --- | --- | --- |
 | V1 Terminal | Pronta | — |
-| V2 Projetos e tarefas | Pronta | Ordenar arrastando; clonar só foi testado com endereços inválidos |
+| V2 Projetos e tarefas | Pronta | Ordenar arrastando (2.12) |
 | V3 Abas e divisão | Pronta | — |
 | V4 Agentes | Pronta | Estado detalhado só para o Claude |
 | V5 Arquivos e editor | Pronta | Ver PDF dentro do app |
-| V6 Git e revisão | Pronta | Todos os arquivos numa página só (6.9) |
+| V6 Git e revisão | Pronta | A página de revisão mostra uma lista, sem árvore de pastas (6.9) |
 | V7 Terminal que não morre | Pronta | Reconhecer e religar painel travado (7.6) |
 | V8 GitHub | Pronta | Cache mais esperto (8.8); criar PR foi testado com um GitHub simulado |
 | V9 Chat | Pronta | Outros agentes por ACP (9.8) |
 | V10 Navegador | Quase | O agente controlar o navegador (10.7) |
-| V11 Acabamento | Parcial | Atualização automática (11.4), teste de oito horas (11.5), assinatura do instalador |
+| V11 Acabamento | Parcial | Atualização automática (11.4), teste de oito horas (11.5), primeira abertura guiada passo a passo (11.7), assinatura do instalador |
 | V12 Diferencial | Não começou | Decisão sua |
 
 Para estudar o que foi feito: [APRENDER.md](APRENDER.md).
