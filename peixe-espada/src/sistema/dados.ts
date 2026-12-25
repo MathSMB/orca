@@ -54,6 +54,19 @@ export class Dados {
       .run(chave, JSON.stringify(valor))
   }
 
+  /** Apaga telas e rascunhos de abas e tarefas que não existem mais. */
+  limparSobras(tarefas: string[], abas: string[]): void {
+    const vivas = new Set([...tarefas, ...abas])
+    const chaves = this.banco
+      .prepare("SELECT chave FROM valores WHERE chave LIKE 'tela:%' OR chave LIKE 'rascunho:%'")
+      .all() as { chave: string }[]
+    for (const { chave } of chaves) {
+      if (!vivas.has(chave.split(':')[1]!)) {
+        this.apagar(chave)
+      }
+    }
+  }
+
   apagar(chave: string): void {
     this.banco.prepare('DELETE FROM valores WHERE chave = ?').run(chave)
   }

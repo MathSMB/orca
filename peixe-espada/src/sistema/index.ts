@@ -18,6 +18,7 @@ import {
   type Config,
   type Rascunho
 } from '../comum/contrato'
+import { lerLayout, todasAsAbas } from '../comum/layout'
 import { criarTextos, escolherIdioma } from '../comum/textos'
 import { agentes, separarComando } from '../comum/agentes'
 import { Hospedeiro } from './hospedeiro'
@@ -93,6 +94,12 @@ async function iniciar(): Promise<void> {
   const projetos = new Projetos(
     dados,
     process.env.PEIXE_TAREFAS ?? join(app.getPath('home'), 'peixe-espada')
+  )
+  const { tarefas } = projetos.lista()
+  const abas = tarefas.flatMap(({ id }) => todasAsAbas(lerLayout(dados.ler(`layout:${id}`))))
+  dados.limparSobras(
+    tarefas.map((x) => x.id),
+    abas.map((a) => a.id)
   )
   const ramoDe = async (onde: string) => {
     const { ramo } = await mudancas.estado(onde)

@@ -5,3 +5,6 @@ allowBuilds:
   electron-winstaller: false
   esbuild: true
   node-pty: true
+# O editor pede uma versão com falha conhecida (GHSA); esta é compatível e já corrigida.
+overrides:
+  dompurify: ^3.4.18
