@@ -77,6 +77,8 @@ export interface AbrirNaTela {
   borda?: Borda
   /** Texto digitado assim que o shell abrir. */
   inicial?: string
+  /** Texto que fica escrito no shell, esperando o usuário conferir e apertar Enter. */
+  sugerido?: string
   agente?: string
   pedido?: string
   sessao?: string
@@ -337,14 +339,14 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
     }
   },
 
-  abrirTerminal({ grupoId, borda, inicial, agente, pedido, sessao } = {}) {
+  abrirTerminal({ grupoId, borda, inicial, sugerido, agente, pedido, sessao } = {}) {
     const aba: Aba = {
       tipo: 'terminal',
       id: novoId(),
       ...(agente ? { agente } : {}),
       ...(sessao ? { sessao } : {})
     }
-    comecos.set(aba.id, { inicial, pedido })
+    comecos.set(aba.id, { inicial, sugerido, pedido })
     get().mudarLayout((l) =>
       borda
         ? dividir(l, grupoId ?? grupoComFoco(l).id, borda, aba)

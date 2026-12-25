@@ -1,10 +1,25 @@
 import { execFile, spawn } from 'node:child_process'
 import { accessSync, constants, statSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { ErroDoApp } from '../comum/contrato'
 
 const windows = process.platform === 'win32'
 const achados = new Map<string, string>()
+
+/**
+ * Onde instaladores costumam pôr programas. Um recém-instalado ainda não está no PATH do app, que é
+ * uma cópia feita quando ele abriu.
+ */
+const lugaresComuns = (): string[] =>
+  windows
+    ? [
+        join(homedir(), '.local', 'bin'),
+        join(process.env.APPDATA ?? homedir(), 'npm'),
+        join(process.env.ProgramFiles ?? 'C:\\Program Files', 'GitHub CLI'),
+        join(process.env.ProgramFiles ?? 'C:\\Program Files', 'Git', 'cmd')
+      ]
+    : [join(homedir(), '.local', 'bin'), '/opt/homebrew/bin', '/usr/local/bin']
 
 /**
  * Caminho completo de um programa. No Windows, chamar só pelo nome procuraria antes na pasta do
@@ -16,7 +31,7 @@ export function acharPrograma(nome: string): string | null {
     return conhecido
   }
   const extensoes = windows ? ['.exe', '.cmd', '.bat', '.ps1'] : ['']
-  for (const parte of (process.env.PATH ?? '').split(delimiter)) {
+  for (const parte of [...(process.env.PATH ?? '').split(delimiter), ...lugaresComuns()]) {
     const pasta = parte.trim().replace(/^"|"$/g, '')
     for (const extensao of pasta ? extensoes : []) {
       const caminho = join(pasta, nome + extensao)

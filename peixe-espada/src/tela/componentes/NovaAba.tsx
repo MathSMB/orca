@@ -10,7 +10,6 @@ import {
 import { DropdownMenu } from 'radix-ui'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { acharAgente } from '../../comum/agentes'
 import type { Conversa } from '../../comum/contrato'
 import { app, mostrarErro, nomeDoAgente, useApp } from '../estado'
 import { atalhoDe, mostrarAtalho } from '../lib/comandos'
@@ -51,11 +50,23 @@ function Conversas({ grupoId }: { grupoId: string }) {
   )
 }
 
+/** Os comandos oficiais, de https://code.claude.com/docs/en/setup */
+const comandoDeInstalar = (): string =>
+  app().plataforma === 'win32'
+    ? 'irm https://claude.ai/install.ps1 | iex'
+    : 'curl -fsSL https://claude.ai/install.sh | bash'
+
 export function MenuDeNovaAba({ grupoId }: { grupoId: string }) {
   const { t } = useTranslation()
   const instalados = useApp((e) => e.instalados)
   return (
     <Menu
+      // Um agente instalado há pouco aparece sem reiniciar o app.
+      aoAbrir={() =>
+        void app()
+          .lerInstalados()
+          .catch(() => {})
+      }
       gatilho={
         <button
           type="button"
@@ -97,11 +108,7 @@ export function MenuDeNovaAba({ grupoId }: { grupoId: string }) {
       {instalados.includes('claude') ? (
         <Conversas grupoId={grupoId} />
       ) : (
-        <Item
-          onSelect={() =>
-            void pedir('link:abrir', { endereco: acharAgente('claude')!.site }).catch(mostrarErro)
-          }
-        >
+        <Item onSelect={() => app().abrirTerminal({ grupoId, sugerido: comandoDeInstalar() })}>
           <Download />
           {t('agente.instalar')}
         </Item>

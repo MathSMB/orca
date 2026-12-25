@@ -68,9 +68,17 @@ export const classeMenu = 'z-50 min-w-44 rounded-lg border bg-flutuante p-1 shad
 export const classeItem =
   'flex h-7 items-center gap-2 rounded-md px-2 outline-none data-[disabled]:opacity-45 data-[highlighted]:bg-ativo [&_svg]:size-3.5 [&_svg]:text-fraco'
 
-export function Menu({ gatilho, children }: { gatilho: ReactNode; children: ReactNode }) {
+export function Menu({
+  gatilho,
+  aoAbrir,
+  children
+}: {
+  gatilho: ReactNode
+  aoAbrir?: () => void
+  children: ReactNode
+}) {
   return (
-    <DropdownMenu.Root>
+    <DropdownMenu.Root onOpenChange={(aberto) => aberto && aoAbrir?.()}>
       <DropdownMenu.Trigger asChild>{gatilho}</DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content className={classeMenu} sideOffset={4} collisionPadding={8}>

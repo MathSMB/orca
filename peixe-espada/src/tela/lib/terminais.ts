@@ -225,6 +225,10 @@ export class TerminalNaTela {
       if (this.comeco.inicial) {
         this.digitar(`${this.comeco.inicial}\r`)
       }
+      if (this.comeco.sugerido) {
+        this.digitar(this.comeco.sugerido)
+      }
+      this.comeco.sugerido = undefined
       // Só vale na primeira vez: reabrir este terminal não repete o pedido.
       this.comeco.inicial = undefined
       this.comeco.pedido = undefined
@@ -432,6 +436,7 @@ const todos = new Map<string, TerminalNaTela>()
 
 export interface Comeco {
   inicial?: string | undefined
+  sugerido?: string | undefined
   pedido?: string | undefined
 }
 /** O que cada terminal novo deve fazer assim que abrir. */
