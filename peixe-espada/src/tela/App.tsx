@@ -1,4 +1,4 @@
-import { PanelLeft } from 'lucide-react'
+import { PanelLeft, PanelRight } from 'lucide-react'
 import { Tooltip } from 'radix-ui'
 import { useTranslation } from 'react-i18next'
 import { Toaster } from 'sonner'
@@ -8,6 +8,7 @@ import { BarraLateral } from './componentes/BarraLateral'
 import { BoasVindas } from './componentes/BoasVindas'
 import { Dialogos } from './componentes/Dialogos'
 import { Marca } from './componentes/Marca'
+import { BarraDireita } from './componentes/BarraDireita'
 import { Alca, BotaoIcone, cx } from './componentes/ui'
 import { app, useApp } from './estado'
 
@@ -32,12 +33,21 @@ function Topo() {
             : `${projeto.nome} / ${tarefa.nome}`
           : 'Peixe-espada'}
       </span>
+      {projeto && (
+        <BotaoIcone
+          nome={t('barra.direita')}
+          onClick={() => void app().mudarConfig({ direitaAberta: !app().config.direitaAberta })}
+        >
+          <PanelRight />
+        </BotaoIcone>
+      )}
     </header>
   )
 }
 
 export function App() {
   const temProjeto = useApp((e) => e.projetos.length > 0)
+  const direita = useApp((e) => e.config.direitaAberta) && temProjeto
   const esquerda = useApp((e) => e.config.esquerdaAberta) && temProjeto
   const { mudarConfig } = app()
   return (
@@ -64,12 +74,14 @@ export function App() {
           )}
           <main
             className={cx(
-              'mr-2 flex min-w-0 flex-1 overflow-hidden rounded-xl border bg-fundo',
-              !esquerda && 'ml-2'
+              'flex min-w-0 flex-1 overflow-hidden rounded-xl border bg-fundo',
+              !esquerda && 'ml-2',
+              !direita && 'mr-2'
             )}
           >
             {temProjeto ? <Area /> : <BoasVindas />}
           </main>
+          {temProjeto && <BarraDireita />}
         </div>
         <BarraDeStatus />
       </div>

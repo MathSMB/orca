@@ -1,5 +1,7 @@
+import type { Config } from '../../comum/contrato'
 import { abaVisivel, ativarAba, grupoComFoco } from '../../comum/layout'
 import { abaComFoco, app } from '../estado'
+import { chave, salvar } from './documentos'
 
 export interface Comando {
   id: string
@@ -42,7 +44,41 @@ const mudarFonte = (passo: number) => () => {
   void app().mudarConfig({ fonteTerminal })
 }
 
+const mostrarNaDireita = (direitaAba: Config['direitaAba']) => () =>
+  void app().mudarConfig({ direitaAberta: true, direitaAba })
+
 export const comandos: Comando[] = [
+  {
+    id: 'ir-para-arquivo',
+    nome: 'paleta.arquivos',
+    atalho: 'Mod+P',
+    fazer: () => app().abrirDialogo({ tipo: 'paleta', modo: 'arquivos' })
+  },
+  {
+    id: 'paleta',
+    nome: 'paleta.tudo',
+    atalho: 'Mod+K',
+    fazer: () => app().abrirDialogo({ tipo: 'paleta', modo: 'tudo' })
+  },
+  {
+    id: 'salvar',
+    nome: 'arquivo.salvar',
+    atalho: 'Mod+S',
+    fazer: () => {
+      const aba = abaComFoco()
+      if (aba && (aba.tipo === 'arquivo' || aba.tipo === 'mudanca')) {
+        void salvar(chave(app().ativa!, aba.caminho))
+      }
+    }
+  },
+  { id: 'arquivos', nome: 'arquivos', atalho: 'Mod+Shift+E', fazer: mostrarNaDireita('arquivos') },
+  { id: 'busca', nome: 'busca', atalho: 'Mod+Shift+F', fazer: mostrarNaDireita('busca') },
+  {
+    id: 'barra-direita',
+    nome: 'barra.direita',
+    atalho: ['Mod+L', 'Ctrl+Shift+L'],
+    fazer: () => void app().mudarConfig({ direitaAberta: !app().config.direitaAberta })
+  },
   {
     id: 'nova-tarefa',
     nome: 'tarefa.nova',

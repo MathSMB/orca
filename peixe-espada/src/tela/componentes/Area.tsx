@@ -29,6 +29,9 @@ import { app, useApp, useLayoutAtivo } from '../estado'
 import { atalhoDe, mostrarAtalho } from '../lib/comandos'
 import { MenuDeNovaAba } from './NovaAba'
 import { Sinal } from './Sinal'
+import { TIPO_ABA } from '../lib/arrastar'
+import { chave } from '../lib/documentos'
+import { PainelArquivo } from './PainelArquivo'
 import { PainelTerminal } from './PainelTerminal'
 import {
   Alca,
@@ -39,8 +42,6 @@ import {
   MenuDeContexto,
   SeparadorDeContexto
 } from './ui'
-
-const TIPO_ABA = 'application/x-peixe-aba'
 
 export function nomeDaAba(aba: Aba, shells: Record<string, string>, padrao: string): string {
   switch (aba.tipo) {
@@ -63,11 +64,22 @@ function IconeDaAba({ aba }: { aba: Aba }) {
   return <Icone />
 }
 
+function focarConteudo(grupoId: string): void {
+  document
+    .querySelector<HTMLElement>(
+      ['.xterm-helper-textarea', '.native-edit-context', '.monaco-editor textarea']
+        .map((alvo) => `[data-grupo="${grupoId}"] ${alvo}`)
+        .join(',')
+    )
+    ?.focus()
+}
+
 function OrelhaDaAba({ aba, visivel, grupo }: { aba: Aba; visivel: boolean; grupo: Grupo }) {
   const { t } = useTranslation()
   const nome = useApp((e) => nomeDaAba(aba, e.shells, t('aba.terminal')))
   const situacao = useApp((e) => e.situacoes[aba.id])
   const naoLido = useApp((e) => e.naoLidos[aba.id])
+  const sujo = useApp((e) => 'caminho' in aba && e.documentos[chave(e.ativa!, aba.caminho)]?.sujo)
   const [renomeando, setRenomeando] = useState(false)
   const { mudarLayout, fecharAba } = app()
   const renomear = (titulo: string) => {
@@ -121,6 +133,8 @@ function OrelhaDaAba({ aba, visivel, grupo }: { aba: Aba; visivel: boolean; grup
             mudarLayout((l) => ativarAba(l, aba.id))
           }
         }}
+        // O clique deixa o foco na aba; quem clica quer digitar no que ela mostra.
+        onClick={() => !renomeando && focarConteudo(grupo.id)}
         onAuxClick={(e) => e.button === 1 && fecharAba(aba.id)}
         onDoubleClick={() =>
           aba.tipo === 'terminal'
@@ -173,7 +187,8 @@ function OrelhaDaAba({ aba, visivel, grupo }: { aba: Aba; visivel: boolean; grup
             visivel && 'opacity-60'
           )}
         >
-          <X />
+          {sujo ? <span className="size-2 rounded-full bg-texto group-hover/aba:hidden" /> : null}
+          <X className={cx(sujo && 'hidden group-hover/aba:block')} />
         </button>
       </div>
     </MenuDeContexto>
@@ -295,6 +310,8 @@ function Conteudo({ aba, tarefaId }: { aba: Aba; tarefaId: string }): ReactNode 
   switch (aba.tipo) {
     case 'terminal':
       return <PainelTerminal key={aba.id} id={aba.id} tarefaId={tarefaId} />
+    case 'arquivo':
+      return <PainelArquivo key={aba.caminho} tarefaId={tarefaId} caminho={aba.caminho} />
     default:
       return null
   }

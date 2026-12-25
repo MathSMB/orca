@@ -95,6 +95,7 @@ export class TerminalNaTela {
     this.term.loadAddon(new WebLinksAddon((_evento, endereco) => abrirLink(endereco)))
     this.term.loadAddon(new Unicode11Addon())
     this.term.unicode.activeVersion = '11'
+    this.ligarArquivos()
     this.term.onData((texto) => this.digitar(texto))
     this.term.onResize(({ cols, rows }) => {
       if (this.estado === 'aberto') {
@@ -190,6 +191,53 @@ export class TerminalNaTela {
       this.estado = 'terminado'
       this.term.write(`\x1b[31m${t('terminal.falhou')}\x1b[0m\r\n${(erro as Error).message}`)
     }
+  }
+
+  escreverColado(texto: string): void {
+    this.term.paste(texto)
+    this.focar()
+  }
+
+  /** Transforma "src/a.ts:12:3" em link, só quando o arquivo existe na tarefa. */
+  private ligarArquivos(): void {
+    this.term.registerLinkProvider({
+      provideLinks: (y, responder) => {
+        const linha = this.term.buffer.active.getLine(y - 1)?.translateToString(true) ?? ''
+        const vistos = [
+          ...linha.matchAll(/(?:[a-z]:)?[\w@.~+\-/\\[\]()]*\w\.\w+(?::(\d+))?(?::(\d+))?/gi)
+        ].slice(0, 20)
+        if (vistos.length === 0) {
+          responder(undefined)
+          return
+        }
+        const caminhos = vistos.map((v) => v[0].replace(/(:\d+){1,2}$/, ''))
+        pedir('arquivo:achar', { tarefaId: this.tarefaId, caminhos }).then(
+          (achados) =>
+            responder(
+              vistos.flatMap((visto, i) => {
+                const caminho = achados[i]
+                return caminho
+                  ? [
+                      {
+                        text: visto[0],
+                        range: {
+                          start: { x: visto.index + 1, y },
+                          end: { x: visto.index + visto[0].length, y }
+                        },
+                        activate: () =>
+                          app().abrirArquivo(caminho, {
+                            linha: Number(visto[1] ?? 1),
+                            coluna: Number(visto[2] ?? 1)
+                          })
+                      }
+                    ]
+                  : []
+              })
+            ),
+          () => responder(undefined)
+        )
+      }
+    })
   }
 
   private paraOAgente(): { agente?: string; sessao?: string; pedido?: string } {

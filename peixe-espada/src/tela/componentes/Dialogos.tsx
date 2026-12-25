@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { acharAgente } from '../../comum/agentes'
 import type { Projeto, RiscoDeApagar, Tarefa } from '../../comum/contrato'
 import { app, mostrarErro, useApp } from '../estado'
+import { salvar } from '../lib/documentos'
 import { pedir } from '../lib/sistema'
+import { Paleta } from './Paleta'
 import { Botao, Campo, classeCampo, cx, Janela } from './ui'
 
 const fechar = () => app().abrirDialogo(null)
@@ -176,14 +178,14 @@ function Renomear({ tarefa }: { tarefa: Tarefa }) {
   const { t } = useTranslation()
   const [nome, setNome] = useState(tarefa.nome)
   const [ocupado, tentar] = useOcupado()
-  const salvar = () =>
+  const confirmar = () =>
     tentar(async () => {
       app().receberLista(await pedir('tarefa:mudar', { id: tarefa.id, nome }))
       fechar()
     })
   return (
     <Janela titulo={t('renomear')} aoFechar={fechar}>
-      <form className="flex flex-col gap-3" onSubmit={aoEnviar(() => void salvar())}>
+      <form className="flex flex-col gap-3" onSubmit={aoEnviar(() => void confirmar())}>
         <Campo rotulo={t('nome')}>
           <input
             autoFocus
@@ -282,7 +284,7 @@ function ConfigDoProjeto({ projeto }: { projeto: Projeto }) {
   const [preparar, setPreparar] = useState(projeto.preparar)
   const [ocupado, tentar] = useOcupado()
   const { receberLista } = app()
-  const salvar = () =>
+  const confirmar = () =>
     tentar(async () => {
       receberLista(await pedir('projeto:mudar', { id: projeto.id, nome, preparar }))
       fechar()
@@ -294,7 +296,7 @@ function ConfigDoProjeto({ projeto }: { projeto: Projeto }) {
     })
   return (
     <Janela titulo={t('projeto.config')} aoFechar={fechar}>
-      <form className="flex flex-col gap-3" onSubmit={aoEnviar(() => void salvar())}>
+      <form className="flex flex-col gap-3" onSubmit={aoEnviar(() => void confirmar())}>
         <Campo rotulo={t('nome')}>
           <input
             maxLength={80}
@@ -329,6 +331,44 @@ function ConfigDoProjeto({ projeto }: { projeto: Projeto }) {
   )
 }
 
+function FecharSujo({ abaId, qual }: { abaId: string; qual: string }) {
+  const { t } = useTranslation()
+  const [ocupado, tentar] = useOcupado()
+  const salvarEFechar = () =>
+    tentar(async () => {
+      const deu = await salvar(qual)
+      fechar()
+      if (deu) {
+        app().fecharAba(abaId, true)
+      }
+    })
+  return (
+    <Janela
+      titulo={t('arquivo.sujo', { nome: qual.split('/').at(-1) })}
+      descricao={t('arquivo.sujo.detalhe')}
+      aoFechar={fechar}
+    >
+      <form className="flex justify-end gap-2" onSubmit={aoEnviar(() => void salvarEFechar())}>
+        <Botao tom="discreto" onClick={fechar}>
+          {t('cancelar')}
+        </Botao>
+        <Botao
+          tom="perigo"
+          onClick={() => {
+            fechar()
+            app().fecharAba(abaId, true)
+          }}
+        >
+          {t('arquivo.descartar')}
+        </Botao>
+        <Botao type="submit" autoFocus disabled={ocupado}>
+          {t('arquivo.salvar')}
+        </Botao>
+      </form>
+    </Janela>
+  )
+}
+
 export function Dialogos() {
   const dialogo = useApp((e) => e.dialogo)
   const tarefas = useApp((e) => e.tarefas)
@@ -338,6 +378,12 @@ export function Dialogos() {
   }
   if (dialogo.tipo === 'nova-tarefa') {
     return <NovaTarefa {...(dialogo.projetoId ? { projetoId: dialogo.projetoId } : {})} />
+  }
+  if (dialogo.tipo === 'paleta') {
+    return <Paleta modo={dialogo.modo} />
+  }
+  if (dialogo.tipo === 'fechar-sujo') {
+    return <FecharSujo abaId={dialogo.abaId} qual={dialogo.qual} />
   }
   if (dialogo.tipo === 'clonar') {
     return <Clonar />

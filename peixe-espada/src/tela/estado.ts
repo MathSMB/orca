@@ -5,18 +5,22 @@ import { ErroDoApp, esquemaConfig, type Config, type Inicio, type Lista } from '
 import {
   abrirAba,
   abaVisivel,
+  ativarAba,
   dividir,
   fecharAba,
+  firme,
   grupoComFoco,
   grupoDaAba,
   layoutVazio,
   lerLayout,
   novoId,
   todasAsAbas,
+  trocarAba,
   type Aba,
   type Borda,
   type Layout
 } from '../comum/layout'
+import { chave, documentosAbertos, esquecerDocumento, pedirLinha } from './lib/documentos'
 import { pedir } from './lib/sistema'
 import { comecos, esquecerTerminal } from './lib/terminais'
 import { mudarIdioma, t, textos } from './lib/textos'
@@ -27,6 +31,20 @@ export type Dialogo =
   | { tipo: 'apagar-tarefa'; id: string }
   | { tipo: 'clonar' }
   | { tipo: 'projeto'; id: string }
+  | { tipo: 'paleta'; modo: 'arquivos' | 'tudo' }
+  | { tipo: 'fechar-sujo'; abaId: string; qual: string }
+
+export interface EstadoDoDocumento {
+  /** Tem edição que não foi salva. */
+  sujo: boolean
+  /** O arquivo mudou no disco enquanto havia edição pendente. */
+  conflito: boolean
+}
+
+export interface GitNaTela {
+  /** Classe de cor de cada caminho mudado, para o explorador. */
+  cores: Record<string, string>
+}
 
 export interface AbrirNaTela {
   grupoId?: string
@@ -46,6 +64,14 @@ interface EstadoDoApp extends Omit<Inicio, 'layouts' | 'tarefaAtiva'> {
   instalados: string[]
   /** Terminais que chamaram e ainda não foram vistos. */
   naoLidos: Record<string, true>
+  documentos: Record<string, EstadoDoDocumento>
+  git: Record<string, GitNaTela>
+  marcarDocumento(qual: string, mudanca: Partial<EstadoDoDocumento> | null): void
+  abrirArquivo(
+    caminho: string,
+    opcoes?: { previa?: boolean; linha?: number; coluna?: number }
+  ): void
+  aoRenomear(tarefaId: string, de: string, para: string): void
   definirSituacao(id: string, situacao: Situacao | null): void
   marcarNaoLido(id: string, naoLido: boolean): void
   definirShell(id: string, shell: string): void
@@ -55,7 +81,7 @@ interface EstadoDoApp extends Omit<Inicio, 'layouts' | 'tarefaAtiva'> {
   ativarNova(tarefaId: string, agente?: string, pedido?: string): void
   mudarLayout(mudar: (layout: Layout) => Layout, tarefaId?: string): void
   abrirTerminal(onde?: AbrirNaTela): void
-  fecharAba(abaId: string): void
+  fecharAba(abaId: string, semPerguntar?: boolean): void
   reabrirAba(): void
   abrirDialogo(dialogo: Dialogo | null): void
 }
@@ -91,8 +117,59 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
   situacoes: {},
   instalados: [],
   naoLidos: {},
+  documentos: {},
+  git: {},
 
   definirShell: (id, shell) => set((e) => ({ shells: { ...e.shells, [id]: shell } })),
+
+  marcarDocumento: (qual, mudanca) =>
+    set((e) => {
+      const { [qual]: antes, ...outros } = e.documentos
+      return {
+        documentos: mudanca
+          ? { ...outros, [qual]: { sujo: false, conflito: false, ...antes, ...mudanca } }
+          : outros
+      }
+    }),
+
+  abrirArquivo(caminho, { previa = false, linha, coluna } = {}) {
+    const tarefaId = get().ativa
+    if (!tarefaId) {
+      return
+    }
+    if (linha) {
+      pedirLinha(chave(tarefaId, caminho), linha, coluna)
+    }
+    get().mudarLayout((l) => {
+      const existente = todasAsAbas(l).find((a) => a.tipo === 'arquivo' && a.caminho === caminho)
+      return existente
+        ? ativarAba(previa ? l : trocarAba(l, existente.id, firme), existente.id)
+        : abrirAba(l, { tipo: 'arquivo', id: novoId(), caminho, previa })
+    })
+  },
+
+  aoRenomear(tarefaId, de, para) {
+    const novo = (caminho: string) =>
+      caminho === de || caminho.startsWith(`${de}/`) ? para + caminho.slice(de.length) : caminho
+    for (const documento of documentosAbertos(tarefaId)) {
+      const { caminho, modelo, versao } = documento
+      if (novo(caminho) !== caminho) {
+        const qual = chave(tarefaId, caminho)
+        if (get().documentos[qual]?.sujo) {
+          const rascunho = { texto: modelo.getValue(), versao }
+          void pedir('rascunho:gravar', { tarefaId, caminho: novo(caminho), rascunho })
+        }
+        esquecerDocumento(qual)
+      }
+    }
+    const layout = get().layouts[tarefaId]
+    for (const aba of layout ? todasAsAbas(layout) : []) {
+      if (aba.tipo === 'arquivo' && novo(aba.caminho) !== aba.caminho) {
+        const caminho = novo(aba.caminho)
+        get().mudarLayout((l) => trocarAba(l, aba.id, () => ({ ...aba, caminho })), tarefaId)
+      }
+    }
+  },
 
   definirSituacao: (id, situacao) =>
     set((e) => {
@@ -190,10 +267,24 @@ export const useApp = create<EstadoDoApp>()((set, get) => ({
     )
   },
 
-  fecharAba(abaId) {
+  fecharAba(abaId, semPerguntar = false) {
     for (const [tarefaId, layout] of Object.entries(get().layouts)) {
       const aba = grupoDaAba(layout, abaId)?.abas.find((a) => a.id === abaId)
       if (aba) {
+        if (aba.tipo === 'arquivo') {
+          const qual = chave(tarefaId, aba.caminho)
+          const outra = todasAsAbas(layout).some(
+            (a) =>
+              a.id !== abaId && a.tipo !== 'terminal' && 'caminho' in a && a.caminho === aba.caminho
+          )
+          if (!outra && !semPerguntar && get().documentos[qual]?.sujo) {
+            set({ dialogo: { tipo: 'fechar-sujo', abaId, qual } })
+            return
+          }
+          if (!outra) {
+            esquecerDocumento(qual)
+          }
+        }
         if (aba.tipo === 'terminal') {
           void pedir('terminal:encerrar', { id: abaId })
           esquecerTerminal(abaId)
@@ -222,8 +313,8 @@ export const app = (): EstadoDoApp => useApp.getState()
 export function mostrarErro(erro: unknown): void {
   const { codigo, detalhe } =
     erro instanceof ErroDoApp ? erro : { codigo: 'falha', detalhe: String((erro as Error).message) }
-  const chave = textos.exists(`erro.${codigo}`) ? `erro.${codigo}` : 'erro.falha'
-  toast.error(t(chave, { detalhe: detalhe || codigo }))
+  const frase = textos.exists(`erro.${codigo}`) ? `erro.${codigo}` : 'erro.falha'
+  toast.error(t(frase, { detalhe: detalhe || codigo }))
 }
 
 export const useLayoutAtivo = (): Layout | undefined =>

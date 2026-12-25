@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { app, useLayoutAtivo } from '../estado'
 import { abaVisivel, grupoComFoco } from '../../comum/layout'
+import { textoSolto, TIPO_ARQUIVO } from '../lib/arrastar'
+import { caminhoDoArquivo } from '../lib/sistema'
 import { pegarTerminal } from '../lib/terminais'
 
 export function PainelTerminal({ id, tarefaId }: { id: string; tarefaId: string }) {
@@ -27,6 +29,19 @@ export function PainelTerminal({ id, tarefaId }: { id: string; tarefaId: string 
     <div
       ref={lugar}
       data-terminal={id}
+      onDragOver={(e) => {
+        const { types } = e.dataTransfer
+        if (types.includes(TIPO_ARQUIVO) || types.includes('Files')) {
+          e.preventDefault()
+        }
+      }}
+      onDrop={(e) => {
+        const texto = textoSolto(e.dataTransfer, caminhoDoArquivo)
+        if (texto) {
+          e.preventDefault()
+          pegarTerminal(id, tarefaId).escreverColado(`${texto} `)
+        }
+      }}
       data-foco={comFoco}
       className="min-h-0 flex-1 overflow-hidden"
     />
