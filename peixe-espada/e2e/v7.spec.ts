@@ -7,6 +7,9 @@ import { claudeDeMentira } from './claude'
 import { abrirComProjeto } from './projeto'
 
 const windows = process.platform === 'win32'
+/** Pelo número: no Windows, o Playwright abre o app por um intermediário, e matá-lo não basta. */
+const matar = (pid: number) =>
+  windows ? execFileSync('taskkill', ['/F', '/PID', `${pid}`]) : process.kill(pid, 'SIGKILL')
 
 test('V7: o agente sobrevive a fechar e até a matar o app', async () => {
   const env = claudeDeMentira()
@@ -28,20 +31,9 @@ test('V7: o agente sobrevive a fechar e até a matar o app', async () => {
   await segunda.tela.keyboard.press('f')
   await expect(segunda.tela.locator('[aria-current=true]')).toContainText('Claude terminou')
   // Queda do app, sem despedida.
-  segunda.app.process().kill('SIGKILL')
-  await new Promise((pronto) => setTimeout(pronto, windows ? 5000 : 1500))
+  matar(await segunda.app.evaluate(() => process.pid))
+  await new Promise((pronto) => setTimeout(pronto, 1500))
 
-  if (windows) {
-    console.log(
-      execFileSync('powershell', [
-        '-NoProfile',
-        '-Command',
-        'Get-CimInstance Win32_Process | Where-Object Name -match "electron" | ForEach-Object { "$($_.ProcessId) pai $($_.ParentProcessId): $($_.CommandLine)" }'
-      ])
-        .toString()
-        .slice(0, 4000)
-    )
-  }
   const terceira = await abrir(dados, env)
   await esperarNoTerminal(terceira.tela, 'PRONTO')
   await expect(terceira.tela.locator('[aria-current=true]')).toContainText('Claude terminou')
@@ -54,7 +46,7 @@ test('V7: o agente sobrevive a fechar e até a matar o app', async () => {
   await terceira.tela.keyboard.press('Escape')
 
   // Se o processo dos terminais cair, a tela diz, e Enter recomeça.
-  execFileSync(windows ? 'taskkill' : 'kill', windows ? ['/F', '/PID', `${pid}`] : ['-9', `${pid}`])
+  matar(pid)
   await esperarNoTerminal(terceira.tela, 'Aperte Enter')
   await terceira.tela.locator('[data-foco=true]').click()
   await terceira.tela.keyboard.press('Enter')
