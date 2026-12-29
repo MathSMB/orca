@@ -52,6 +52,10 @@ DeepSeek. IA sem limite reconhecido pode **receber** a vez, mas ainda não sabe 
 
 Celular, bots, várias máquinas, escolher a IA mais barata sozinho e merge automático.
 
+## Para depois
+
+- [ ] **Lembrete pedido por Matheus:** levar o intercalar, que começa pelo chat, para o app todo, inclusive o terminal. Rever assim que o chat passar por um limite real sem ninguém clicar.
+
 ## Como saber se deu certo
 
 - Um turno de 4 horas com Claude e Gemini passa por um limite real sem ninguém clicar.
