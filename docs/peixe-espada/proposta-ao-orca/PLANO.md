@@ -106,11 +106,11 @@ A escolha importa para o código: por isso a pergunta vem **antes** da programa�
 
 Um conserto é o que mais entra e ensina o caminho. Candidatos no mesmo assunto ou no computador de Matheus (Windows com Antigravity):
 
-| Issue                                                                                                            | Problema                                                                               | Situação dos PRs                                                      |
-| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| [#80119](https://github.com/stablyai/orca/issues/80119)                                                          | No Windows, o menu de uso do Antigravity trava em "Gemini API key" e esconde as contas | Uma tentativa fechada; **melhor candidato**, se acontecer com Matheus |
-| [#76622](https://github.com/stablyai/orca/issues/76622)                                                          | Depois da troca de IA, a conversa aparece duas vezes no histórico (Mac)                | Uma tentativa fechada                                                 |
-| [#78364](https://github.com/stablyai/orca/issues/78364), [#71449](https://github.com/stablyai/orca/issues/71449) | Antigravity lento no Windows; nome errado depois da troca                              | **Já têm PR aberto**: não pegar                                       |
+| Issue                                                                                                            | Problema                                                                         | Situação dos PRs                                                                                          |
+| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| [#80119](https://github.com/stablyai/orca/issues/80119)                                                          | No Windows, o menu de uso do Antigravity trava e esconde as contas               | A issue segue aberta, mas já entrou um conserto (#80165). **Só pegar se ainda acontecer** na versão atual |
+| [#76622](https://github.com/stablyai/orca/issues/76622)                                                          | Depois da troca de IA, a conversa aparece duas vezes no histórico (visto no Mac) | Uma tentativa fechada sem entrar. **Melhor candidato**, por ser do mesmo assunto; ainda não reproduzido   |
+| [#78364](https://github.com/stablyai/orca/issues/78364), [#71449](https://github.com/stablyai/orca/issues/71449) | Antigravity lento no Windows; nome errado depois da troca                        | **Já têm PR aberto**: não pegar                                                                           |
 
 Antes de pegar um, reproduzir o problema na versão atual. Não abrir conserto que já tenha PR.
 
