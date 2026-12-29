@@ -13,5 +13,20 @@
     "arquivo": ".gitignore",
     "trecho": "!docs/peixe-espada/**",
     "motivo": "Sem isto, os nossos documentos não são salvos"
+  },
+  {
+    "arquivo": "config/tsconfig.web.json",
+    "trecho": "\"../src/peixe/tela/**/*\"",
+    "motivo": "Sem isto, os tipos da nossa tela não são conferidos"
+  },
+  {
+    "arquivo": "config/tsconfig.node.json",
+    "trecho": "\"../src/peixe/sistema/**/*\"",
+    "motivo": "Sem isto, os tipos do nosso sistema não são conferidos"
+  },
+  {
+    "arquivo": "config/tsconfig.tc.web.json",
+    "trecho": "\"../src/peixe/tela/**/*\"",
+    "motivo": "É esta lista que a conferência de tipos usa de verdade"
   }
 ]

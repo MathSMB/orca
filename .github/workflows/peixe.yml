@@ -100,7 +100,7 @@ jobs:
         env:
           SKIP_BUILD: '1'
         run: >
-          ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} npx playwright test
+          ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} node node_modules/@playwright/test/cli.js test
           tests/e2e/golden-journeys/golden-shell-command.spec.ts
           tests/e2e/golden-journeys/golden-file-open-edit-save.spec.ts
           tests/e2e/golden-journeys/golden-source-control-commit.spec.ts
