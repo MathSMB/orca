@@ -193,5 +193,10 @@
     "arquivo": "src/shared/worktree/visibility/ownership.ts",
     "trecho": "${linuxHome}/${PASTA_DE_DADOS}/workspaces`",
     "motivo": "Cada app com as suas cópias de trabalho"
+  },
+  {
+    "arquivo": "config/electron-builder.config.cjs",
+    "trecho": "'out/peixe/**'",
+    "motivo": "No app instalado, o comando de terminal precisa achar a nossa marca"
   }
 ]
