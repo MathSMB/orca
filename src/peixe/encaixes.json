@@ -193,5 +193,15 @@
     "arquivo": "src/shared/worktree/visibility/ownership.ts",
     "trecho": "${linuxHome}/${PASTA_DE_DADOS}/workspaces`",
     "motivo": "Cada app com as suas cópias de trabalho"
+  },
+  {
+    "arquivo": "native/windows-cli-launcher/src/main.rs",
+    "trecho": "\"Peixe-espada.exe\"",
+    "motivo": "O comando de terminal acha o nosso programa no Windows"
+  },
+  {
+    "arquivo": "src/shared/remote-runtime/serve-supervisor/serve-bundle-coordination.ts",
+    "trecho": "NOME_DO_APP, 'install.lock'",
+    "motivo": "O aviso de instalação em andamento fica na nossa pasta"
   }
 ]
