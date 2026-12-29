@@ -17,18 +17,21 @@ export function comNossoNome(texto: string): string {
   return texto.replace(NOME_DO_ORCA, NOME_DO_APP)
 }
 
-/** Troca só os textos do app, antes de entrar neles o nome de projetos e arquivos da pessoa. */
-export function catalogoComNossoNome<T>(valor: T): T {
+function valorComNossoNome(valor: unknown): unknown {
   if (typeof valor === 'string') {
-    return comNossoNome(valor) as T
+    return comNossoNome(valor)
   }
   if (Array.isArray(valor)) {
-    return valor.map(catalogoComNossoNome) as T
+    return valor.map(valorComNossoNome)
   }
-  if (typeof valor === 'object' && valor !== null) {
-    return Object.fromEntries(
-      Object.entries(valor).map(([chave, item]) => [chave, catalogoComNossoNome(item)])
-    ) as T
-  }
-  return valor
+  return typeof valor === 'object' && valor !== null
+    ? catalogoComNossoNome(Object.fromEntries(Object.entries(valor)))
+    : valor
+}
+
+/** Troca só os textos do app, antes de entrar neles o nome de projetos e arquivos da pessoa. */
+export function catalogoComNossoNome(catalogo: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(catalogo).map(([chave, valor]) => [chave, valorComNossoNome(valor)])
+  )
 }

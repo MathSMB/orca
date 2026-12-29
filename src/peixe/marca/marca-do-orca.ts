@@ -6,4 +6,5 @@ export const PASTA_DAS_CHAVES = '.orca'
 export const ATUALIZACAO_LIGADA: boolean = true
 export const REGISTRA_LINKS_ORCA: boolean = true
 export const comNossoNome = (texto: string): string => texto
-export const catalogoComNossoNome = <T>(valor: T): T => valor
+export const catalogoComNossoNome = (catalogo: Record<string, unknown>): Record<string, unknown> =>
+  catalogo

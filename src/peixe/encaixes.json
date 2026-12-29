@@ -208,5 +208,10 @@
     "arquivo": "config/electron-builder.config.cjs",
     "trecho": "'out/peixe/**'",
     "motivo": "No app instalado, o comando de terminal precisa achar a nossa marca"
+  },
+  {
+    "arquivo": "tests/tools/win-update-e2e/serve-switch.mjs",
+    "trecho": "Peixe-espada",
+    "motivo": "O teste do app instalado espera os terminais na nossa pasta"
   }
 ]
