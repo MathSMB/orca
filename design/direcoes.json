@@ -1,0 +1,234 @@
+{
+  "direcoes": [
+    {
+      "id": "ponte",
+      "nome": "Ponte de comando",
+      "conceito": "O painel de um navio à noite: quase tudo apagado, e só acende o que pede atenção. A linha do turno fica sempre à vista.",
+      "transmite": "vigília tranquila, controle",
+      "publico": "quem deixa agentes trabalhando à noite e olha de vez em quando",
+      "sacrifica": "O âmbar chama tanto que só pode ser usado para o que importa.",
+      "tipografia": {
+        "titulo": "Archivo",
+        "corpo": "Figtree",
+        "escala": [12, 13, 15, 18, 26]
+      },
+      "cores": {
+        "fundo": "#0b141c",
+        "superficie": "#121e29",
+        "texto": "#e6edf2",
+        "textoSuave": "#9db0bf",
+        "primaria": "#f2b134",
+        "sobrePrimaria": "#1d1503",
+        "bordaCampo": "#60788b",
+        "foco": "#7cc4f5",
+        "erro": "#ff8a7a",
+        "sucesso": "#6fd3a0"
+      },
+      "raio": 6,
+      "espacamento": 4,
+      "densidade": "media",
+      "coresExtras": {
+        "aviso": "#f2b134",
+        "linha": "#213240",
+        "realce": "#1a2b39",
+        "c1": "#7cc4f5",
+        "c2": "#c3a6ff",
+        "c3": "#8fd6c4",
+        "sobre": "#08111a"
+      },
+      "componentes": [
+        "Botão",
+        "Campo de texto",
+        "Lista de tarefas",
+        "Linha do turno",
+        "Aviso de troca",
+        "Fila"
+      ],
+      "telas": ["direcoes/ponte-trabalho.html", "direcoes/ponte-turno.html"]
+    },
+    {
+      "id": "diario",
+      "nome": "Diário de bordo",
+      "conceito": "O registro que o oficial da manhã lê ao assumir: o que aconteceu, em ordem, com hora na margem. O app conta a noite como texto.",
+      "transmite": "clareza, calma de manhã",
+      "publico": "quem delega e volta horas depois para ler o resultado",
+      "sacrifica": "Cabe menos coisa na tela, e o claro cansa mais de madrugada.",
+      "tipografia": {
+        "titulo": "Newsreader",
+        "corpo": "Public Sans",
+        "escala": [13, 14, 16, 22, 38]
+      },
+      "cores": {
+        "fundo": "#edf1f3",
+        "superficie": "#fafcfc",
+        "texto": "#14222b",
+        "textoSuave": "#4b5e6a",
+        "primaria": "#0f5c7a",
+        "sobrePrimaria": "#ffffff",
+        "bordaCampo": "#748894",
+        "foco": "#0f5c7a",
+        "erro": "#a8301f",
+        "sucesso": "#1c6a45"
+      },
+      "raio": 4,
+      "espacamento": 6,
+      "densidade": "arejada",
+      "coresExtras": {
+        "aviso": "#865200",
+        "linha": "#cfd9de",
+        "realce": "#dfe7eb",
+        "c1": "#0f5c7a",
+        "c2": "#a14a16",
+        "c3": "#5b4a9c",
+        "sobre": "#ffffff"
+      },
+      "componentes": [
+        "Botão",
+        "Campo de texto",
+        "Lista de tarefas",
+        "Linha do turno",
+        "Aviso de troca",
+        "Fila"
+      ],
+      "telas": ["direcoes/diario-trabalho.html", "direcoes/diario-turno.html"]
+    },
+    {
+      "id": "torre",
+      "nome": "Torre de controle",
+      "conceito": "A tela de quem acompanha muitos voos: tudo em linhas, letra estreita, estado em colunas. O turno fica no topo, como a pista.",
+      "transmite": "domínio, rapidez",
+      "publico": "quem acompanha dez ou mais tarefas ao mesmo tempo",
+      "sacrifica": "Assusta quem está começando; pouco respiro.",
+      "tipografia": {
+        "titulo": "IBM Plex Sans Condensed",
+        "corpo": "IBM Plex Sans Condensed",
+        "escala": [12, 13, 14, 16, 20]
+      },
+      "cores": {
+        "fundo": "#dfe3df",
+        "superficie": "#f3f5f2",
+        "texto": "#141a17",
+        "textoSuave": "#47524c",
+        "primaria": "#0b6b52",
+        "sobrePrimaria": "#ffffff",
+        "bordaCampo": "#6b7771",
+        "foco": "#1b52c4",
+        "erro": "#a32518",
+        "sucesso": "#1b6440"
+      },
+      "raio": 0,
+      "espacamento": 3,
+      "densidade": "compacta",
+      "coresExtras": {
+        "aviso": "#7a4b00",
+        "linha": "#bfc7c1",
+        "realce": "#d3e0d9",
+        "c1": "#1b52c4",
+        "c2": "#0b6b52",
+        "c3": "#8a3a86",
+        "sobre": "#ffffff"
+      },
+      "componentes": [
+        "Botão",
+        "Campo de texto",
+        "Lista de tarefas",
+        "Linha do turno",
+        "Aviso de troca",
+        "Fila"
+      ],
+      "telas": ["direcoes/torre-trabalho.html", "direcoes/torre-turno.html"]
+    },
+    {
+      "id": "terminal",
+      "nome": "Terminal puro",
+      "conceito": "A tradição do programador levada a sério: uma letra só, linhas no lugar de caixas, tudo pelo teclado.",
+      "transmite": "foco, familiaridade",
+      "publico": "quem já vive no terminal",
+      "sacrifica": "Texto longo cansa em letra de código; parece mais difícil do que é.",
+      "tipografia": {
+        "titulo": "JetBrains Mono",
+        "corpo": "JetBrains Mono",
+        "escala": [12, 13, 14, 16, 20]
+      },
+      "cores": {
+        "fundo": "#1c1a1e",
+        "superficie": "#232026",
+        "texto": "#ece6ea",
+        "textoSuave": "#aea4ad",
+        "primaria": "#e58fb0",
+        "sobrePrimaria": "#2a0f1a",
+        "bordaCampo": "#7f7480",
+        "foco": "#e58fb0",
+        "erro": "#ff8d7d",
+        "sucesso": "#a5cf83"
+      },
+      "raio": 0,
+      "espacamento": 4,
+      "densidade": "compacta",
+      "coresExtras": {
+        "aviso": "#e9c46f",
+        "linha": "#3a353d",
+        "realce": "#312c35",
+        "c1": "#8fc3dc",
+        "c2": "#e58fb0",
+        "c3": "#a5cf83",
+        "sobre": "#1a1319"
+      },
+      "componentes": [
+        "Botão",
+        "Campo de texto",
+        "Lista de tarefas",
+        "Linha do turno",
+        "Aviso de troca",
+        "Fila"
+      ],
+      "telas": ["direcoes/terminal-trabalho.html", "direcoes/terminal-turno.html"]
+    },
+    {
+      "id": "recife",
+      "nome": "Recife",
+      "conceito": "O contrário dos concorrentes, que são todos cinza: um fundo de mar com cor de verdade e painéis soltos, redondos, fáceis de reconhecer.",
+      "transmite": "energia, simpatia",
+      "publico": "quem está aprendendo e quer um lugar agradável",
+      "sacrifica": "A cor disputa com o código; os vãos gastam espaço.",
+      "tipografia": {
+        "titulo": "Bricolage Grotesque",
+        "corpo": "Figtree",
+        "escala": [13, 14, 16, 22, 34]
+      },
+      "cores": {
+        "fundo": "#0d4a4c",
+        "superficie": "#0a3537",
+        "texto": "#f2faf6",
+        "textoSuave": "#b4d3cc",
+        "primaria": "#ff9470",
+        "sobrePrimaria": "#3a1003",
+        "bordaCampo": "#80aba6",
+        "foco": "#ffd98a",
+        "erro": "#ffb3a6",
+        "sucesso": "#a4e6b4"
+      },
+      "raio": 18,
+      "espacamento": 5,
+      "densidade": "arejada",
+      "coresExtras": {
+        "aviso": "#ffd98a",
+        "linha": "#1b5254",
+        "realce": "#14494b",
+        "c1": "#8fd8f0",
+        "c2": "#ff9470",
+        "c3": "#d8c4ff",
+        "sobre": "#062324"
+      },
+      "componentes": [
+        "Botão",
+        "Campo de texto",
+        "Lista de tarefas",
+        "Linha do turno",
+        "Aviso de troca",
+        "Fila"
+      ],
+      "telas": ["direcoes/recife-trabalho.html", "direcoes/recife-turno.html"]
+    }
+  ]
+}
