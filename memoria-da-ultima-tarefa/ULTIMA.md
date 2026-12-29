@@ -1,6 +1,6 @@
 # Memória da última tarefa: Peixe-espada, entregas 1 e 2
 
-Data/hora: 29/12/2026, 18:05 UTC
+Data/hora: 29/12/2026, 18:20 UTC
 Projeto: Peixe-espada, fork do Orca, em https://github.com/MathSMB/orca
 Branch: `claude/peixe-espada-base` (principal do projeto). A `main` do fork **nunca** é alterada.
 
@@ -32,11 +32,10 @@ simples, sem jargão.** O método é a Forja dele: PRD, RFC, PR pequeno, explica
 
 1. **PR 1:** Matheus faz o merge. Depois, mudar a base do PR 3 para `claude/peixe-espada-base`.
 2. **PR 3:** deixar as conferências verdes no GitHub e medir a abertura de novo (régua: 2,27 s).
-3. **Entrega 2, segunda parte (instalador do Windows)**, branch `claude/peixe-2b-instalador`. Cuidado: em
-   `config/nsis/orca-installer-hooks.nsh`, o instalador do Orca roda `taskkill /IM "orca-terminal-daemon.exe"` e apaga
-   `%LOCALAPPDATA%\Orca\daemon-host`. Do jeito que está, instalar o nosso derruba os terminais do Orca. Trocar também `appId`,
-   `productName`, `executableName`, `protocols`, `publish` e o `name` do pacote (`extraMetadata`), que define a pasta de dados.
-   Pronta quando os dois abrem juntos no Windows sem misturar dados.
+3. **PR 4 (instalador do Windows)**, branch `claude/peixe-2b-instalador`, em cima do PR 3: deixar verde. A rotina
+   `peixe-instalador` monta o instalador e roda `conviver-com-o-orca.ps1`, que finge um Orca, instala, abre e desinstala. O
+   perigo que ela evita: ao **desinstalar**, o script do Orca encerra os terminais dele e apaga `%LOCALAPPDATA%\Orca\daemon-host`.
+   Depois de verde, Matheus instala no Windows dele, ao lado do Orca de verdade.
 4. **Entregas 3 a 11**, na ordem da RFC. Textos das issues em `docs/peixe-espada/ISSUES.md`. Quando Matheus ligar as issues no fork,
    criar uma por título, conferindo antes se já existe.
 5. Depois da entrega 7, com um limite real provado, propor o rodízio ao Orca oficial, só com um novo sim de Matheus.
@@ -45,7 +44,7 @@ simples, sem jargão.** O método é a Forja dele: PRD, RFC, PR pequeno, explica
 
 - Tomadas: todas em `docs/peixe-espada/decisoes.md`.
 - Sem robô de merge, de propósito.
-- Pendente: Matheus revisar os PRs 1 e 3, nessa ordem.
+- Pendente: Matheus revisar os PRs 1, 3 e 4, nessa ordem.
 
 ## Comandos úteis para retomar
 
