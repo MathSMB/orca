@@ -35,9 +35,12 @@ simples, sem jargão.** O método é a Forja dele: PRD, RFC, PR pequeno, explica
 2. Matheus testa o instalador no Windows 11 dele, ao lado do Orca de verdade: artefato `Peixe-espada-Instalador` da rotina
    `peixe-instalador` do PR 4. No Windows do GitHub, com um Orca fingido, já passou.
 3. Medir a abertura do app de novo (régua: 2,27 s, em `docs/peixe-espada/MEDIDAS.md`).
-4. **Entregas 3 a 11**, na ordem da RFC. Textos das issues em `docs/peixe-espada/ISSUES.md`. Quando Matheus ligar as issues no fork,
+4. **Rodízio:** a prova funcionou na branch `claude/peixe-6-prova-do-rodizio` (é prova, não é para merge). Usa a troca de IA que o Orca já
+   tem na mesma conversa. Ler `docs/peixe-espada/proposta-ao-orca/RELATORIO.md`. Falta o sim de Matheus para mudar a T2. Não publicar nada
+   no `stablyai/orca` sem um sim para cada texto.
+5. **Entregas 3 a 11**, na ordem da RFC. Textos das issues em `docs/peixe-espada/ISSUES.md`. Quando Matheus ligar as issues no fork,
    criar uma por título, conferindo antes se já existe.
-5. Depois da entrega 7, com um limite real provado, propor o rodízio ao Orca oficial, só com um novo sim de Matheus.
+6. Depois da entrega 7, com um limite real provado, propor o rodízio ao Orca oficial, só com um novo sim de Matheus.
 
 ## Decisões tomadas e pendentes
 
