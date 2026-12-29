@@ -22,6 +22,7 @@ module.exports = {
   productName: nome,
   protocols: [],
   publish: null,
+  files: [...orca.files, '!out/peixe-nsis{,/**/*}'],
   // O Electron tira a pasta de dados do nome do pacote.
   extraMetadata: { ...orca.extraMetadata, name: daMarca('PASTA_DE_DADOS') },
   win: { ...orca.win, executableName: nome, signtoolOptions: assinatura },

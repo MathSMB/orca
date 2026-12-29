@@ -454,6 +454,7 @@ module.exports = {
   asarUnpack: [
     'out/package.json',
     'out/cli/**',
+    'out/peixe/**',
     'out/shared/**',
     'out/main/worker-threads/{worker-thread-entry-path,worker-thread-spawn,worker-send-ledger}.js',
     'out/main/agent-hooks/**',

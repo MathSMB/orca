@@ -203,5 +203,10 @@
     "arquivo": "src/shared/remote-runtime/serve-supervisor/serve-bundle-coordination.ts",
     "trecho": "NOME_DO_APP, 'install.lock'",
     "motivo": "O aviso de instalação em andamento fica na nossa pasta"
+  },
+  {
+    "arquivo": "config/electron-builder.config.cjs",
+    "trecho": "'out/peixe/**'",
+    "motivo": "No app instalado, o comando de terminal precisa achar a nossa marca"
   }
 ]
