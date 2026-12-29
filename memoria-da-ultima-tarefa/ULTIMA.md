@@ -36,7 +36,7 @@ simples, sem jargão.** O método é a Forja dele: PRD, RFC, PR pequeno, explica
    `peixe-instalador` do PR 4. No Windows do GitHub, com um Orca fingido, já passou.
 3. Medir a abertura do app de novo (régua: 2,27 s, em `docs/peixe-espada/MEDIDAS.md`).
 4. **Rodízio:** a prova funcionou na branch `claude/peixe-6-prova-do-rodizio` (é prova, não é para merge). Usa a troca de IA que o Orca já
-   tem na mesma conversa. Ler `docs/peixe-espada/proposta-ao-orca/RELATORIO.md`. Falta o sim de Matheus para mudar a T2. Não publicar nada
+   tem na mesma conversa. Ler `docs/peixe-espada/proposta-ao-orca/PLANO.md`. A branch limpa para o PR é `feat/chat-usage-limit-fallback`: nada do Peixe-espada entra nela. Falta o sim de Matheus para mudar a T2. Não publicar nada
    no `stablyai/orca` sem um sim para cada texto.
 5. **Entregas 3 a 11**, na ordem da RFC. Textos das issues em `docs/peixe-espada/ISSUES.md`. Quando Matheus ligar as issues no fork,
    criar uma por título, conferindo antes se já existe.

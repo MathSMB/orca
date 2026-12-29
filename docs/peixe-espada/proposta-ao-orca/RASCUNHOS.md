@@ -1,46 +1,50 @@
 # Rascunhos em inglês (não publicados)
 
-## 1. Comentário na issue #49828
+## 1. Issue nova: só a conversa comum
 
-> **Em português:** conto que a conversa comum ficou de fora dos PRs atuais, mostro que uma prova pequena funciona usando a troca que
-> eles já têm, e pergunto como preferem receber.
+> **Em português:** peço que uma conversa comum também possa seguir para a próxima IA quando o limite acaba. Conto que os PRs atuais cobrem só
+> bots e workers, mostro a prova e pergunto se devemos aproveitar o motor do #75866 ou fazer separado.
 
-I'd like to help with the cross-provider part for **ordinary chats**. #75866 and #75867 cover bot chats and workers; as I read them, a
-chat with no bot has no fallback candidates, so it still waits for the reset.
+**Title:** [Feature]: Let an ordinary chat continue on another agent when it hits a usage limit
 
-I tried a small proof on 1.4.214. On a confirmed usage limit, the existing sweep sends the usual continue with `targetSelection` set to
-the next agent in an ordered list, so the in-chat agent switch does the rest. With stub agents (Claude hits a limit that resets in
-45 s, then Pi):
+**Problem or use case**
 
-- the chat moved about 6 s after the limit, with the prior conversation carried over;
-- after the reset, Claude was not continued, so only one agent worked in the folder;
-- with no list configured, today's behavior was unchanged.
+When an ordinary chat (no bot, no worker) hits its usage limit, it waits for the reset, often for hours, even when another signed-in agent
+could go on. The chat can already switch agents in place, but someone has to be there to do it.
 
-Not tested yet: live provider limits, Windows, SSH hosts, a restart in the middle of a move.
+#49828 asks for this among other things. #75866 and #75867 cover bot chats and workers; as I read #75866, a chat with no bot gets no fallback
+candidates.
 
-Before I write a PR: would you want this for ordinary chats? If so, should it reuse the shared list from #75866 (and wait for it), or
-stand alone with an empty, opt-in list?
+**Proposed solution**
+
+An opt-in, ordered list of agents for ordinary chats, empty by default. On a confirmed usage limit, the chat continues on the next agent in
+the list through the existing in-chat switch. It only moves forward through the list, never widens permissions, and waits for the reset as
+it does today once the list runs out.
+
+**What I tried**
+
+A small proof on 1.4.214 with stub agents (Claude hits a limit that resets in 45 s, then Pi): the chat moved about 6 s after the limit with
+its conversation carried over, and Claude was not continued after the reset. Not tested: live limits, Windows, SSH hosts, a restart in the
+middle of a move.
+
+**Question for maintainers**
+
+I'd like to send a PR. Should ordinary chats reuse the engine and shared list from #75866 (its `candidates()` seam looks like a natural
+place), or would you rather have a separate, smaller change?
 
 _This was investigated with an AI coding agent._
 
 ## 2. PR, só depois de resposta (esqueleto do modelo deles)
 
-**Title:** feat(native-chat): move an ordinary chat to the next agent on a usage limit
+**Title:** feat(native-chat): continue an ordinary chat on the next agent after a usage limit
 
+- **Linked Issue:** `Fixes #<a issue nova>`. `Refs` não conta para quem é de fora.
 - **ELI5:** If the agent in a chat runs out of usage, the chat can carry on with the next agent you chose, instead of waiting for hours.
-- **Problem:** An ordinary chat stops at a usage limit until the reset, even when another signed-in agent could go on. Moving it takes
-  a manual switch.
-- **What Changed:** An opt-in ordered list. On a confirmed limit, the sweep sends the continue with a target agent through the
-  existing in-chat switch. An empty list keeps today's behavior.
-- **Why:** Reuses the switch, its context handoff and its guard against continuing a cut that predates a switch.
-- **Linked Issue:** Refs #49828
-- **Visual Proof:** before and after, com dados de exemplo.
-- **Testing:** preencher só com o que foi testado, por sistema.
+- **Problem:** An ordinary chat stops at a usage limit until the reset, even when another signed-in agent could go on.
+- **What Changed:** preencher conforme o caminho escolhido, A ou B.
+- **Why:** Reuses the in-chat switch, its context handoff and its guard against continuing a cut that predates a switch.
+- **Visual Proof:** antes e depois, com dados de exemplo.
+- **Testing:** só o que foi testado de verdade, por sistema.
 - **Performance:** None, because it only runs for a chat already stopped at a usage limit.
-- **Risk:** Medium. The conversation goes to another provider the person listed; a wrong move could leave the chat on an agent they did
-  not expect. A plain revert restores waiting.
+- **Risk:** Medium. The conversation goes to another provider the person listed. A plain revert restores waiting.
 - **AI Disclosure:** dizer qual agente e modelo foram usados.
-
-## 3. PR pequeno do aviso, se o defeito existir na versão atual
-
-**Title:** fix(native-chat): name the agent that hit the usage limit after a chat switches agents

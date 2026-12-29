@@ -1,6 +1,7 @@
 # Especificação: conversa comum passa para a próxima IA quando o limite acaba
 
-Para virar um PR no `stablyai/orca`. Escrita em 29/12/2026 sobre o commit `798dcbd2d` da `main` deles. Serve para uma pessoa ou outra IA
+Para virar um PR no `stablyai/orca`. O plano geral, com os dois caminhos possíveis, está no [PLANO.md](PLANO.md); esta
+especificação detalha o caminho B, e as regras valem para os dois. Escrita em 29/12/2026 sobre o commit `798dcbd2d` da `main` deles. Serve para uma pessoa ou outra IA
 implementar sem ler a nossa conversa. **Nada foi enviado ao Orca.**
 
 ## 1. Resumo
@@ -131,8 +132,7 @@ Branch `claude/peixe-6-prova-do-rodizio`, sobre a versão 1.4.214 de 20/12.
 A prova **não serve como PR**: lê a lista de uma variável de ambiente, guarda tentativas só na memória, não checa permissão nem conta e não
 tem tela. O arquivo do ciclo também mudou muito desde então; é para refazer sobre a `main` de hoje.
 
-**Defeito a investigar antes:** depois da troca, o cartão disse "Pi atingiu o limite". O cartão usa o nome da IA atual, não o da que
-parou. Ver se acontece na troca manual, na `main` deles. Se sim, abrir esse conserto primeiro.
+**Descartado:** o cartão "Pi atingiu o limite" era só a animação de saída. Some em 2 segundos e não aparece na troca manual.
 
 ## 7. Em quantos PRs
 
@@ -160,13 +160,11 @@ Desfazer: reverter o PR devolve o comportamento de hoje. O ajuste salvo fica gua
 
 ```bash
 git clone https://github.com/MathSMB/orca && cd orca
-git remote add upstream https://github.com/stablyai/orca
-git fetch upstream main
-git checkout -b feat/chat-usage-limit-fallback upstream/main   # NÃO partir do Peixe-espada
+git checkout feat/chat-usage-limit-fallback   # nasceu do Orca limpo, NÃO do Peixe-espada
 pnpm install && pnpm -C mobile install --frozen-lockfile
 ```
 
-1. Comentar na #49828 (rascunho 1 em [RASCUNHOS.md](RASCUNHOS.md)) e esperar resposta.
+1. Abrir a issue (rascunho 1 em [RASCUNHOS.md](RASCUNHOS.md)) e esperar resposta.
 2. Implementar a seção 4, com os testes da seção 5.
 3. `pnpm check:changed`, depois `pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
 4. Gravar antes e depois, com dados de exemplo.
@@ -175,6 +173,6 @@ pnpm install && pnpm -C mobile install --frozen-lockfile
 
 ### Pedido pronto para outra IA
 
-> Leia `docs/peixe-espada/proposta-ao-orca/SPEC.md` na branch `claude/peixe-espada-base` de MathSMB/orca. Implemente o PR 1 numa branch nova a
-> partir de `upstream/main`, sem trazer nada do Peixe-espada. Siga o `AGENTS.md`. Confira antes se os arquivos citados ainda existem. Não
+> Leia `docs/peixe-espada/proposta-ao-orca/SPEC.md` na branch `claude/peixe-espada-base` de MathSMB/orca. Implemente o PR 1 na branch
+> `feat/chat-usage-limit-fallback`, sem trazer nada do Peixe-espada. Siga o `AGENTS.md`. Confira antes se os arquivos citados ainda existem. Não
 > publique nada no `stablyai/orca`: me mostre primeiro. Fale comigo em português simples.

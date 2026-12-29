@@ -49,8 +49,7 @@ Repetido duas vezes com o rodízio. São cerca de 70 linhas nossas e uma linha d
 
 **Defeitos que apareceram:**
 
-1. Depois da troca, o aviso diz "Pi atingiu o limite", mas quem atingiu foi o Claude. Falta ver se acontece também na troca manual e na
-   versão de hoje do Orca. Se sim, é um **bom primeiro PR**: pequeno e sem disputa.
+1. ~~O aviso dizia "Pi atingiu o limite".~~ Conferido depois: era só a animação de saída, some em 2 segundos. Não é defeito.
 2. A mensagem automática pede "use os mesmos modelos", o que não faz sentido para outra IA.
 
 ## Uma skill resolveria?
@@ -78,11 +77,6 @@ A skill continua útil no que é decisão: dividir tarefa, papéis, segunda opin
   mantenedores muitas vezes **refazem** a ideia num PR próprio, com crédito. Eles também podem estar esperando o #75866.
 - **Se não aceitarem:** nada se perde, porque o nosso app já tem a função.
 
-## Plano sugerido
+## Plano
 
-1. Terminar a entrega 7 aqui e provar com um limite real, no Windows de Matheus.
-2. Comentar na #49828 com a prova e uma pergunta: querem conversa comum? Junto do #75866 ou separado?
-3. Conferir o defeito do aviso na versão atual deles. Se existir, abrir esse PR pequeno primeiro.
-4. PR do rodízio só depois de uma resposta, reaproveitando a lista do #75866 se ele entrar.
-
-Os textos estão em [RASCUNHOS.md](RASCUNHOS.md). Publicar depende de um sim de Matheus para cada texto.
+Substituído pelo [PLANO.md](PLANO.md), feito depois de uma pesquisa maior.
