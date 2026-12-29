@@ -1,6 +1,6 @@
 # Memória da última tarefa: Peixe-espada, entregas 1 e 2
 
-Data/hora: 29/12/2026, 18:20 UTC
+Data/hora: 29/12/2026, 18:40 UTC
 Projeto: Peixe-espada, fork do Orca, em https://github.com/MathSMB/orca
 Branch: `claude/peixe-espada-base` (principal do projeto). A `main` do fork **nunca** é alterada.
 
@@ -30,12 +30,11 @@ simples, sem jargão.** O método é a Forja dele: PRD, RFC, PR pequeno, explica
 
 ## Próximos passos (em ordem)
 
-1. **PR 1:** Matheus faz o merge. Depois, mudar a base do PR 3 para `claude/peixe-espada-base`.
-2. **PR 3:** deixar as conferências verdes no GitHub e medir a abertura de novo (régua: 2,27 s).
-3. **PR 4 (instalador do Windows)**, branch `claude/peixe-2b-instalador`, em cima do PR 3: deixar verde. A rotina
-   `peixe-instalador` monta o instalador e roda `conviver-com-o-orca.ps1`, que finge um Orca, instala, abre e desinstala. O
-   perigo que ela evita: ao **desinstalar**, o script do Orca encerra os terminais dele e apaga `%LOCALAPPDATA%\Orca\daemon-host`.
-   Depois de verde, Matheus instala no Windows dele, ao lado do Orca de verdade.
+1. **PRs 1, 3 e 4 verdes**, todos apontando para `claude/peixe-espada-base`. Matheus faz o merge nessa ordem, com "Create a merge commit"
+   (squash criaria conflito entre eles).
+2. Matheus testa o instalador no Windows 11 dele, ao lado do Orca de verdade: artefato `Peixe-espada-Instalador` da rotina
+   `peixe-instalador` do PR 4. No Windows do GitHub, com um Orca fingido, já passou.
+3. Medir a abertura do app de novo (régua: 2,27 s, em `docs/peixe-espada/MEDIDAS.md`).
 4. **Entregas 3 a 11**, na ordem da RFC. Textos das issues em `docs/peixe-espada/ISSUES.md`. Quando Matheus ligar as issues no fork,
    criar uma por título, conferindo antes se já existe.
 5. Depois da entrega 7, com um limite real provado, propor o rodízio ao Orca oficial, só com um novo sim de Matheus.
