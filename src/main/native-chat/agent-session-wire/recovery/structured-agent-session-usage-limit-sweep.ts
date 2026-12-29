@@ -24,6 +24,8 @@ import {
   type UsageLimitTrackedAttempt as Attempt
 } from './structured-agent-session-usage-limit-send'
 
+import { passarAVez } from '../../../../peixe/sistema/passar-a-vez'
+
 export function resolveUsageLimitReadState(args: {
   deps: UsageLimitSweepDeps
   holds: UsageLimitAccountHolds
@@ -267,7 +269,7 @@ export async function runUsageLimitContinueSweep(args: {
     if (canTry) {
       holds.askForRelaunchRoom(id, cut, deps.now())
     }
-    if (!canTry || !eligible(id, cut)) {
+    if (!canTry || (await passarAVez(deps, cold, id, cut)) || !eligible(id, cut)) {
       if (read && deps.accountSwitch?.isSwitchedPending(id, read)) {
         const signedOut = read.signedOut && (read.signedOut.cause ?? 'signed-out') === 'signed-out'
         const reason = signedOut ? 'signed_out_onward' : 'not_continued'
