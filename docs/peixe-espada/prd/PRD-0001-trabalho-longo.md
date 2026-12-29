@@ -17,7 +17,7 @@ Pessoas que programam com IA e assinam duas ou mais. Primeiro usuário: Matheus,
 | --- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | 1   | **Escolher o que acontece quando o limite acaba**: eu clico (de fábrica), esperar ou intercalar | Sem mexer em nada, tudo funciona como hoje                                                                        |
 | 2   | **Intercalar**: montar a ordem, por exemplo Claude → Gemini                                     | O limite do Claude acaba, o Gemini continua na mesma pasta com o resumo do que foi feito, e o chat mostra a troca |
-| 3   | **Voltar para a IA preferida** quando o limite dela volta                                       | A volta acontece no fim da tarefa atual (pendente de confirmação)                                                 |
+| 3   | **Voltar para a IA preferida** quando o limite dela volta                                       | A volta acontece no fim da tarefa atual                                                                           |
 | 4   | **Papéis**: qual IA programa, revisa ou lê documentos longos                                    | Uma tarefa de revisão vai sozinha para a IA escolhida, e o resultado volta                                        |
 | 5   | **Turno**: horas, fila de tarefas, ordem das IAs e relatório                                    | O turno para na hora marcada, e o relatório diz o que ficou pronto, o que parou e por quê                         |
 | 6   | **Fila de "precisa de você"**                                                                   | Uma dúvida estaciona a tarefa dela, e as outras seguem                                                            |
@@ -58,8 +58,8 @@ Celular, bots, várias máquinas, escolher a IA mais barata sozinho e merge auto
 - Nenhuma mudança perdida na troca.
 - Lendo só o relatório, a pessoa sabe o que fazer em seguida.
 
-## Perguntas em aberto
+## Perguntas respondidas em 29/12/2026
 
-1. A IA preferida volta no fim da tarefa atual?
-2. O Gemini de Matheus é usado pelo Gemini CLI, pelo Antigravity ou só no site?
-3. Qual direção visual?
+1. A IA preferida volta no fim da tarefa atual: sim.
+2. O Gemini é usado pelo Antigravity.
+3. Visual: segunda proposta, com os modos Agentes e Editor, logo Salto e ícone azul-mar.

@@ -1,6 +1,6 @@
 # Visual, segunda proposta
 
-29/12/2026 · **Status:** esperando Matheus. As cinco direções anteriores foram recusadas: "Você só tá trocando as cores."
+29/12/2026 · **Status:** aprovada por Matheus ("visual aprovado"). As cinco direções anteriores foram recusadas: "Você só tá trocando as cores."
 O pedido: olhar VS Code, Cursor, Trae e outros, não reinventar a roda e **não tirar nenhuma função**.
 
 ## O que o mercado já resolveu
