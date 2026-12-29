@@ -108,7 +108,7 @@ jobs:
 
   decisao:
     name: decisão
-    if: always()
+    if: ${{ !cancelled() }}
     needs: [codigo, seguranca, app]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
