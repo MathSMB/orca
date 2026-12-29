@@ -1,6 +1,6 @@
 # RFC-0001: Peixe-espada sobre o Orca
 
-- **Status:** Em revisão
+- **Status:** Aprovada por Matheus em 29/12/2026 ("pode seguir conforme o planejado")
 - **Data:** 29/12/2026
 - **Prazo previsto:** não estimado. As duas primeiras entregas servem de medida para as outras.
 - **PRD:** [PRD-0001](../prd/PRD-0001-trabalho-longo.md) · **Visual:** [aprovado](../VISUAL.md) · **Inventário:** [todas as funções](../INVENTARIO.md)
@@ -216,3 +216,13 @@ Um PR pequeno por linha, para a branch `claude/peixe-espada-base`. A `main` do s
 ## Perguntas em aberto
 
 Nenhuma que impeça começar. As issues estão desligadas no seu fork; sem ligá-las, este plano fica só neste arquivo.
+
+## Contribuir com o Orca
+
+Pedido de Matheus: se der certo aqui, propor o rodízio ao Orca oficial. Por isso `src/peixe/regras` e o motor do rodízio não
+usam nome, visual nem banco com a nossa marca. O PR para o Orca só é aberto depois da entrega 7, com um limite real provado,
+e com um novo sim de Matheus antes de publicar.
+
+## Histórico
+
+- 29/12/2026: aprovada; acrescentada a seção "Contribuir com o Orca".
