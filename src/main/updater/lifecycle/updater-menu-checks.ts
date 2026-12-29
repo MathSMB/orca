@@ -11,6 +11,7 @@ import { UpdaterCodedError } from './updater-coded-error'
 import { UpdaterScheduling } from './updater-scheduling'
 import { isPendingTeamRestart, ReleaseFeedPreflightError } from './updater-state'
 import type { UpdateCheckVariant } from './updater-types'
+import { ATUALIZACAO_LIGADA } from '../../../peixe/marca/marca'
 
 export abstract class UpdaterMenuChecks extends UpdaterScheduling {
   protected checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
@@ -24,7 +25,7 @@ export abstract class UpdaterMenuChecks extends UpdaterScheduling {
     ) {
       return
     }
-    if (!app.isPackaged) {
+    if (!app.isPackaged || !ATUALIZACAO_LIGADA) {
       this.sendStatus({ state: 'not-available', userInitiated: true })
       return
     }

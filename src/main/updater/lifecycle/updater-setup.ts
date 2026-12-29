@@ -39,6 +39,7 @@ import type {
   UpdateInstallTrigger
 } from './updater-state'
 import { getGenericUpdateFeedOptions } from '../updater-generic-feed-options'
+import { ATUALIZACAO_LIGADA } from '../../../peixe/marca/marca'
 
 export type UpdaterSetupOptions = {
   getMainWindow?: () => BrowserWindow | null
@@ -196,7 +197,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       })
     }
 
-    if (!app.isPackaged) {
+    if (!app.isPackaged || !ATUALIZACAO_LIGADA) {
       return
     }
 

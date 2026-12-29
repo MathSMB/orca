@@ -27,6 +27,7 @@ import { deepSeekApiKeyEnvelopeFile } from '../../deepseek/deepseek-api-key-stor
 import { openCodeGoApiKeyEnvelopeFile } from '../../opencode/accounts/opencode-go-api-key-store'
 import { composioKeyEnvelopeFile } from '../../composio/composio-key-store'
 import { openAiCompatibleSpeechProviderEnvelopeFile } from '../../speech/openai-compatible-speech-provider-store'
+import { PASTA_DAS_CHAVES } from '../../../peixe/marca/marca'
 
 type PlaintextCredentialTarget = {
   path: string
@@ -49,7 +50,7 @@ function encFilesIn(dir: string): string[] {
 
 /** Keep credentials outside disposable ORCA_USER_DATA roots. */
 export function orcadCredentialRoot(): string {
-  return join(homedir(), '.orca')
+  return join(homedir(), PASTA_DAS_CHAVES)
 }
 
 function listPlaintextCredentialTargets(): PlaintextCredentialTarget[] {
