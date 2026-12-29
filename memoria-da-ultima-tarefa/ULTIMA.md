@@ -1,6 +1,6 @@
 # Memória da última tarefa: Peixe-espada, entregas 1 e 2
 
-Data/hora: 29/12/2026, 17:30 UTC
+Data/hora: 29/12/2026, 17:00 UTC
 Projeto: Peixe-espada, fork do Orca, em https://github.com/MathSMB/orca
 Branch: `claude/peixe-espada-base` (principal do projeto). A `main` do fork **nunca** é alterada.
 
@@ -54,7 +54,8 @@ Entrega 2 (identidade): só o levantamento. **Nenhum código escrito.** O que el
 3. **Entrega 2**, na branch `claude/peixe-2-identidade`, criada depois do merge da 1. Nome, ícone (`design/logo/icone-C.svg`),
    pasta de dados, chaves, links e atualização desligada. Cada linha posta em arquivo do Orca entra em
    `src/peixe/encaixes.json`. Pronta quando abre ao lado do Orca, no Windows, sem misturar dados.
-4. **Entregas 3 a 11**, na ordem da tabela da RFC. Cada uma tem uma issue, se elas estiverem ligadas no fork.
+4. **Entregas 3 a 11**, na ordem da RFC. Os textos das issues estão em `docs/peixe-espada/ISSUES.md`. Quando Matheus ligar as
+   issues no fork, criar uma por título, conferindo antes se já existe.
 5. Depois da entrega 7, com um limite real provado, propor o rodízio ao Orca oficial, só com um novo sim de Matheus.
 
 ## Decisões tomadas e pendentes
