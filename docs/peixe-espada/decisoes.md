@@ -1,0 +1,11 @@
+# Registro de decisões
+
+| Data       | Decisão                                                                                      | Quem decidiu            | Motivo                                            | Link                                       | Status                 |
+| ---------- | -------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------- | ------------------------------------------ | ---------------------- |
+| 29/12/2026 | Partir de um fork do Orca                                                                    | Usuário                 | Refazer do zero repetia problemas já resolvidos   | [Ponto de partida](PONTO-DE-PARTIDA.md)    | Aceita                 |
+| 29/12/2026 | O diferencial é trabalhar por mais horas, combinando IAs                                     | Usuário                 | "Uma autonomia maior"                             | [PRD-0001](prd/PRD-0001-trabalho-longo.md) | Aceita, "por enquanto" |
+| 29/12/2026 | De fábrica, a troca de IA continua no clique; intercalar é opcional                          | Usuário                 | "Se não, por default, a gente fica clicando"      | [PRD-0001](prd/PRD-0001-trabalho-longo.md) | Aceita                 |
+| 29/12/2026 | Aceitar Claude, Codex, Gemini e as principais chinesas                                       | Usuário                 | Ele tem Claude e Gemini; o app serve a mais gente | [PRD-0001](prd/PRD-0001-trabalho-longo.md) | Aceita                 |
+| 29/12/2026 | Sozinho: edita, testa e salva em branch separada; `main`, publicar e apagar só com o usuário | Usuário                 | Resposta ao P4: "sim"                             | [PRD-0001](prd/PRD-0001-trabalho-longo.md) | Aceita                 |
+| 29/12/2026 | Quando o limite volta, esperar a tarefa atual terminar antes de trocar                       | IA, aguarda confirmação | Trocar no meio perde contexto                     | [PRD-0001](prd/PRD-0001-trabalho-longo.md) | Pendente               |
+| 29/12/2026 | Direção visual                                                                               | Ninguém ainda           | O usuário vai escolher                            | [Direções](../../design/direcoes.json)     | Pendente               |

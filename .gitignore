@@ -112,6 +112,8 @@ docs/**
 !docs/mobile-terminal-shortcut-bar.md
 !docs/connectors/
 !docs/connectors/**
+!docs/peixe-espada/
+!docs/peixe-espada/**
 
 .stably/*
 !.stably/docs/
