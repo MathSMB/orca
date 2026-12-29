@@ -1,0 +1,17 @@
+[
+  {
+    "arquivo": ".github/workflows/pr.yml",
+    "trecho": "  pull_request:\n    branches: [main]\n",
+    "motivo": "As rotinas do Orca não rodam nos PRs do Peixe-espada; quem confere é peixe.yml"
+  },
+  {
+    "arquivo": ".github/workflows/pr-description.yml",
+    "trecho": "  pull_request:\n    branches: [main]\n",
+    "motivo": "O modelo de PR do Orca não vale para os nossos"
+  },
+  {
+    "arquivo": ".gitignore",
+    "trecho": "!docs/peixe-espada/**",
+    "motivo": "Sem isto, os nossos documentos não são salvos"
+  }
+]

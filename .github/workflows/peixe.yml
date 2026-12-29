@@ -1,0 +1,121 @@
+# As conferências do Peixe-espada. O merge é sempre de uma pessoa: aqui não há robô de merge.
+name: peixe
+
+on:
+  pull_request:
+    branches: ['claude/peixe-*']
+  push:
+    branches: [claude/peixe-espada-base]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: peixe-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  ORCA_BACKGROUND_LAUNCH: '1'
+  ORCA_TELEMETRY_DISABLED: '1'
+
+jobs:
+  codigo:
+    name: tipos, estilo e testes do que mudou
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/install-node-dependencies
+        with:
+          native-runtime: node
+          node-version: '24'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: config/.bun-version
+          no-cache: true
+      - name: Encaixes no código do Orca
+        run: node config/scripts/peixe/conferir-encaixes.mjs
+      - name: Conferências do Orca para os arquivos que mudaram
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: pnpm check:changed --force --base="$BASE"
+      - name: Tipos do projeto inteiro
+        run: pnpm run typecheck:ci
+
+  seguranca:
+    name: segredos e rotinas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Segredos nos commits novos
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tgz" https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_x64.tar.gz
+          echo "79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --no-banner --redact --log-opts="$BASE..HEAD" .
+      - name: Rotinas nossas do GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --name-only --diff-filter=AM "$BASE" HEAD -- '.github/workflows/peixe*' > "$RUNNER_TEMP/rotinas"
+          if [ ! -s "$RUNNER_TEMP/rotinas" ]; then echo 'Nenhuma rotina mudou.'; exit 0; fi
+          xargs -a "$RUNNER_TEMP/rotinas" pipx run zizmor==1.33.1 --min-severity high
+
+  app:
+    name: app aberto (${{ matrix.sistema }})
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install-node-dependencies
+        with:
+          native-runtime: node
+          node-version: '24'
+          persist-native-cache: 'false'
+          cache-electron-package: 'true'
+      - name: Compilar
+        env:
+          VITE_EXPOSE_STORE: 'true'
+          ORCA_CI_MAIN_SOURCEMAPS: '0'
+        run: pnpm run build:electron-vite:parallel --mode e2e
+      - run: pnpm run build:cli
+      - run: pnpm run ensure:electron-runtime
+      - name: Terminal, edição e commit no app aberto
+        shell: bash
+        env:
+          SKIP_BUILD: '1'
+        run: >
+          ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} npx playwright test
+          tests/e2e/golden-journeys/golden-shell-command.spec.ts
+          tests/e2e/golden-journeys/golden-file-open-edit-save.spec.ts
+          tests/e2e/golden-journeys/golden-source-control-commit.spec.ts
+          --config tests/playwright.config.ts --project electron-headless --workers=1 --trace off
+
+  decisao:
+    name: decisão
+    if: always()
+    needs: [codigo, seguranca, app]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Só passa se tudo passou
+        env:
+          RESULTADOS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTADOS"
+          for resultado in $RESULTADOS; do [ "$resultado" = success ] || exit 1; done

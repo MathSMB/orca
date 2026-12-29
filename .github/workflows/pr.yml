@@ -3,6 +3,7 @@ run-name: "PR ${{ github.event.pull_request.number }} | source ${{ github.sha }}
 
 on:
   pull_request:
+    branches: [main]
     types:
       - opened
       - synchronize
