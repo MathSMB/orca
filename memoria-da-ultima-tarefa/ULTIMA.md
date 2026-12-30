@@ -1,5 +1,9 @@
 # Memória da última tarefa: Peixe-espada, entregas 1 e 2
 
+> **30/12, vale mais que o resto deste arquivo:** Matheus quer só o Orca, em branch separada; o Peixe-espada está parado. A função está na branch
+> `feat/chat-usage-limit-fallback`. Ler `docs/peixe-espada/proposta-ao-orca/PLANO.md`. Falta o teste com limite real no Windows, a issue e o PR,
+> cada um com um sim de Matheus. Usar Node 24 e montar com `run-electron-vite-build.mjs`.
+
 Data/hora: 29/12/2026, 18:40 UTC
 Projeto: Peixe-espada, fork do Orca, em https://github.com/MathSMB/orca
 Branch: `claude/peixe-espada-base` (principal do projeto). A `main` do fork **nunca** é alterada.

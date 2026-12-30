@@ -6,13 +6,16 @@ implementar sem ler a nossa conversa. **Nada foi enviado ao Orca.**
 
 ## 1. Resumo
 
-|              |                                                                                                                                                                                            |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| O quê        | Quando a IA de uma conversa bate no limite de uso, a mesma conversa continua sozinha na próxima IA de uma lista                                                                            |
-| Para quem    | Quem usa duas ou mais IAs e sai de perto do computador                                                                                                                                     |
-| De fábrica   | **Desligado**: lista vazia, tudo como hoje                                                                                                                                                 |
-| Issue        | [#49828](https://github.com/stablyai/orca/issues/49828), a parte "Cross-provider failover"                                                                                                 |
-| Fica de fora | Bots e workers ([#75866](https://github.com/stablyai/orca/pull/75866), [#75867](https://github.com/stablyai/orca/pull/75867)), terminal, voltar à IA preferida, turno com fila e relatório |
+|              |                                                                                                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| O quê        | Quando a IA de uma conversa bate no limite de uso, a mesma conversa continua sozinha na próxima IA de uma lista                                                     |
+| Para quem    | Quem usa duas ou mais IAs e sai de perto do computador                                                                                                              |
+| De fábrica   | **Desligado**: lista vazia, tudo como hoje                                                                                                                          |
+| Issue        | [#49828](https://github.com/stablyai/orca/issues/49828), a parte "Cross-provider failover"                                                                          |
+| Fica de fora | Bots e workers ([#75866](https://github.com/stablyai/orca/pull/75866), [#75867](https://github.com/stablyai/orca/pull/75867)), terminal, turno com fila e relatório |
+
+> **Atualização de 30/12:** entraram a volta à IA escolhida e os avisos. A regra 4 muda: a lista é percorrida uma vez, e a conversa volta à IA
+> da pessoa quando ela tem uso de novo, sempre na mensagem seguinte. Ver a situação no [PLANO.md](PLANO.md).
 
 ## 2. O que já existe e será reaproveitado
 

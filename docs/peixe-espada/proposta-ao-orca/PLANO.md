@@ -3,6 +3,26 @@
 29/12/2026. Baseado no Orca de hoje (`51b13d5f5`). Este é o documento principal; o detalhe das regras está na [SPEC.md](SPEC.md).
 **Nada foi publicado no Orca.**
 
+> ## Situação em 30/12
+>
+> Matheus decidiu trabalhar **só no Orca**, numa branch separada, e pediu avisos quando a IA muda. O Peixe-espada fica parado.
+>
+> **A função já está escrita** na branch `feat/chat-usage-limit-fallback`, em cima do Orca de 29/12, pelo caminho B (sozinha, sem depender do
+> #75866). Nada foi enviado ao Orca.
+>
+> | Parte                                                                                                       | Situação                           |
+> | ----------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+> | Lista de agentes em Configurações → Chat e voz, com ordem; vazia de fábrica                                 | Pronta                             |
+> | A próxima IA assume na mesma conversa                                                                       | Pronta, testada com IAs de mentira |
+> | O Claude volta: se a outra IA está trabalhando, ela termina antes; a **próxima mensagem** vai para o Claude | Pronta, testada                    |
+> | Avisos "Pi assumiu" e "Claude voltou", dentro do app                                                        | Prontos, testados                  |
+> | Notificação do computador, quando o Orca não está em foco                                                   | Escrita, **não testada**           |
+> | Limite real, Windows, computador remoto, app fechado no meio da troca                                       | **Não testados**                   |
+> | Tradução: inglês e português; os outros idiomas aparecem em inglês                                          | A completar, se o Orca pedir       |
+>
+> Como repetir a prova: arquivos em [provas](provas/). O que abaixo fala em "esperar resposta antes de programar" foi superado por esta decisão;
+> **antes de abrir o PR**, a issue continua obrigatória.
+
 ## 1. A ideia
 
 Hoje, quando o Claude bate no limite, a conversa para por horas. Queremos que ela continue sozinha na próxima IA da lista da pessoa.
@@ -140,4 +160,4 @@ mesmo projeto na mesma conta. O Peixe-espada e esta contribuição ficam em bran
 
 ## 8. O que fica fora
 
-Turno, fila, relatório, papéis por IA, voltar à IA preferida, bots, workers e celular.
+Turno, fila, relatório, papéis por IA, bots, workers e tela própria no celular.
