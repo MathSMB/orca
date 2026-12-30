@@ -11,6 +11,7 @@ import { isPseudoLocalizationLocale, pseudoLocalizeString } from './pseudo-local
 import { DEFAULT_UI_LOCALE } from './ui-locale'
 import type { PluginLanguagePackRegistration } from '../plugins/artifacts/plugin-language-pack-artifact'
 import { replacePluginLanguagePackResources } from '../plugins/plugin-language-pack-i18n-resources'
+import { catalogoComNossoNome, comNossoNome } from '../../peixe/marca/marca'
 
 export type OrcaI18n = {
   i18n: I18nInstance
@@ -43,7 +44,7 @@ export function createOrcaI18n(options: {
         return
       }
       load.then(
-        (catalog) => callback(null, catalog),
+        (catalog) => callback(null, catalogoComNossoNome(catalog)),
         (error) => callback(error instanceof Error ? error : new Error(String(error)), false)
       )
     }
@@ -61,7 +62,9 @@ export function createOrcaI18n(options: {
     load: 'currentOnly',
     // Serve eager English from resources while the backend lazily supplies other languages.
     partialBundledLanguages: true,
-    resources: { [DEFAULT_UI_LOCALE]: { translation: options.englishResources } },
+    resources: {
+      [DEFAULT_UI_LOCALE]: { translation: catalogoComNossoNome(options.englishResources) }
+    },
     // An empty catalog value falls back to English instead of rendering blank.
     returnEmptyString: false,
     interpolation: { escapeValue: false },
@@ -71,7 +74,7 @@ export function createOrcaI18n(options: {
   return {
     i18n,
     translate: (key, fallback, translateOptions) => {
-      const value = i18n.t(key, withEnglishPluralDefault(fallback, translateOptions))
+      const value = i18n.t(key, withEnglishPluralDefault(comNossoNome(fallback), translateOptions))
       return isPseudoLocalizationLocale(i18n.language) ? pseudoLocalizeString(value) : value
     },
     setPluginLanguagePacks: (packs) => {

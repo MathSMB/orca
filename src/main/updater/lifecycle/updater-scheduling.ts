@@ -10,6 +10,7 @@ import {
 } from './updater-state'
 import { UpdaterCheckFailure } from './updater-check-failure'
 import { getDelayedUpdateWakeDelayMs } from '../releases/updater-release-delay'
+import { ATUALIZACAO_LIGADA } from '../../../peixe/marca/marca'
 
 export abstract class UpdaterScheduling extends UpdaterCheckFailure {
   protected getAutomaticRetryInterval(): number {
@@ -82,7 +83,7 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
     ) {
       return false
     }
-    if (!app.isPackaged) {
+    if (!app.isPackaged || !ATUALIZACAO_LIGADA) {
       this.sendStatus({ state: 'not-available' })
       return false
     }

@@ -52,7 +52,11 @@ fn main() {
         ))
     };
 
-    let electron_path = app_directory.join("Orca.exe");
+    let electron_path = ["Peixe-espada.exe", "Orca.exe"]
+        .map(|name| app_directory.join(name))
+        .into_iter()
+        .find(|path| path.is_file())
+        .unwrap_or_else(|| app_directory.join("Orca.exe"));
     if !electron_path.is_file() {
         fail(&format!(
             "Unable to locate Orca.exe next to \"{}\"",

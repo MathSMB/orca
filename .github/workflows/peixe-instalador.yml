@@ -1,0 +1,74 @@
+# Monta o instalador do Windows e prova que ele convive com um Orca instalado.
+name: peixe-instalador
+
+on:
+  pull_request:
+    branches: ['claude/peixe-*']
+    paths:
+      - config/electron-builder*.cjs
+      - config/nsis/**
+      - config/scripts/peixe/**
+      - native/windows-*/**
+      - src/peixe/marca/**
+      - .github/workflows/peixe-instalador.yml
+  push:
+    branches: [claude/peixe-espada-base]
+    paths: ['src/**', 'config/**', 'native/**', 'package.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: peixe-instalador-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: instalador do Windows
+    runs-on: windows-2022
+    timeout-minutes: 60
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      ORCA_CI_MAIN_SOURCEMAPS: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare-windows-package-rust
+      - uses: ./.github/actions/install-node-dependencies
+        id: deps
+        with:
+          native-runtime: node
+          persist-native-cache: 'false'
+          cache-electron-package: 'true'
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            mobile/pnpm-lock.yaml
+      - name: Página do celular
+        shell: bash
+        run: |
+          (cd mobile && pnpm install --frozen-lockfile)
+          node config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
+      - run: pnpm run verify:computer-native
+      - run: pnpm run build:wsl-guest
+      - run: pnpm run build:cli
+      - run: pnpm run build:native
+      - run: pnpm run build:electron-vite:parallel
+      - run: pnpm run build:web-from-renderer
+      - uses: ./.github/actions/prepare-native-runtime
+        with:
+          native-runtime: electron
+          node-version: ${{ steps.deps.outputs.node-version }}
+      - name: Empacotar
+        env:
+          ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
+        run: pnpm exec electron-builder --config config/electron-builder.peixe.config.cjs --win nsis --x64 --publish never
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Peixe-espada-Instalador
+          path: dist/Peixe-espada-Instalador.exe
+          retention-days: 14
+      - name: Convive com um Orca instalado
+        shell: pwsh
+        run: ./config/scripts/peixe/conviver-com-o-orca.ps1

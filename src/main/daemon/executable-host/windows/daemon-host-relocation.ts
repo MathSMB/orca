@@ -34,6 +34,7 @@ import {
   processHostExportsPresentAsync
 } from './daemon-host-inventory-roots'
 import { daemonHostStagingName } from './daemon-host-reclaim'
+import { NOME_DO_APP } from '../../../../peixe/marca/marca'
 
 // Copy the Electron runtime outside NSIS's install-directory kill zone; failures fall back to the install runtime.
 
@@ -44,7 +45,7 @@ export type RelocatedDaemonHost = {
 
 const HOST_SUBDIR = 'daemon-host'
 // Keep runtimes out of roaming storage; match the NSIS uninstall root in config/nsis/orca-installer-hooks.nsh.
-const LOCAL_HOST_ROOT_NAME = 'Orca'
+const LOCAL_HOST_ROOT_NAME = NOME_DO_APP
 
 // Match getDaemonEntryPath() so relocation copies the same entry the install runtime would fork.
 function resolveEntrySourcePath(resourcesPath: string, observedEntryPath?: string): string {
