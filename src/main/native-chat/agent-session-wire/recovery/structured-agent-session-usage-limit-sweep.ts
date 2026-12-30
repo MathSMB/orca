@@ -1,3 +1,4 @@
+import { passarAVez } from './prova-passar-a-vez'
 import type { SelectedAccountChats } from './structured-agent-session-usage-limit-selected'
 import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
 import * as disp from './structured-agent-session-usage-limit-disposition'
@@ -243,6 +244,9 @@ export async function runUsageLimitContinueSweep(args: {
     }
     if (cut && canTry) {
       holds.askForRelaunchRoom(id, cut, deps.now())
+    }
+    if (cut && canTry && (await passarAVez(deps, cold, id, cut))) {
+      continue
     }
     if (!cut || !canTry || !eligible(id, cut)) {
       let gate: 'switch_pending' | 'not_eligible' | undefined
