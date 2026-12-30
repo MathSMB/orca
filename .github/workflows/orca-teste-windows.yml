@@ -1,0 +1,104 @@
+# Monta a versão de teste em pasta e prova que ela roda ao lado de um Orca instalado.
+name: orca-teste-windows
+
+on:
+  push:
+    branches: [claude/orca-teste-windows]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orca-teste-windows
+  cancel-in-progress: true
+
+env:
+  ORCA_BACKGROUND_LAUNCH: '1'
+  ORCA_CI_MAIN_SOURCEMAPS: '0'
+
+jobs:
+  pasta:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare-windows-package-rust
+      - uses: ./.github/actions/install-node-dependencies
+        id: deps
+        with:
+          native-runtime: node
+          persist-native-cache: 'false'
+          cache-electron-package: 'true'
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            mobile/pnpm-lock.yaml
+      - name: Página do celular
+        shell: bash
+        run: |
+          (cd mobile && pnpm install --frozen-lockfile)
+          node config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
+      - run: pnpm run verify:computer-native
+      - run: pnpm run build:wsl-guest
+      - run: pnpm run build:cli
+      - run: pnpm run build:native
+      - run: pnpm run build:electron-vite:parallel
+      - run: pnpm run build:web-from-renderer
+      - uses: ./.github/actions/prepare-native-runtime
+        with:
+          native-runtime: electron
+          node-version: ${{ steps.deps.outputs.node-version }}
+      - name: Empacotar em pasta
+        env:
+          ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
+        run: pnpm exec electron-builder --config config/electron-builder.teste.config.cjs --win dir --x64 --publish never
+      - name: Roda ao lado do Orca
+        shell: pwsh
+        run: ./config/scripts/teste/ao-lado-do-orca.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Orca-Teste-Windows
+          path: dist/win-unpacked
+          retention-days: 14
+          include-hidden-files: true
+  ciclo:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare-windows-package-rust
+      - uses: ./.github/actions/install-node-dependencies
+        id: deps
+        with:
+          native-runtime: node
+          persist-native-cache: 'false'
+          cache-electron-package: 'true'
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            mobile/pnpm-lock.yaml
+      - run: pnpm run build:cli
+      - run: pnpm run build:native
+      - name: Montar o app de teste
+        shell: bash
+        env:
+          VITE_EXPOSE_STORE: 'true'
+        run: node config/scripts/desktop-build/execution/run-electron-vite-build.mjs --mode e2e
+      - uses: ./.github/actions/prepare-native-runtime
+        with:
+          native-runtime: electron
+          node-version: ${{ steps.deps.outputs.node-version }}
+      - name: Claude para, a outra assume, Claude volta
+        shell: bash
+        env:
+          SKIP_BUILD: '1'
+        run: node node_modules/@playwright/test/cli.js test tests/e2e/golden-journeys/teste-rodizio.spec.ts --config tests/playwright.config.ts --project electron-headless --workers=1 --trace off --output prova
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: prova-do-ciclo
+          path: prova
+          retention-days: 7

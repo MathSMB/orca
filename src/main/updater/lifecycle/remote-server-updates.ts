@@ -1,3 +1,4 @@
+import { ATUALIZA } from '#shared/orca-teste'
 import { app } from 'electron'
 import { translateMain } from '../../i18n/main-i18n'
 import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
@@ -39,7 +40,7 @@ export class RemoteServerUpdates {
 
   support(): RemoteServerUpdateSupport {
     const { settings, installs, isUpdaterReady } = this.updater
-    if (!app.isPackaged) {
+    if (!app.isPackaged || !ATUALIZA) {
       return {
         installMode: settings.installMode,
         automatic: false,

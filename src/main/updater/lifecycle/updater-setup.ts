@@ -1,3 +1,4 @@
+import { ATUALIZA } from '#shared/orca-teste'
 import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
 import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
@@ -224,7 +225,7 @@ export class UpdaterSetup {
       })
     }
 
-    if (!app.isPackaged) {
+    if (!app.isPackaged || !ATUALIZA) {
       return
     }
 

@@ -1,3 +1,4 @@
+import { REGISTRA_LINKS } from '#shared/orca-teste'
 import type { App } from 'electron'
 
 /**
@@ -9,7 +10,12 @@ export function registerOrcaProtocolClient(
   app: Pick<App, 'isPackaged' | 'isDefaultProtocolClient' | 'setAsDefaultProtocolClient'>,
   options: { platform: NodeJS.Platform; desktopLaunch: boolean }
 ): boolean {
-  if (options.platform !== 'win32' || !app.isPackaged || !options.desktopLaunch) {
+  if (
+    !REGISTRA_LINKS ||
+    options.platform !== 'win32' ||
+    !app.isPackaged ||
+    !options.desktopLaunch
+  ) {
     return false
   }
   if (app.isDefaultProtocolClient('orca')) {

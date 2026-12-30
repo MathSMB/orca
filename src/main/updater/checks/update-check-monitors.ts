@@ -1,3 +1,4 @@
+import { ATUALIZA } from '#shared/orca-teste'
 import { app, powerMonitor } from 'electron'
 import type { TeamUpdateRules } from '../lifecycle/team-update-rules'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'
@@ -37,7 +38,7 @@ export class UpdateCheckMonitors {
 
   private async checkForNudge(): Promise<void> {
     const { settings, status, checks, nudges } = this.updater
-    if (!app.isPackaged) {
+    if (!app.isPackaged || !ATUALIZA) {
       return
     }
     if (this.nudgeCheckInFlight) {

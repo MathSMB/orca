@@ -1,3 +1,4 @@
+import { ATUALIZA } from '#shared/orca-teste'
 import { app } from 'electron'
 import {
   getVersionChannel,
@@ -116,7 +117,7 @@ export class ChosenBuildChecks {
   /** Pin any published channel/tag, including deliberate downgrades that keep the daemon protocol. */
   async checkPinnedBuild(channel: ReleaseChannel, tag: string): Promise<void> {
     const { feed, available, check, status, results, nudges } = this.updater
-    if (!app.isPackaged) {
+    if (!app.isPackaged || !ATUALIZA) {
       status.send({ state: 'not-available', userInitiated: true })
       return
     }
