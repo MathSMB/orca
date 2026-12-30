@@ -143,6 +143,10 @@ const transforms = {
   },
   resolve: {
     alias: [
+      {
+        find: /^.*\/marca\/marca$/,
+        replacement: resolve('src/peixe/marca/marca-do-orca.ts')
+      },
       ...(process.env.ORCA_UNIT_ZOD_BUNDLE
         ? [{ find: /^zod$/, replacement: process.env.ORCA_UNIT_ZOD_BUNDLE }]
         : []),

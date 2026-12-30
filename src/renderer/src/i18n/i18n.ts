@@ -23,6 +23,7 @@ import type { PluginLanguagePackRegistration } from '../../../shared/plugins/art
 import { withTimeout } from '../../../shared/concurrency/promise-timeout-fallback'
 import { supportedIntlLocale } from './intl-locale-support'
 import { createOrcaI18n } from '../../../shared/i18n/orca-i18n-instance'
+import { catalogoComNossoNome } from '../../../peixe/marca/marca'
 
 // Fetch catalogs as data: Chromium caches rejected module imports for the document's lifetime.
 const NON_DEFAULT_LOCALE_URLS: Record<Exclude<SupportedUiLocale, 'en'>, string> = {
@@ -157,7 +158,9 @@ export async function loadRendererUiLanguage(language: UiLanguage): Promise<stri
     const completion = request.then((catalog) => {
       if (!i18n.hasResourceBundle(locale, 'translation')) {
         // Freshly parsed and never mutated, so skip i18next's defensive deep copy.
-        i18n.addResourceBundle(locale, 'translation', catalog, false, false, { skipCopy: true })
+        i18n.addResourceBundle(locale, 'translation', catalogoComNossoNome(catalog), false, false, {
+          skipCopy: true
+        })
       }
       return locale
     })

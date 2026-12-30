@@ -1,0 +1,207 @@
+[
+  {
+    "arquivo": ".github/workflows/pr.yml",
+    "trecho": "  pull_request:\n    branches: [main]\n",
+    "motivo": "As rotinas do Orca não rodam nos PRs do Peixe-espada; quem confere é peixe.yml"
+  },
+  {
+    "arquivo": ".github/workflows/pr-description.yml",
+    "trecho": "  pull_request:\n    branches: [main]\n",
+    "motivo": "O modelo de PR do Orca não vale para os nossos"
+  },
+  {
+    "arquivo": ".gitignore",
+    "trecho": "!docs/peixe-espada/**",
+    "motivo": "Sem isto, os nossos documentos não são salvos"
+  },
+  {
+    "arquivo": "config/tsconfig.web.json",
+    "trecho": "\"../src/peixe/tela/**/*\"",
+    "motivo": "Sem isto, os tipos da nossa tela não são conferidos"
+  },
+  {
+    "arquivo": "config/tsconfig.node.json",
+    "trecho": "\"../src/peixe/sistema/**/*\"",
+    "motivo": "Sem isto, os tipos do nosso sistema não são conferidos"
+  },
+  {
+    "arquivo": "config/tsconfig.tc.web.json",
+    "trecho": "\"../src/peixe/tela/**/*\"",
+    "motivo": "É esta lista que a conferência de tipos usa de verdade"
+  },
+  {
+    "arquivo": "src/main/startup/profile-startup/dev-instance-identity.ts",
+    "trecho": "BASE_APP_NAME = NOME_DO_APP",
+    "motivo": "Nome e identificação do app no sistema"
+  },
+  {
+    "arquivo": "src/cli/runtime/profile/metadata.ts",
+    "trecho": "'Application Support', PASTA_DE_DADOS)",
+    "motivo": "O comando de terminal acha os dados do nosso app, não os do Orca"
+  },
+  {
+    "arquivo": "src/main/observability/logs-directory.ts",
+    "trecho": "'Application Support', NOME_DO_APP)",
+    "motivo": "Registros na nossa pasta"
+  },
+  {
+    "arquivo": "src/main/daemon/executable-host/windows/daemon-host-relocation.ts",
+    "trecho": "LOCAL_HOST_ROOT_NAME = NOME_DO_APP",
+    "motivo": "Desinstalar um app não apaga os terminais do outro"
+  },
+  {
+    "arquivo": "src/main/window/window-title-status.ts",
+    "trecho": "? NOME_DO_APP",
+    "motivo": "Título da janela"
+  },
+  {
+    "arquivo": "src/main/startup/open-routing/orca-protocol-registration.ts",
+    "trecho": "!REGISTRA_LINKS_ORCA",
+    "motivo": "Os links orca:// continuam abrindo o Orca"
+  },
+  {
+    "arquivo": "src/main/jira/site-credential-store.ts",
+    "trecho": "join(homedir(), PASTA_DAS_CHAVES",
+    "motivo": "Chaves cifradas por app: dividir a pasta estragaria as do Orca"
+  },
+  {
+    "arquivo": "src/main/google/google-credential-store.ts",
+    "trecho": "join(homedir(), PASTA_DAS_CHAVES",
+    "motivo": "Chaves cifradas por app: dividir a pasta estragaria as do Orca"
+  },
+  {
+    "arquivo": "src/main/speech/openai-api-key-store.ts",
+    "trecho": "join(homedir(), PASTA_DAS_CHAVES",
+    "motivo": "Chaves cifradas por app: dividir a pasta estragaria as do Orca"
+  },
+  {
+    "arquivo": "src/main/linear/accounts/linear-credential-paths.ts",
+    "trecho": "join(homedir(), PASTA_DAS_CHAVES",
+    "motivo": "Chaves cifradas por app: dividir a pasta estragaria as do Orca"
+  },
+  {
+    "arquivo": "src/main/zcode/zcode-plan-api-key-store.ts",
+    "trecho": "join(homedir(), PASTA_DAS_CHAVES",
+    "motivo": "Chaves cifradas por app: dividir a pasta estragaria as do Orca"
+  },
+  {
+    "arquivo": "src/main/minimax/minimax-cookie-store.ts",
+    "trecho": "join(homedir(), PASTA_DAS_CHAVES",
+    "motivo": "Chaves cifradas por app: dividir a pasta estragaria as do Orca"
+  },
+  {
+    "arquivo": "src/main/bitbucket/credential-store.ts",
+    "trecho": "join(homedir(), PASTA_DAS_CHAVES",
+    "motivo": "Chaves cifradas por app: dividir a pasta estragaria as do Orca"
+  },
+  {
+    "arquivo": "src/main/connector-cloud/connector-linear-refresh.ts",
+    "trecho": "join(homedir(), PASTA_DAS_CHAVES",
+    "motivo": "Chaves cifradas por app: dividir a pasta estragaria as do Orca"
+  },
+  {
+    "arquivo": "src/main/bots/bot-tool-credentials.ts",
+    "trecho": "pastaDasChaves('bot-tool-credentials')",
+    "motivo": "Chaves cifradas por app: dividir a pasta estragaria as do Orca"
+  },
+  {
+    "arquivo": "src/main/credentials/encrypted-api-key-file-store.ts",
+    "trecho": "join(homedir(), PASTA_DAS_CHAVES",
+    "motivo": "Chaves cifradas por app: dividir a pasta estragaria as do Orca"
+  },
+  {
+    "arquivo": "src/main/orcad/credentials/orcad-plaintext-credential-migration.ts",
+    "trecho": "join(homedir(), PASTA_DAS_CHAVES",
+    "motivo": "Chaves cifradas por app: dividir a pasta estragaria as do Orca"
+  },
+  {
+    "arquivo": "src/main/updater/releases/updater-build-selection.ts",
+    "trecho": "if (!app.isPackaged || !ATUALIZACAO_LIGADA) {",
+    "motivo": "A atualização do Orca trocaria o nosso app pelo dele"
+  },
+  {
+    "arquivo": "src/main/updater/nudges/updater-nudge.ts",
+    "trecho": "if (!app.isPackaged || !ATUALIZACAO_LIGADA) {",
+    "motivo": "A atualização do Orca trocaria o nosso app pelo dele"
+  },
+  {
+    "arquivo": "src/main/updater/lifecycle/updater-remote-status.ts",
+    "trecho": "if (!app.isPackaged || !ATUALIZACAO_LIGADA) {",
+    "motivo": "A atualização do Orca trocaria o nosso app pelo dele"
+  },
+  {
+    "arquivo": "src/main/updater/lifecycle/updater-scheduling.ts",
+    "trecho": "if (!app.isPackaged || !ATUALIZACAO_LIGADA) {",
+    "motivo": "A atualização do Orca trocaria o nosso app pelo dele"
+  },
+  {
+    "arquivo": "src/main/updater/lifecycle/updater-menu-checks.ts",
+    "trecho": "if (!app.isPackaged || !ATUALIZACAO_LIGADA) {",
+    "motivo": "A atualização do Orca trocaria o nosso app pelo dele"
+  },
+  {
+    "arquivo": "src/main/updater/lifecycle/updater-setup.ts",
+    "trecho": "if (!app.isPackaged || !ATUALIZACAO_LIGADA) {",
+    "motivo": "A atualização do Orca trocaria o nosso app pelo dele"
+  },
+  {
+    "arquivo": "src/shared/i18n/orca-i18n-instance.ts",
+    "trecho": "(catalog) => callback(null, catalogoComNossoNome(catalog))",
+    "motivo": "O nome do app nos textos"
+  },
+  {
+    "arquivo": "src/renderer/src/i18n/i18n.ts",
+    "trecho": "'translation', catalogoComNossoNome(catalog), false, false",
+    "motivo": "O nome do app nos textos traduzidos da tela"
+  },
+  {
+    "arquivo": "config/vitest.config.ts",
+    "trecho": "marca-do-orca.ts",
+    "motivo": "Os testes do Orca rodam com a marca dele"
+  },
+  {
+    "arquivo": "resources/logo.svg",
+    "igualA": "src/peixe/marca/imagens/logo.svg",
+    "motivo": "Nosso logo e ícone"
+  },
+  {
+    "arquivo": "resources/icon.png",
+    "igualA": "src/peixe/marca/imagens/icone-256.png",
+    "motivo": "Nosso logo e ícone"
+  },
+  {
+    "arquivo": "resources/build/icon.png",
+    "igualA": "src/peixe/marca/imagens/icone-1024.png",
+    "motivo": "Nosso logo e ícone"
+  },
+  {
+    "arquivo": "resources/build/icon.ico",
+    "igualA": "src/peixe/marca/imagens/icone.ico",
+    "motivo": "Nosso logo e ícone"
+  },
+  {
+    "arquivo": "src/shared/orca-profiles/constants.ts",
+    "trecho": "[trimmedHomeDir, PASTA_DE_DADOS, 'workspaces']",
+    "motivo": "Cada app com as suas cópias de trabalho"
+  },
+  {
+    "arquivo": "src/main/ipc/worktrees/paths/worktree-logic.ts",
+    "trecho": "win32.join(wslHome, PASTA_DE_DADOS, 'workspaces')",
+    "motivo": "Cada app com as suas cópias de trabalho"
+  },
+  {
+    "arquivo": "src/shared/worktree/visibility/ownership.ts",
+    "trecho": "${linuxHome}/${PASTA_DE_DADOS}/workspaces`",
+    "motivo": "Cada app com as suas cópias de trabalho"
+  },
+  {
+    "arquivo": "config/electron-builder.config.cjs",
+    "trecho": "'out/peixe/**'",
+    "motivo": "No app instalado, o comando de terminal precisa achar a nossa marca"
+  },
+  {
+    "arquivo": "tests/tools/win-update-e2e/serve-switch.mjs",
+    "trecho": "Peixe-espada",
+    "motivo": "O teste do app instalado espera os terminais na nossa pasta"
+  }
+]

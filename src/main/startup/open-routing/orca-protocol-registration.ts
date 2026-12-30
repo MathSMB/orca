@@ -1,4 +1,5 @@
 import type { App } from 'electron'
+import { REGISTRA_LINKS_ORCA } from '../../../peixe/marca/marca'
 
 /**
  * Registers `orca://` with Windows, which NSIS installs leave unregistered; macOS reads it from
@@ -9,7 +10,12 @@ export function registerOrcaProtocolClient(
   app: Pick<App, 'isPackaged' | 'isDefaultProtocolClient' | 'setAsDefaultProtocolClient'>,
   options: { platform: NodeJS.Platform; desktopLaunch: boolean }
 ): boolean {
-  if (options.platform !== 'win32' || !app.isPackaged || !options.desktopLaunch) {
+  if (
+    !REGISTRA_LINKS_ORCA ||
+    options.platform !== 'win32' ||
+    !app.isPackaged ||
+    !options.desktopLaunch
+  ) {
     return false
   }
   if (app.isDefaultProtocolClient('orca')) {

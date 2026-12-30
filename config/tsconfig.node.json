@@ -2,6 +2,10 @@
   "extends": "@electron-toolkit/tsconfig/tsconfig.node.json",
   "include": [
     "../electron.vite.config.*",
+    "../src/peixe/*",
+    "../src/peixe/marca/**/*",
+    "../src/peixe/regras/**/*",
+    "../src/peixe/sistema/**/*",
     "./vitest.config.ts",
     "./build-plugins/**/*",
     "./build-plugins/main-chunk-budget.json",

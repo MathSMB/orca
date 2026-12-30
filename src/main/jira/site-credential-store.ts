@@ -14,6 +14,7 @@ import { createIntegrationStateFileCache } from '../credentials/integration-stat
 import { isJiraGatewayBaseUrl } from './gateway-base-url'
 import { resolveJiraAuthType } from './site-identity'
 import { createIntegrationTokenFileCache } from '../credentials/integration-token-file-cache'
+import { PASTA_DAS_CHAVES } from '../../peixe/marca/marca'
 
 export type JiraSiteFile = {
   version: 1
@@ -33,7 +34,7 @@ export async function getCredentialError(siteId: string): Promise<string | undef
 }
 
 function getOrcaDir(): string {
-  return join(homedir(), '.orca')
+  return join(homedir(), PASTA_DAS_CHAVES)
 }
 
 function getSiteFilePath(): string {
