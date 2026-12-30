@@ -12,7 +12,8 @@
 >
 > | Parte                                                                                                       | Situação                           |
 > | ----------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-> | Lista de agentes em Configurações → Chat e voz, com ordem; vazia de fábrica                                 | Pronta                             |
+> | Linha de nós em Configurações → Chat e voz: uma IA por nó, com ordem; só a do começo de fábrica             | Pronta, testada                    |
+> | Cada IA usa o último modelo escolhido nela, ou o padrão definido no Orca                                    | Pronta, testada com IA de mentira  |
 > | A próxima IA assume na mesma conversa                                                                       | Pronta, testada com IAs de mentira |
 > | O Claude volta: se a outra IA está trabalhando, ela termina antes; a **próxima mensagem** vai para o Claude | Pronta, testada                    |
 > | Avisos "Pi assumiu" e "Claude voltou", dentro do app                                                        | Prontos, testados                  |
