@@ -1,3 +1,7 @@
+import {
+  isAgentSessionUsageLimitFallback,
+  type AgentSessionUsageLimitFallback
+} from './stopping/agent-session-usage-limit-fallback'
 import { isAgentSessionId } from '../identity/agent-session-id'
 import { isOptionalUsageLimitContinueCancel } from './stopping/agent-session-usage-limit-continue'
 import type { AgentSessionDeathEvidence } from './leases/agent-session-death-evidence'
@@ -146,6 +150,7 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   /** The permission mode the user chose; Orca's, so a provider's options answer never replaces it. */
   permissionMode?: string
   usageLimitContinueCancel?: { turnItemId: string; resetsAt: number }
+  usageLimitFallback?: AgentSessionUsageLimitFallback
   /** The newest async question row the person skipped; it and every earlier question stop
    *  waiting on them, on every device. A malformed one is dropped on read. */
   asyncQuestionsSkippedThrough?: string
@@ -312,6 +317,8 @@ export function isPersistedAgentSessionObservationRecord(
     (record.permissionMode === undefined ||
       isBoundedString(record.permissionMode, MAX_ID_LENGTH)) &&
     isOptionalUsageLimitContinueCancel(record.usageLimitContinueCancel) &&
+    (record.usageLimitFallback === undefined ||
+      isAgentSessionUsageLimitFallback(record.usageLimitFallback)) &&
     (record.rewind === undefined || isAgentSessionRewindRecord(record.rewind)) &&
     (record.providerContextBoundary === undefined ||
       isAgentSessionProviderContextBoundary(record.providerContextBoundary)) &&

@@ -8,6 +8,7 @@ import {
   useStructuredAgentSessionHostQueuesMessages
 } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { ChatUsageLimitFallbackSetting } from './ChatUsageLimitFallbackSetting'
 import { ChatPermissionSetting } from './ChatPermissionSetting'
 import { NativeChatShellEnvironmentSetting } from './NativeChatShellEnvironmentSetting'
 import { NativeChatIdleStopSetting } from './NativeChatIdleStopSetting'
@@ -66,7 +67,9 @@ export function ChatBehaviorSetting({
       : []),
     entries.resumeOnRestart,
     entries.idleStop,
-    ...(hostContinuesUsageLimits ? [entries.autoContinueAfterUsageLimit] : []),
+    ...(hostContinuesUsageLimits
+      ? [entries.autoContinueAfterUsageLimit, entries.usageLimitFallback]
+      : []),
     entries.idleCompaction,
     entries.backgroundCompaction,
     entries.claudeArtifactTool,
@@ -167,6 +170,21 @@ export function ChatBehaviorSetting({
               )}
             />
           )}
+        </SearchableSetting>
+      ) : null}
+      {hostContinuesUsageLimits ? (
+        <SearchableSetting
+          {...entries.usageLimitFallback}
+          id={entries.usageLimitFallback.targetSectionId}
+          forceVisible={forceVisible}
+          className="max-w-none"
+        >
+          <ChatUsageLimitFallbackSetting
+            settings={settings}
+            hostScope={hostScope}
+            label={entries.usageLimitFallback.title}
+            description={entries.usageLimitFallback.description}
+          />
         </SearchableSetting>
       ) : null}
       <SearchableSetting

@@ -1,3 +1,4 @@
+import { readUsageLimitFallbackAgents } from '#shared/agent-session/lifecycle/stopping/agent-session-usage-limit-fallback'
 import { agentSessionAccountHomePath } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { realpath } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -294,6 +295,8 @@ export function usageLimitAutoContinueSwitchDeps(
       )
     },
     isAutomaticAccountSwitchingOn: () => settings().automaticAccountSwitching === true,
+    fallbackAgents: () =>
+      readUsageLimitFallbackAgents(settings().nativeChatUsageLimitFallbackAgents),
     ...createAccountRecoveryDeps(settings, rateLimits, updateSettings, recovery),
     allowSwitchForCut: (provider: string | undefined, turnEndedAt?: number) => {
       const floors = provider

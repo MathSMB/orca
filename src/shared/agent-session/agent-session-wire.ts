@@ -1,3 +1,4 @@
+import type { AgentSessionUsageLimitFallbackNotice } from './lifecycle/stopping/agent-session-usage-limit-fallback'
 import type { StructuredAgentSessionBotRequest } from './requests/structured-agent-session-bot-request'
 import type { AgentSessionForkNaming } from './conversation-naming/agent-session-fork-name'
 import type { AgentSessionNamingError } from './conversation-naming/agent-session-naming-error'
@@ -224,6 +225,8 @@ export type AgentSessionAwaitedApproval = { tool: string; input?: string }
 /** Host-projected list status avoids client transcript replay; older hosts lack this additive method. */
 export type AgentSessionStatusSummary = {
   usageLimitContinue?: AgentSessionUsageLimitContinue
+  /** A usage limit moved this chat to another agent, or its own agent has usage again. */
+  usageLimitFallback?: AgentSessionUsageLimitFallbackNotice
   rewindBlockedReason?: AgentSessionRewindReason
   sessionId: string
   workspaceId: string

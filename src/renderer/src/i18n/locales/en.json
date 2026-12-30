@@ -25818,6 +25818,13 @@
       "movedProjectChat": {
         "text": "This project moved to the {{distro}} host, so new chats start there.",
         "open": "New chat there"
+      },
+      "usageLimitFallback": {
+        "moved": "{{to}} took over",
+        "movedBody": "{{from}} hit its usage limit in “{{chat}}”.",
+        "back": "{{to}} is back",
+        "backWorkingBody": "It has usage again and is working in “{{chat}}”.",
+        "backBody": "It has usage again. Your next message in “{{chat}}” goes to {{to}}."
       }
     },
     "tab": {
@@ -26324,7 +26331,14 @@
         "bareGitHubReferencesCopy": "Open the project's issues and pull requests. owner/repo#123 and full URLs always stay linked.",
         "bareGitHubReferencesSearchNumber": "issue number",
         "bareGitHubReferencesSearchAutolink": "autolink",
-        "bareGitHubReferencesSearchPreview": "preview"
+        "bareGitHubReferencesSearchPreview": "preview",
+        "usageLimitFallbackAdd": "Add agent",
+        "usageLimitFallbackUp": "Move {{agent}} up",
+        "usageLimitFallbackDown": "Move {{agent}} down",
+        "usageLimitFallbackRemove": "Remove {{agent}}",
+        "usageLimitFallbackTitle": "Continue with another agent at a usage limit",
+        "usageLimitFallbackCopy": "Instead of waiting for the reset, the chat goes on with the next agent here, then returns to its own once it has usage again. The conversation is sent to that agent’s provider.",
+        "usageLimitFallbackSearchFallback": "fallback"
       },
       "voice": {
         "setupFailed": "Could not set up dictation.",

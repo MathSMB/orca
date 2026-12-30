@@ -22,6 +22,7 @@ import { NativeChatResetContinueTracker } from '../../../telemetry/native-chat-r
 import { UsageLimitProviderTracker } from './structured-agent-session-usage-limit-providers'
 import { followMove, timedQuota } from './structured-agent-session-usage-limit-account-cache'
 import { UsageLimitAccountHolds } from './structured-agent-session-usage-limit-account-hold'
+import { UsageLimitFallbackMoves } from './structured-agent-session-usage-limit-fallback'
 import { UsageLimitColdCuts } from './structured-agent-session-usage-limit-cold-cuts'
 import {
   isSignedOutContinueAllowed,
@@ -55,6 +56,7 @@ export class StructuredAgentSessionUsageLimitContinue {
   private readonly cold: UsageLimitColdCuts
   readonly selected: SelectedAccountChats
   private readonly schedule: UsageLimitSweepSchedule
+  private readonly fallback: UsageLimitFallbackMoves
   private shown = new Set<string>()
   private readonly limitedProviders: UsageLimitProviderTracker
   private readonly limitReached: limitTelemetry.AutomaticSwitchLimitReachedDeduper
@@ -96,6 +98,7 @@ export class StructuredAgentSessionUsageLimitContinue {
       tick: this.tick,
       available: (id) => !this.disposed && !deps.agentBusy?.(id)
     })
+    this.fallback = new UsageLimitFallbackMoves(deps, this.cold, this.continuable)
     this.schedule = new UsageLimitSweepSchedule({
       store: deps.host.store,
       cold: this.cold,
@@ -120,6 +123,7 @@ export class StructuredAgentSessionUsageLimitContinue {
           continuable: this.continuable,
           eligible: this.eligible,
           resetContinue: this.reset,
+          fallback: this.fallback,
           publishScheduled: this.publishScheduled
         })
     })
@@ -141,7 +145,12 @@ export class StructuredAgentSessionUsageLimitContinue {
     })
   }
 
-  tick = (): Promise<void> => this.schedule.tick()
+  tick = async (): Promise<void> => {
+    await this.schedule.tick()
+    if (!this.disposed) {
+      await this.fallback.returnHome(openUsageLimitChats(this.deps.host.store))
+    }
+  }
 
   start(): void {
     this.shown = new Set(openUsageLimitChats(this.deps.host.store))
@@ -195,6 +204,7 @@ export class StructuredAgentSessionUsageLimitContinue {
     this.reset.clear()
     this.cold.clear()
     this.attempts.clear()
+    this.fallback.clear()
     this.restarts.clear()
     this.selected.retain(new Set())
     this.holds.clear()

@@ -1,3 +1,4 @@
+import type { UsageLimitFallbackMoves } from './structured-agent-session-usage-limit-fallback'
 import type { SelectedAccountChats } from './structured-agent-session-usage-limit-selected'
 import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
 import * as disp from './structured-agent-session-usage-limit-disposition'
@@ -12,6 +13,8 @@ import {
 import type { UsageLimitAccountHolds } from './structured-agent-session-usage-limit-account-hold'
 import type { UsageLimitColdCuts } from './structured-agent-session-usage-limit-cold-cuts'
 import * as send from './structured-agent-session-usage-limit-send'
+
+const ACCOUNT_SWITCH_HEAD_START_MS = 60_000
 
 export function resolveUsageLimitReadState(args: {
   deps: UsageLimitSweepDeps
@@ -114,6 +117,19 @@ export function retainUsageLimitShown(args: {
   return shown
 }
 
+/** Another account of the same agent comes first; a switch that never lands stops counting. */
+function accountMayStillSwitch(
+  deps: UsageLimitSweepDeps,
+  id: string,
+  cut: HostUsageLimitCut
+): boolean {
+  return (
+    deps.host.usageLimitAutoContinue?.isAutomaticAccountSwitchingOn?.() === true &&
+    (Boolean(deps.accountSwitch?.holdsEnd(id, cut)) ||
+      deps.now() < (cut.turnEndedAt ?? 0) + ACCOUNT_SWITCH_HEAD_START_MS)
+  )
+}
+
 export async function runUsageLimitContinueSweep(args: {
   deps: UsageLimitSweepDeps
   holds: UsageLimitAccountHolds
@@ -130,6 +146,7 @@ export async function runUsageLimitContinueSweep(args: {
   continuable: (id: string, cut: HostUsageLimitCut) => boolean
   eligible: (id: string, cut: HostUsageLimitCut) => cut is send.UsageLimitContinueSendCut
   resetContinue?: NativeChatResetContinueTracker
+  fallback?: Pick<UsageLimitFallbackMoves, 'enabled' | 'move'>
   publishScheduled: () => Promise<void>
 }): Promise<'moved' | 'stale' | undefined> {
   const { deps, holds, cold, attempts, restarts, candidates, scopedIds, resetContinue } = args
@@ -147,6 +164,14 @@ export async function runUsageLimitContinueSweep(args: {
     attributionCurrent,
     scopedIds
   )
+  const { fallback } = args
+  /** True once the next agent has this cut, so nothing here continues it. */
+  const movedOn = async (id: string, cut: HostUsageLimitCut | null, retryAt: number) =>
+    cut !== null &&
+    fallback?.enabled() === true &&
+    !(eligible(id, cut) && holds.readiness(id, cut, deps.now(), retryAt) === 'ready') &&
+    !accountMayStillSwitch(deps, id, cut) &&
+    fallback.move(id, cut)
   const due: send.UsageLimitDueEntry[] = []
   for (const id of candidates) {
     if (!deps.sessions.has(id) && !cold.has(id)) {
@@ -243,6 +268,9 @@ export async function runUsageLimitContinueSweep(args: {
     }
     if (cut && canTry) {
       holds.askForRelaunchRoom(id, cut, deps.now())
+    }
+    if (canTry && (await movedOn(id, cut, retryAt))) {
+      continue
     }
     if (!cut || !canTry || !eligible(id, cut)) {
       let gate: 'switch_pending' | 'not_eligible' | undefined

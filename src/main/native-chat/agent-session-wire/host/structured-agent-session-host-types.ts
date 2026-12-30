@@ -262,6 +262,8 @@ export type StructuredAgentSessionHostDeps = {
     earliestSwitchResetAt?: (r: AgentSessionRecord, now: number, at?: number) => number | undefined
     /** Whether automatic account switching is currently enabled on this host. */
     isAutomaticAccountSwitchingOn?: () => boolean
+    /** Agents an ordinary chat moves to on a usage limit, in order; empty waits for the reset. */
+    fallbackAgents?: () => AgentSessionRecord['provider'][]
     /** Lowers a provider's switch floor if needed so the user's explicit switch pick covers this cut. */
     allowSwitchForCut?: (provider: string | undefined, turnEndedAt?: number) => void
     /** True when a chat belongs to a scheduled automation run already replaced by a newer run. */

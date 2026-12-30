@@ -205,6 +205,8 @@ export function createNotificationDeliveryService(
         !alreadyRead &&
         deps.dispatchMobileNotification &&
         request.source !== 'test' &&
+        // Paired phones read the switch in the chat; older ones do not know this source.
+        request.source !== 'agent-switched' &&
         !(
           request.source === 'agent-task-complete' &&
           request.thread &&
@@ -218,7 +220,7 @@ export function createNotificationDeliveryService(
           })
         ) &&
         mobileFanout.prepare(dedupeKeyFor(request), request, desktopAllowed, deps.now())
-      if (mobile && deps.dispatchMobileNotification) {
+      if (mobile && deps.dispatchMobileNotification && request.source !== 'agent-switched') {
         const options = readNotificationOptions()
         const mobileWorktreeId = request.worktreeId
           ? unscopeSharedFolderWorkspaceKey(request.worktreeId)

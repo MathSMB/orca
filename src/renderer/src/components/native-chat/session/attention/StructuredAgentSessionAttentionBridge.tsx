@@ -38,6 +38,7 @@ import {
   readBotBackgroundSessionTabs,
   subscribeBotBackgroundSessionTabs
 } from '../../../bots/chats/bot-background-sessions'
+import { announceUsageLimitFallback } from './usage-limit-fallback-notice'
 import { useSharedBotTablessAttention } from './shared-bot-tabless-attention'
 
 /** Subscribe per open tab: attention needs that tab’s surface/liveness, and reading it retires its host-pushed phone alerts. */
@@ -213,6 +214,18 @@ function StructuredAgentSessionOwnedAttention({
       }),
     [feed, tab, target]
   )
+  useEffect(() => {
+    const status = getStructuredAgentSessionStatusFeed(target)
+    const announce = (): void =>
+      announceUsageLimitFallback(tab, target, status.getSnapshot().get(tab.entityId))
+    const stopListening = status.subscribeSession(tab.entityId, announce)
+    const release = status.activate()
+    announce()
+    return () => {
+      stopListening()
+      release()
+    }
+  }, [tab, target])
   useEffect(() => {
     if (target.kind !== 'environment') {
       return undefined

@@ -7,6 +7,8 @@ export type NativeChatUsageLimitAutoContinueSettings = {
   /** On by default: when a chat stops on a usage limit with a known reset time, send it
    *  NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE once the limit resets, unless that chat was told not to. */
   nativeChatAutoContinueAfterUsageLimit?: boolean
+  /** Agents an ordinary chat moves to, in order, instead of waiting for its limit to reset. */
+  nativeChatUsageLimitFallbackAgents?: string[]
   /** One-shot guard for the default-on rollout: a saved false from the old default turns on once;
    *  a later explicit false sticks. */
   nativeChatAutoContinueAfterUsageLimitDefaultedOn?: boolean
@@ -60,7 +62,7 @@ export function lowerSwitchFloorForCut(
  *  opt-out; it turns on once, and the stamp keeps every later choice. */
 export function normalizeUsageLimitAutoContinueDefaultOn(
   settings: Partial<NativeChatUsageLimitAutoContinueSettings> | undefined
-): Required<NativeChatUsageLimitAutoContinueSettings> {
+): Required<Omit<NativeChatUsageLimitAutoContinueSettings, 'nativeChatUsageLimitFallbackAgents'>> {
   return {
     nativeChatAutoContinueAfterUsageLimit:
       settings?.nativeChatAutoContinueAfterUsageLimitDefaultedOn === true

@@ -27114,6 +27114,13 @@
       "movedProjectChat": {
         "text": "Este projeto foi movido para o host {{distro}}, então novos chats começam lá.",
         "open": "Novo chat lá"
+      },
+      "usageLimitFallback": {
+        "moved": "{{to}} assumiu",
+        "movedBody": "{{from}} atingiu o limite de uso em “{{chat}}”.",
+        "back": "{{to}} voltou",
+        "backWorkingBody": "Já tem uso de novo e está trabalhando em “{{chat}}”.",
+        "backBody": "Já tem uso de novo. Sua próxima mensagem em “{{chat}}” vai para {{to}}."
       }
     },
     "tab": {
@@ -27632,7 +27639,14 @@
         "bareGitHubReferencesCopy": "Abre as issues e pull requests do projeto. owner/repo#123 e URLs completas continuam sempre vinculados.",
         "bareGitHubReferencesSearchNumber": "número da issue",
         "bareGitHubReferencesSearchAutolink": "link automático",
-        "bareGitHubReferencesSearchPreview": "pré-visualização"
+        "bareGitHubReferencesSearchPreview": "pré-visualização",
+        "usageLimitFallbackAdd": "Adicionar agente",
+        "usageLimitFallbackUp": "Mover {{agent}} para cima",
+        "usageLimitFallbackDown": "Mover {{agent}} para baixo",
+        "usageLimitFallbackRemove": "Remover {{agent}}",
+        "usageLimitFallbackTitle": "Continuar com outro agente no limite de uso",
+        "usageLimitFallbackCopy": "Em vez de esperar o limite voltar, o chat segue com o próximo agente desta lista e retorna ao seu assim que ele tiver uso de novo. A conversa é enviada ao provedor desse agente.",
+        "usageLimitFallbackSearchFallback": "reserva"
       },
       "voice": {
         "setupFailed": "Não foi possível configurar o ditado.",

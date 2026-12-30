@@ -30,6 +30,8 @@ import { structuredAgentSessionChildHasOpenWork } from '../termination/structure
 import { retainedStructuredAgentSessionWork } from '../delivery/structured-agent-session-outgrown-retirement'
 import { usageLimitContinueHostCalls } from './structured-agent-session-usage-limit-goal-resume'
 import type { UsageLimitContinueDeps } from './structured-agent-session-usage-limit-continue-deps'
+import { usageLimitFallbackHost } from './structured-agent-session-usage-limit-fallback-host'
+import type { UsageLimitFallbackHost } from './structured-agent-session-usage-limit-fallback'
 import { createAccountSwitchController } from './structured-agent-session-account-switch-controller'
 import {
   createUnopenedRootRecovery,
@@ -45,6 +47,7 @@ export type UsageLimitMailHoldWake = {
 
 export type UsageLimitSweepDeps = UsageLimitContinueDeps & {
   accountSwitch?: ReturnType<typeof createAccountSwitchController>
+  fallback?: UsageLimitFallbackHost
   updateMailHold?: (
     id: string,
     saved: HostUsageLimitCut,
@@ -155,6 +158,7 @@ export function start(
             context.deps.journalDatabase.isSessionActive(id)))
       )
     },
+    fallback: usageLimitFallbackHost(context),
     hasLiveAgent: (id) => context.sessions.get(id)?.child != null,
     updateMailHold(id, saved, cut, holds, attempts) {
       const { store, usageLimitAutoContinue: auto } = context.deps

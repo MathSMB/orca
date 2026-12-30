@@ -22,13 +22,18 @@ import { findInNativeChatTurn, latestNativeChatTurnSinceRequest } from './native
 export const NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE =
   'Continue where you left off. Retry with the same models you were using, including for subagents.'
 
+/** What the next agent is sent when it takes over a turn another agent's usage limit ended. */
+export const NATIVE_CHAT_USAGE_LIMIT_HANDOFF_MESSAGE =
+  'The previous agent reached its usage limit before finishing. Continue the last request in this chat from where it stopped, and check what is already done first.'
+
 /** Orca's own continue or a Continue button's: once accepted, only its words tell them from others. */
 export const isNativeChatUsageLimitContinue = (body: AgentJournalItemBody): boolean =>
   body.kind === 'message' &&
   body.role === 'user' &&
   body.blocks.length === 1 &&
   body.blocks[0].type === 'text' &&
-  body.blocks[0].text === NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE
+  (body.blocks[0].text === NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE ||
+    body.blocks[0].text === NATIVE_CHAT_USAGE_LIMIT_HANDOFF_MESSAGE)
 
 function automaticRetries(submissions: readonly AgentJournalSubmission[]) {
   const retries = new Map<string, string | null>()

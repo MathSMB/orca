@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE } from '../../../../shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
-import { structuredAgentSessionMessageSendMutation } from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
+import {
+  structuredAgentSessionMessageSendMutation,
+  type StructuredAgentSessionTargetSelection
+} from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import { connectorClaimFor } from './structured-agent-session-connector-claims'
 import {
   usageLimitContinueMessageId,
@@ -15,6 +18,8 @@ export async function usageLimitContinueMutation(input: {
   cut: Pick<HostUsageLimitCut, 'turnItemId' | 'resetsAt'> & SwitchReset
   at: number
   expectedRuntimeFence: number
+  targetSelection?: StructuredAgentSessionTargetSelection
+  text?: string
 }) {
   const { sessionId, cut } = input
   const claim = await connectorClaimFor(sessionId, { turnId: cut.turnItemId, kind: 'usage_limit' })
@@ -29,10 +34,11 @@ export async function usageLimitContinueMutation(input: {
     body: {
       kind: 'message',
       role: 'user',
-      blocks: [{ type: 'text', text: NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE }],
+      blocks: [{ type: 'text', text: input.text ?? NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE }],
       ...(claim ? { connectorClaim: claim } : {})
     },
     usageLimitContinuationOfTurnItemId: cut.turnItemId,
+    ...(input.targetSelection ? { targetSelection: input.targetSelection } : {}),
     ...(cut.resetFromSwitch && cut.resetsAt !== undefined
       ? {
           usageLimitContinuation: {

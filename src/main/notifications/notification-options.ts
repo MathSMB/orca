@@ -51,6 +51,16 @@ export function buildNotificationOptions(
     }
   }
 
+  if (args.source === 'agent-switched' && args.agentSwitch) {
+    return {
+      title: normalizeNotificationText(
+        args.agentSwitch.title,
+        NOTIFICATION_TITLE_CONTEXT_MAX_LENGTH
+      ),
+      body: normalizeNotificationText(args.agentSwitch.body, NOTIFICATION_BODY_PREVIEW_MAX_LENGTH)
+    }
+  }
+
   if (args.source === 'test') {
     return {
       title: translate('notifications.test.title', 'Orca notifications are on'),

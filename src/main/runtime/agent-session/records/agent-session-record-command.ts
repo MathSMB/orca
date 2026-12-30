@@ -1,4 +1,8 @@
 import {
+  setAgentSessionUsageLimitFallback,
+  type AgentSessionUsageLimitFallback
+} from '#shared/agent-session/lifecycle/stopping/agent-session-usage-limit-fallback'
+import {
   applyAccountMove,
   reconcileAccountMove,
   type AccountMoveCommand
@@ -115,6 +119,7 @@ export type AgentSessionRecordCommand =
     }
   | { kind: 'cancel-continue'; cut: UsageLimitContinueIdentity }
   | { kind: 'clear-cancel-continue'; cut: UsageLimitContinueIdentity }
+  | { kind: 'usage-limit-fallback'; fallback: AgentSessionUsageLimitFallback | null }
   | { kind: 'skip-async-questions'; itemId: string }
   | { kind: 'last-turn'; lastTurn?: AgentSessionLastTurn }
   | { kind: 'rewind'; fence: number; rewind: AgentSessionRewindRecord }
@@ -235,6 +240,9 @@ export function applyAgentSessionRecordCommand(
       break
     case 'clear-cancel-continue':
       next = clearAgentSessionUsageLimitContinue(record, command.cut)
+      break
+    case 'usage-limit-fallback':
+      next = setAgentSessionUsageLimitFallback(record, command.fallback)
       break
     case 'skip-async-questions':
       next = { ...record, asyncQuestionsSkippedThrough: command.itemId }

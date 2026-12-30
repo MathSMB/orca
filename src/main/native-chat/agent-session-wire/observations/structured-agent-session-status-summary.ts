@@ -1,3 +1,4 @@
+import { usageLimitFallbackNotice } from '#shared/agent-session/lifecycle/stopping/agent-session-usage-limit-fallback'
 import { createHash } from 'node:crypto'
 import { isAgentSessionInteractionMode } from '../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
 import {
@@ -84,10 +85,12 @@ export function structuredAgentSessionStatusSummary({
     ? structuredAgentSessionRuntimeFallbackModel(session.child)
     : undefined
   const steering = session.child ? structuredAgentSessionRuntimeSteering(session.child) : undefined
+  const usageLimitFallback = usageLimitFallbackNotice(record)
   const launchDirectory = record ? agentSessionPinnedLaunchDirectory(record) : undefined
   return {
     sessionId,
     ...(usageLimitContinue ? { usageLimitContinue } : {}),
+    ...(usageLimitFallback ? { usageLimitFallback } : {}),
     workspaceId: session.params.location.workspaceId,
     agent: session.params.provider,
     ...(session.child || starting
