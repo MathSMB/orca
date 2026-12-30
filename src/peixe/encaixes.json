@@ -1,0 +1,32 @@
+[
+  {
+    "arquivo": ".github/workflows/pr.yml",
+    "trecho": "  pull_request:\n    branches: [main]\n",
+    "motivo": "As rotinas do Orca não rodam nos PRs do Peixe-espada; quem confere é peixe.yml"
+  },
+  {
+    "arquivo": ".github/workflows/pr-description.yml",
+    "trecho": "  pull_request:\n    branches: [main]\n",
+    "motivo": "O modelo de PR do Orca não vale para os nossos"
+  },
+  {
+    "arquivo": ".gitignore",
+    "trecho": "!docs/peixe-espada/**",
+    "motivo": "Sem isto, os nossos documentos não são salvos"
+  },
+  {
+    "arquivo": "config/tsconfig.web.json",
+    "trecho": "\"../src/peixe/tela/**/*\"",
+    "motivo": "Sem isto, os tipos da nossa tela não são conferidos"
+  },
+  {
+    "arquivo": "config/tsconfig.node.json",
+    "trecho": "\"../src/peixe/sistema/**/*\"",
+    "motivo": "Sem isto, os tipos do nosso sistema não são conferidos"
+  },
+  {
+    "arquivo": "config/tsconfig.tc.web.json",
+    "trecho": "\"../src/peixe/tela/**/*\"",
+    "motivo": "É esta lista que a conferência de tipos usa de verdade"
+  }
+]
