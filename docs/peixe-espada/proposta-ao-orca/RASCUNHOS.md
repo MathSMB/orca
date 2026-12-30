@@ -23,7 +23,7 @@ it does today once the list runs out.
 
 **What I tried**
 
-A small proof on 1.4.214 with stub agents (Claude hits a limit that resets in 45 s, then Pi): the chat moved about 6 s after the limit with
+A small proof on `main` at 51b13d5f5 with stub agents on Linux (Claude hits a limit that resets in 45 s, then Pi): the chat moved about 6 s after the limit with
 its conversation carried over, and Claude was not continued after the reset. Not tested: live limits, Windows, SSH hosts, a restart in the
 middle of a move.
 

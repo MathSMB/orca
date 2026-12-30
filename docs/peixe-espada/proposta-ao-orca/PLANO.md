@@ -49,17 +49,19 @@ a ideia num PR deles, com crédito.
 
 ## 3. O que aprendemos nos testes
 
-| Aprendizado                                                        | Efeito no plano                                                         |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| O Orca já troca de IA na mesma conversa e leva o histórico         | Não criar um "passador de contexto"                                     |
-| Trocar sozinho funcionou em cerca de 6 s, com uma linha de encaixe | A mudança cabe num PR pequeno                                           |
-| A IA antiga não acordou quando o limite dela voltou                | O maior risco já tem proteção deles                                     |
-| O texto automático diz "use os mesmos modelos"                     | Precisa de um texto próprio para a troca                                |
-| O aviso "Pi atingiu o limite" era só a animação de saída           | **Não é defeito.** Retirado do plano                                    |
-| O arquivo do ciclo mudou bastante em nove dias                     | Atualizar a branch com frequência; PR pequeno                           |
-| No Orca de hoje, o Claude de mentira não abriu nesta máquina       | A prova ainda **não** foi repetida na versão atual. É a primeira tarefa |
+| Aprendizado                                                                                                         | Efeito no plano                                                            |
+| ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| O Orca já troca de IA na mesma conversa e leva o histórico                                                          | Não criar um "passador de contexto"                                        |
+| Trocar sozinho funcionou em cerca de 6 s, com uma linha de encaixe                                                  | A mudança cabe num PR pequeno                                              |
+| A IA antiga não acordou quando o limite dela voltou                                                                 | O maior risco já tem proteção deles                                        |
+| O texto automático diz "use os mesmos modelos"                                                                      | Precisa de um texto próprio para a troca                                   |
+| O aviso "Pi atingiu o limite" era só a animação de saída                                                            | **Não é defeito.** Retirado do plano                                       |
+| O arquivo do ciclo mudou bastante em nove dias                                                                      | Atualizar a branch com frequência; PR pequeno                              |
+| A prova funcionou também no Orca de hoje, em 6,4 s (30/12)                                                          | A ideia vale para a versão atual                                           |
+| O contexto agora chega com o aviso "não aja sobre um pedido antigo, a menos que a mensagem peça"                    | O texto da troca precisa **pedir para continuar a tarefa**, de forma clara |
+| O Orca de hoje precisa do `run-electron-vite-build.mjs`, que compila o `provider-exec`. Sem ele, nenhum agente abre | Usar sempre esse comando para montar                                       |
 
-Todos os testes usaram IAs de mentira, na versão de 20/12.
+Todos os testes usaram IAs de mentira, no Linux: na versão de 20/12 e na de 29/12 (`51b13d5f5`).
 
 ## 4. Tecnologia
 
@@ -88,17 +90,17 @@ A escolha importa para o código: por isso a pergunta vem **antes** da programa�
 
 ## 5. Etapas
 
-| #   | Etapa                                                      | Quem                     | Pronto quando                                                                  |
-| --- | ---------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------ |
-| 0   | Branch limpa no fork                                       | ✅ Feito                 | `feat/chat-usage-limit-fallback` igual ao Orca de hoje                         |
-| 1   | Repetir a prova na versão atual                            | IA                       | A troca funciona no Orca de hoje, no Windows do CI ou no computador de Matheus |
-| 2   | Provar com limite real                                     | Matheus                  | Claude para, a outra IA continua                                               |
-| 3   | Abrir uma issue só para a conversa comum, citando a #49828 | Matheus autoriza o texto | Issue com número                                                               |
-| 4   | Esperar a resposta: caminho A ou B                         | Mantenedores             | Resposta, ou 7 dias                                                            |
-| 5   | Programar                                                  | IA; Matheus revisa       | Cenários da especificação passando                                             |
-| 6   | Gravar antes e depois; preencher o modelo                  | IA                       | Checagem deles passa                                                           |
-| 7   | Abrir o PR                                                 | Matheus autoriza         | PR com `Fixes #número`                                                         |
-| 8   | Responder à revisão                                        | IA, com Matheus          | Aceito, refeito por eles com crédito, ou fechado                               |
+| #   | Etapa                                                      | Quem                     | Pronto quando                                                               |
+| --- | ---------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------- |
+| 0   | Branch limpa no fork                                       | ✅ Feito                 | `feat/chat-usage-limit-fallback` igual ao Orca de hoje                      |
+| 1   | Repetir a prova na versão atual                            | ✅ Feito em 30/12        | Branch `claude/prova-rodizio-orca-de-hoje`; só no Linux, com IAs de mentira |
+| 2   | Provar com limite real                                     | Matheus                  | Claude para, a outra IA continua                                            |
+| 3   | Abrir uma issue só para a conversa comum, citando a #49828 | Matheus autoriza o texto | Issue com número                                                            |
+| 4   | Esperar a resposta: caminho A ou B                         | Mantenedores             | Resposta, ou 7 dias                                                         |
+| 5   | Programar                                                  | IA; Matheus revisa       | Cenários da especificação passando                                          |
+| 6   | Gravar antes e depois; preencher o modelo                  | IA                       | Checagem deles passa                                                        |
+| 7   | Abrir o PR                                                 | Matheus autoriza         | PR com `Fixes #número`                                                      |
+| 8   | Responder à revisão                                        | IA, com Matheus          | Aceito, refeito por eles com crédito, ou fechado                            |
 
 **Sem resposta em 7 dias:** um lembrete, depois seguimos só no Peixe-espada. Não insistir.
 
@@ -129,11 +131,12 @@ Antes de pegar um, reproduzir o problema na versão atual. Não abrir conserto q
 O fork [MathSMB/orca](https://github.com/MathSMB/orca) já serve: o GitHub permite abrir o PR dele direto para o Orca, e não dá para ter dois forks do
 mesmo projeto na mesma conta. O Peixe-espada e esta contribuição ficam em branches separadas.
 
-| Branch                            | Para quê                                          |
-| --------------------------------- | ------------------------------------------------- |
-| `claude/peixe-espada-base`        | O nosso app                                       |
-| `claude/peixe-6-prova-do-rodizio` | A prova, só para consulta                         |
-| `feat/chat-usage-limit-fallback`  | O PR para o Orca. Nada do Peixe-espada entra aqui |
+| Branch                              | Para quê                                          |
+| ----------------------------------- | ------------------------------------------------- |
+| `claude/peixe-espada-base`          | O nosso app                                       |
+| `claude/peixe-6-prova-do-rodizio`   | A prova, só para consulta                         |
+| `claude/prova-rodizio-orca-de-hoje` | A mesma prova no Orca de 29/12, só para consulta  |
+| `feat/chat-usage-limit-fallback`    | O PR para o Orca. Nada do Peixe-espada entra aqui |
 
 ## 8. O que fica fora
 
