@@ -1,0 +1,25 @@
+﻿ORCA TESTE: a troca automática de IA no limite de uso
+
+Esta pasta roda sozinha, sem instalar. Os dados ficam separados do Orca que você usa.
+
+COMO TESTAR
+1. Extraia o zip inteiro para uma pasta e abra "Orca Teste.exe".
+   O Windows pode avisar que não conhece o programa: Mais informações > Executar assim mesmo.
+2. Vá em Configurações > Chat e voz > "Continuar com outro agente no limite de uso".
+   Clique em + Adicionar agente e escolha Antigravity.
+3. Abra um projeto de teste, sem nada importante, e converse com o Claude pelo chat.
+4. Use até o limite acabar. Deve aparecer "Antigravity assumiu", e ele continua a tarefa.
+5. Quando o limite do Claude voltar, deve aparecer "Claude voltou".
+   A sua próxima mensagem vai para o Claude.
+
+CUIDADOS
+- Quando a troca acontece, a conversa vai para o Google.
+- O Claude e o Antigravity usam os mesmos logins do seu computador.
+- Os dois Orcas dividem os ganchos das IAs (pasta .orca\agent-hooks), que se renovam sozinhos.
+
+PARA APAGAR TUDO
+Feche o Orca Teste e apague esta pasta, mais estas, se existirem:
+  %APPDATA%\orca-teste
+  %LOCALAPPDATA%\Orca Teste
+  %USERPROFILE%\.orca-teste
+  %USERPROFILE%\orca-teste   (cópias dos projetos de teste: confira antes)

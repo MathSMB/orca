@@ -57,6 +57,7 @@ jobs:
       - name: Roda ao lado do Orca
         shell: pwsh
         run: ./config/scripts/teste/ao-lado-do-orca.ps1
+      - run: Copy-Item config/scripts/teste/LEIA-ME.txt dist/win-unpacked
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Orca-Teste-Windows
