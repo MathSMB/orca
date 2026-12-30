@@ -23,6 +23,8 @@ const HOME_RESET_GRACE_MS = 30_000
 
 export type UsageLimitFallbackHost = {
   order: () => readonly StructuredAgentId[]
+  /** What a new chat on `agent` would run with: the person's last or saved model. */
+  optionsFor: (agent: StructuredAgentId) => Record<string, string> | undefined
   /** Bot chats and workers have owners of their own; only an ordinary chat moves. */
   isOrdinaryChat: (record: AgentSessionRecord) => boolean
   canUse: (record: AgentSessionRecord, agent: StructuredAgentId) => boolean
@@ -83,7 +85,8 @@ export class UsageLimitFallbackMoves {
     }
     const homeResetsAt = previous ? previous.homeResetsAt : cut.resetsAt
     const goesHome = agent === home.agent
-    const target = goesHome ? home : { agent }
+    const options = host.optionsFor(agent)
+    const target = goesHome ? home : { agent, ...(options ? { options } : {}) }
     try {
       const mutation = await usageLimitContinueMutation({
         sessionId: id,

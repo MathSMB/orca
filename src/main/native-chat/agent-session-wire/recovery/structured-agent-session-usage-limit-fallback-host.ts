@@ -16,6 +16,7 @@ export function usageLimitFallbackHost(
   }
   return {
     order,
+    optionsFor: (agent) => deps.usageLimitAutoContinue?.fallbackOptions?.(agent),
     isOrdinaryChat: (record) =>
       !isBotGroupMemberSession(record.sessionId) &&
       deps.isBotHome?.(record.location.workspaceId) !== true &&

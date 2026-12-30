@@ -1,3 +1,5 @@
+import { structuredLaunchSeedOptions } from '#shared/native-chat/input/session-options/native-chat-session-option-defaults'
+import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
 import { readUsageLimitFallbackAgents } from '#shared/agent-session/lifecycle/stopping/agent-session-usage-limit-fallback'
 import { agentSessionAccountHomePath } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { realpath } from 'node:fs/promises'
@@ -297,6 +299,12 @@ export function usageLimitAutoContinueSwitchDeps(
     isAutomaticAccountSwitchingOn: () => settings().automaticAccountSwitching === true,
     fallbackAgents: () =>
       readUsageLimitFallbackAgents(settings().nativeChatUsageLimitFallbackAgents),
+    fallbackOptions: (agent: string) => {
+      // The move keeps the chat's own permissions; only the model side of the seed applies.
+      const { [AGENT_CHAT_PERMISSION_MODE_OPTION_ID]: _permission, ...options } =
+        structuredLaunchSeedOptions(settings(), agent, 'chat') ?? {}
+      return Object.keys(options).length > 0 ? options : undefined
+    },
     ...createAccountRecoveryDeps(settings, rateLimits, updateSettings, recovery),
     allowSwitchForCut: (provider: string | undefined, turnEndedAt?: number) => {
       const floors = provider
